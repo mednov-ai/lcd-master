@@ -1,14 +1,11 @@
 package ru.lcdmaster
 
 import java.time.Instant
-import java.util.UUID
-import java.util.concurrent.Callable
-import java.util.concurrent.CyclicBarrier
-import java.util.concurrent.Executors
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.transaction.support.TransactionTemplate
+import org.springframework.dao.DataIntegrityViolationException
 import ru.lcdmaster.orders.entity.Customer
 import ru.lcdmaster.orders.entity.RepairOrder
 import ru.lcdmaster.orders.repo.CustomerRepository
@@ -21,34 +18,29 @@ class OrdersSchemaTest : IntegrationTest() {
     @Autowired lateinit var points: ShopPointRepository
     @Autowired lateinit var customers: CustomerRepository
     @Autowired lateinit var orders: RepairOrderRepository
-    @Autowired lateinit var tx: TransactionTemplate
 
-    @Test
-    fun `both shop points are seeded in order`() {
-        val names = points.findAllByOrderByPosition().map { it.position }
-        assertEquals(listOf(1, 2), names)
+    private fun order(number: String, code: String): RepairOrder {
+        val customer = customers.findByPhone("+79990000001")
+            ?: customers.save(Customer("+79990000001", null, Instant.now()))
+        val point = points.findAllByOrderByPosition().first()
+        return RepairOrder(number, code, customer, point, null, "Device", "Problem", Instant.now(), "test")
     }
 
     @Test
-    fun `parallel orders get distinct consecutive numbers`() {
-        val customer = customers.save(Customer("+79990000001", null, Instant.now()))
-        val point = points.findAllByOrderByPosition().first()
-        val threads = 8
-        val barrier = CyclicBarrier(threads)
-        val create = Callable {
-            barrier.await()
-            tx.execute {
-                val order = RepairOrder(
-                    UUID.randomUUID().toString().take(22), customer, point, null, "Device", "Problem",
-                    Instant.now(), "test",
-                )
-                orders.saveAndFlush(order).number!!
-            }!!
-        }
-        val pool = Executors.newFixedThreadPool(threads)
-        val numbers = pool.invokeAll(List(threads) { create }).map { it.get() }.sorted()
-        pool.shutdown()
-        assertEquals(threads, numbers.toSet().size)
-        assertEquals((numbers.first()..numbers.last()).toList(), numbers)
+    fun `both shop points are seeded in order`() {
+        assertEquals(listOf(1, 2), points.findAllByOrderByPosition().map { it.position })
+    }
+
+    @Test
+    fun `keys are time-ordered UUIDs`() {
+        val saved = orders.saveAndFlush(order("T-KEY-01", "code-key-01"))
+        assertEquals(7, saved.id!!.version())
+        assertEquals(7, saved.customer.id!!.version())
+    }
+
+    @Test
+    fun `a repeated number is rejected by the unique index`() {
+        orders.saveAndFlush(order("T-SAME-01", "code-same-01"))
+        assertThrows<DataIntegrityViolationException> { orders.saveAndFlush(order("T-SAME-01", "code-same-02")) }
     }
 }

@@ -7,7 +7,6 @@ import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
@@ -16,7 +15,8 @@ import jakarta.persistence.OrderBy
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import java.time.Instant
-import org.hibernate.annotations.Generated
+import java.util.UUID
+import org.hibernate.annotations.UuidGenerator
 
 /** Shop where devices are accepted and issued. Filled by the migration from AGENTS.md. */
 @Entity
@@ -27,7 +27,7 @@ class ShopPoint(
     @Column var phone: String?,
     @Column(nullable = false) var position: Int,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
 }
 
 /** Customer is found by phone in the +7XXXXXXXXXX form. */
@@ -38,12 +38,15 @@ class Customer(
     @Column var name: String?,
     @Column(name = "created_at", nullable = false) var createdAt: Instant,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
 }
 
 @Entity
 @Table(name = "repair_order")
 class RepairOrder(
+    /** Number for people, like Z-WORD-07 in Russian letters (AGENTS.md); random, unique. */
+    @Column(nullable = false, unique = true) var number: String,
+    /** Secret code of the tracking link: 16 random bytes in base64url. */
     @Column(name = "tracking_code", nullable = false, unique = true) var trackingCode: String,
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "customer_id") var customer: Customer,
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "point_id") var point: ShopPoint,
@@ -53,13 +56,8 @@ class RepairOrder(
     @Column(name = "created_at", nullable = false) var createdAt: Instant,
     @Column(name = "created_by_name", nullable = false) var createdByName: String,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0
-
-    /** Filled by the database from repair_order_number_seq on insert. */
-    @Generated
-    @Column(nullable = false, insertable = false, updatable = false)
-    var number: Long? = null
 
     @Enumerated(EnumType.STRING) @Column(nullable = false) var status: OrderStatus = OrderStatus.ACCEPTED
 
@@ -103,7 +101,7 @@ class RepairOrderItem(
     @Column(name = "price_rub") var priceRub: Int?,
     @Column(nullable = false) var position: Int,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
 
     val fromCatalog: Boolean get() = serviceId != null
     val manualPrice: Boolean get() = fromCatalog && priceRub != catalogPriceRub
@@ -113,13 +111,13 @@ class RepairOrderItem(
 @Entity
 @Table(name = "order_event")
 class OrderEvent(
-    @Column(name = "order_id", nullable = false) var orderId: Long,
+    @Column(name = "order_id", nullable = false) var orderId: UUID,
     @Enumerated(EnumType.STRING) @Column(nullable = false) var type: OrderEventType,
     @Column(name = "staff_id") var staffId: Long?,
     @Column(name = "staff_name") var staffName: String?,
     @Column(name = "created_at", nullable = false) var createdAt: Instant,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
 
     @Enumerated(EnumType.STRING) @Column(name = "status_from") var statusFrom: OrderStatus? = null
     @Enumerated(EnumType.STRING) @Column(name = "status_to") var statusTo: OrderStatus? = null

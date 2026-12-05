@@ -1,5 +1,6 @@
 package ru.lcdmaster.orders.repo
 
+import java.util.UUID
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
@@ -10,31 +11,33 @@ import ru.lcdmaster.orders.entity.RepairOrder
 import ru.lcdmaster.orders.entity.RepairOrderItem
 import ru.lcdmaster.orders.entity.ShopPoint
 
-interface ShopPointRepository : JpaRepository<ShopPoint, Long> {
+interface ShopPointRepository : JpaRepository<ShopPoint, UUID> {
     fun findAllByOrderByPosition(): List<ShopPoint>
 }
 
-interface CustomerRepository : JpaRepository<Customer, Long> {
+interface CustomerRepository : JpaRepository<Customer, UUID> {
     fun findByPhone(phone: String): Customer?
 }
 
-interface RepairOrderRepository : JpaRepository<RepairOrder, Long>, JpaSpecificationExecutor<RepairOrder> {
+interface RepairOrderRepository : JpaRepository<RepairOrder, UUID>, JpaSpecificationExecutor<RepairOrder> {
     @EntityGraph(attributePaths = ["customer", "point", "items"])
-    fun findWithDetailsById(id: Long): RepairOrder?
+    fun findWithDetailsById(id: UUID): RepairOrder?
 
     @EntityGraph(attributePaths = ["point", "items"])
     fun findByTrackingCode(code: String): RepairOrder?
 
     @EntityGraph(attributePaths = ["point"])
-    fun findAllByCustomerIdOrderByCreatedAtDesc(customerId: Long, pageable: Pageable): List<RepairOrder>
+    fun findAllByCustomerIdOrderByCreatedAtDesc(customerId: UUID, pageable: Pageable): List<RepairOrder>
 
     fun existsByTrackingCode(code: String): Boolean
+
+    fun existsByNumber(number: String): Boolean
 }
 
-interface RepairOrderItemRepository : JpaRepository<RepairOrderItem, Long> {
+interface RepairOrderItemRepository : JpaRepository<RepairOrderItem, UUID> {
     fun existsByServiceId(serviceId: Long): Boolean
 }
 
-interface OrderEventRepository : JpaRepository<OrderEvent, Long> {
-    fun findAllByOrderIdOrderByCreatedAtAscIdAsc(orderId: Long): List<OrderEvent>
+interface OrderEventRepository : JpaRepository<OrderEvent, UUID> {
+    fun findAllByOrderIdOrderByCreatedAtAscIdAsc(orderId: UUID): List<OrderEvent>
 }

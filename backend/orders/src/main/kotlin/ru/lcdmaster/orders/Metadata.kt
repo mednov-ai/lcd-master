@@ -18,10 +18,14 @@ object Metadata {
         const val NOTHING_TO_AGREE = "order.agree.nothing"
     }
 
-    /** Order number LCD-000123: the value comes from the database sequence repair_order_number_seq. */
+    /** Number for people: letter, random word from table order_word and two random digits (AGENTS.md). */
     object Number {
-        const val FORMAT = "LCD-%06d"
-        const val PREFIX = "LCD-"
+        const val MAX = 16
+        const val DIGITS_BOUND = 100
+        const val DIGITS_FORMAT = "%02d"
+        const val SEPARATOR = "-"
+        /** New number tries before giving up; a repeat is rare with a large dictionary. */
+        const val ATTEMPTS = 10
     }
 
     /** Secret code of the tracking link: random bytes in base64url without padding. */
