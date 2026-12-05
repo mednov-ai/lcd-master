@@ -1,0 +1,7 @@
+# Schema as add-site-v1 left it: changelogs 001-005 only, with the same file paths as the master changelog.
+databaseChangeLog:
+  - include: { file: db/changelog/changes/001-catalog-schema.yaml }
+  - include: { file: db/changelog/changes/002-catalog-demo-seed.yaml }
+  - include: { file: db/changelog/changes/003-identity-schema.yaml }
+  - include: { file: db/changelog/changes/004-requests-schema.yaml }
+  - include: { file: db/changelog/changes/005-reviews-schema.yaml }

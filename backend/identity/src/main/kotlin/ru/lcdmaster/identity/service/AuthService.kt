@@ -16,8 +16,6 @@ import org.springframework.security.web.webauthn.api.PublicKeyCredentialRequestO
 import org.springframework.security.web.webauthn.management.ImmutablePublicKeyCredentialRequestOptionsRequest
 import org.springframework.security.web.webauthn.management.RelyingPartyAuthenticationRequest
 import org.springframework.security.web.webauthn.management.WebAuthnRelyingPartyOperations
-import org.springframework.session.FindByIndexNameSessionRepository
-import org.springframework.session.Session
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.lcdmaster.common.error.fieldError
@@ -27,7 +25,7 @@ import ru.lcdmaster.identity.repo.AccountRepository
 import ru.lcdmaster.identity.dto.AuthStage
 import ru.lcdmaster.identity.dto.AuthState
 import ru.lcdmaster.identity.Metadata
-import ru.lcdmaster.identity.Metadata.Account.ROLE_ADMIN
+import ru.lcdmaster.common.Metadata as CommonMetadata
 import ru.lcdmaster.identity.Metadata.Session.PENDING_AT
 import ru.lcdmaster.identity.Metadata.Session.PENDING_USER
 import ru.lcdmaster.identity.Metadata.Session.REQUEST_OPTIONS
@@ -43,7 +41,7 @@ class AuthService(
     private val attempts: LoginAttempts,
     private val passkeys: PasskeyService,
     private val relying: WebAuthnRelyingPartyOperations,
-    private val sessions: FindByIndexNameSessionRepository<out Session>,
+    private val sessions: StaffSessions,
     private val clock: Clock,
 ) {
     private val contexts = HttpSessionSecurityContextRepository()
@@ -55,8 +53,7 @@ class AuthService(
         val username = fullUsername(auth)
         if (username != null) {
             val account = accounts.findByUsernameIgnoreCase(username)
-            if (account != null && account.enabled)
-                return AuthState(AuthStage.FULL, account.username, passkeys.count(account.username))
+            if (account != null && account.enabled) return fullState(account)
         }
         if (pendingUsername(req) != null) return AuthState(AuthStage.PASSKEY_REQUIRED)
         return AuthState(AuthStage.ANONYMOUS)
@@ -77,7 +74,7 @@ class AuthService(
         }
         if (passkeys.count(account.username) == 0) {
             establish(account, req, res)
-            return AuthState(AuthStage.FULL, account.username, 0)
+            return fullState(account)
         }
         SecurityContextHolder.clearContext()
         val session = req.getSession(true)
@@ -90,7 +87,8 @@ class AuthService(
 
     fun passkeyOptions(req: HttpServletRequest): PublicKeyCredentialRequestOptions {
         val username = pendingUsername(req) ?: unauthorized(Metadata.Errors.PASSKEY_NOT_PENDING)
-        val options = relying.createCredentialRequestOptions(ImmutablePublicKeyCredentialRequestOptionsRequest(token(username)))
+        val request = ImmutablePublicKeyCredentialRequestOptionsRequest(userToken(username))
+        val options = relying.createCredentialRequestOptions(request)
         req.getSession(false)!!.setAttribute(REQUEST_OPTIONS, options)
         return options
     }
@@ -117,7 +115,7 @@ class AuthService(
         val account = accounts.findByUsernameIgnoreCase(username)
         if (account == null || !account.enabled) unauthorized()
         establish(account, req, res)
-        return AuthState(AuthStage.FULL, account.username, passkeys.count(account.username))
+        return fullState(account)
     }
 
     fun logout(req: HttpServletRequest) {
@@ -132,8 +130,18 @@ class AuthService(
         return password != null && encoder.matches(password, account.passwordHash)
     }
 
+    /**
+     * Changes the own password and ends the other sessions of the employee.
+     * After a temporary password the session gets the employee's roles.
+     */
     @Transactional
-    fun changePassword(auth: Authentication, current: String, next: String, req: HttpServletRequest) {
+    fun changePassword(
+        auth: Authentication,
+        current: String,
+        next: String,
+        req: HttpServletRequest,
+        res: HttpServletResponse,
+    ): AuthState {
         val account = accounts.findByUsernameIgnoreCase(auth.name) ?: unauthorized()
         if (!encoder.matches(current, account.passwordHash)) {
             fieldError("current", Metadata.Errors.PASSWORD_CURRENT_WRONG)
@@ -141,10 +149,11 @@ class AuthService(
         if (next == current) fieldError("next", Metadata.Errors.PASSWORD_SAME)
         account.passwordHash = encoder.encode(next)!!
         account.passwordChangedAt = clock.instant()
-        val currentId = req.getSession(false)?.id
-        for (sessionId in sessions.findByPrincipalName(account.username).keys) {
-            if (sessionId != currentId) sessions.deleteById(sessionId)
-        }
+        val wasTemporary = account.mustChangePassword
+        account.mustChangePassword = false
+        sessions.revoke(account.username, req.getSession(false)?.id)
+        if (wasTemporary) establish(account, req, res)
+        return fullState(account)
     }
 
     private fun establish(account: Account, req: HttpServletRequest, res: HttpServletResponse) {
@@ -154,9 +163,8 @@ class AuthService(
         session.removeAttribute(REQUEST_OPTIONS)
         req.changeSessionId()
         val ctx = SecurityContextHolder.createEmptyContext()
-        ctx.authentication = UsernamePasswordAuthenticationToken.authenticated(
-            account.username, null, listOf(SimpleGrantedAuthority(ROLE_ADMIN)),
-        )
+        val authorities = staffAuthorities(account)
+        ctx.authentication = UsernamePasswordAuthenticationToken.authenticated(account.username, null, authorities)
         SecurityContextHolder.setContext(ctx)
         contexts.saveContext(ctx, req, res)
     }
@@ -174,15 +182,38 @@ class AuthService(
         return user
     }
 
+    private fun fullState(account: Account): AuthState = AuthState(
+        stage = AuthStage.FULL,
+        username = account.username,
+        passkeys = passkeys.count(account.username),
+        name = account.fullName,
+        roles = account.roles.sorted(),
+        mustChangePassword = account.mustChangePassword,
+    )
+
+    /** Name of a fully signed-in employee: after the passkey step, not in the middle of it. */
     private fun fullUsername(auth: Authentication?): String? {
         if (auth == null || !auth.isAuthenticated) return null
-        val isAdmin = auth.authorities.any { it.authority == ROLE_ADMIN }
-        return if (isAdmin) auth.name else null
+        if (auth !is UsernamePasswordAuthenticationToken) return null
+        return auth.name
     }
-
-    private fun token(username: String) = UsernamePasswordAuthenticationToken.authenticated(username, null, emptyList())
 
     private companion object {
         val PENDING_TTL: Duration = Duration.ofMinutes(Metadata.Session.PENDING_TTL_MINUTES)
     }
 }
+
+/** Roles of the employee, or only the "change password" mark while the password is temporary. */
+internal fun staffAuthorities(account: Account): List<SimpleGrantedAuthority> {
+    if (account.mustChangePassword) {
+        return listOf(SimpleGrantedAuthority(CommonMetadata.Access.PASSWORD_CHANGE_REQUIRED))
+    }
+    val result = mutableListOf<SimpleGrantedAuthority>()
+    for (role in account.roles) {
+        result.add(SimpleGrantedAuthority(CommonMetadata.Access.ROLE_PREFIX + role.name))
+    }
+    return result
+}
+
+/** Authentication of [username] without authorities: only to ask WebAuthn for request options. */
+private fun userToken(username: String) = UsernamePasswordAuthenticationToken.authenticated(username, null, emptyList())

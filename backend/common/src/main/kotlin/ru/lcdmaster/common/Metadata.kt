@@ -11,6 +11,23 @@ object Metadata {
         const val INTERNAL = "error.internal"
         const val AUTH_REQUIRED = "error.auth-required"
         const val ACCESS_DENIED = "error.access-denied"
+        const val PASSWORD_CHANGE_REQUIRED = "error.password-change-required"
+    }
+
+    /**
+     * Access rules for @PreAuthorize by staff role (specs/staff-roles).
+     * Names follow who may call: ADMIN only, sellers, masters, or any employee.
+     */
+    object Access {
+        const val ADMIN = "hasRole('ADMIN')"
+        const val SELLER = "hasAnyRole('ADMIN','SELLER')"
+        const val MASTER = "hasAnyRole('ADMIN','MASTER')"
+        const val STAFF = "hasAnyRole('ADMIN','MASTER','SELLER')"
+        /** Any signed-in employee, including one who still has to change a temporary password. */
+        const val SIGNED_IN = "isAuthenticated()"
+        const val ROLE_PREFIX = "ROLE_"
+        /** Granted instead of roles until a temporary password is changed. */
+        const val PASSWORD_CHANGE_REQUIRED = "PASSWORD_CHANGE_REQUIRED"
     }
 
     /** In-memory rate limiter: above this many keys old ones are cleaned up. */

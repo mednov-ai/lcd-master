@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionTemplate
 import ru.lcdmaster.identity.entity.Account
 import ru.lcdmaster.identity.repo.AccountRepository
+import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.identity.Metadata
 
 /** Result of creating the first administrator. */
@@ -45,7 +46,9 @@ class AdminBootstrapper(
     private fun create(username: String, password: String): BootstrapResult {
         if (accounts.existsByUsernameIgnoreCase(username)) return BootstrapResult.ALREADY_EXISTS
         val now = clock.instant()
-        accounts.save(Account(username, encoder.encode(password)!!, now, now))
+        val account = Account(username, encoder.encode(password)!!, now, now)
+        account.roles = mutableSetOf(StaffRole.ADMIN)
+        accounts.save(account)
         return BootstrapResult.CREATED
     }
 }

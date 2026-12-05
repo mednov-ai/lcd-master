@@ -9,12 +9,14 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import ru.lcdmaster.catalog.service.CatalogAdminService
 import ru.lcdmaster.catalog.service.PublicCatalogService
+import ru.lcdmaster.common.Metadata as CommonMetadata
 
 @RestController
 @RequestMapping("/api/v1")
@@ -26,7 +28,9 @@ class PublicCatalogController(private val catalog: PublicCatalogService) {
 
 @RestController
 @RequestMapping("/api/v1/admin")
+@PreAuthorize(CommonMetadata.Access.ADMIN)
 class CatalogAdminController(private val admin: CatalogAdminService) {
+    @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/brands") fun brands() = admin.brands()
 
     @PostMapping("/brands") @ResponseStatus(HttpStatus.CREATED)
@@ -38,8 +42,10 @@ class CatalogAdminController(private val admin: CatalogAdminService) {
     @DeleteMapping("/brands/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteBrand(@PathVariable id: Long) = admin.deleteBrand(id)
 
+    @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/models") fun models(@RequestParam brandId: Long) = admin.models(brandId)
 
+    @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/models/{id}") fun model(@PathVariable id: Long) = admin.model(id)
 
     @PostMapping("/models") @ResponseStatus(HttpStatus.CREATED)
@@ -48,6 +54,7 @@ class CatalogAdminController(private val admin: CatalogAdminService) {
     @PutMapping("/models/{id}")
     fun updateModel(@PathVariable id: Long, @Valid @RequestBody input: ModelInput) = admin.updateModel(id, input)
 
+    @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/services") fun services() = admin.services()
 
     @PostMapping("/services") @ResponseStatus(HttpStatus.CREATED)
@@ -59,14 +66,17 @@ class CatalogAdminController(private val admin: CatalogAdminService) {
     @DeleteMapping("/services/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteService(@PathVariable id: Long) = admin.deleteService(id)
 
+    @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/models/{id}/tariffs") fun tariffs(@PathVariable id: Long) = admin.tariffs(id)
 
     @PutMapping("/models/{id}/tariffs")
     fun saveTariffs(@PathVariable id: Long, @Valid @RequestBody update: TariffUpdate) = admin.saveTariffs(id, update)
 
+    @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/favorites") fun favorites() = admin.favorites()
 
     @PutMapping("/favorites") fun saveFavorites(@Valid @RequestBody input: FavoritesInput) = admin.saveFavorites(input.modelIds!!)
 
+    @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/stats") fun stats() = admin.stats()
 }

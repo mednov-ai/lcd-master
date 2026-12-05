@@ -5,17 +5,22 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler
+import org.springframework.security.core.context.SecurityContextHolder
+import ru.lcdmaster.common.controller.deniedCode
+import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.dto.ApiError
 import tools.jackson.databind.json.JsonMapper
 import ru.lcdmaster.common.Metadata
 
 @Configuration
+@EnableMethodSecurity
 class SecurityConfiguration {
     @Bean
     fun securityFilterChain(http: HttpSecurity, json: JsonMapper, messages: Messages): SecurityFilterChain {
@@ -43,7 +48,9 @@ class SecurityConfiguration {
             it.requestMatchers(HttpMethod.GET, "/api/v1/catalog", "/api/v1/models/*/prices", "/api/v1/reviews", "/api/v1/site-config").permitAll()
             it.requestMatchers(HttpMethod.POST, "/api/v1/requests").permitAll()
             it.requestMatchers("/api/v1/auth/**").permitAll()
-            it.requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+            // Roles per action are checked by @PreAuthorize on each controller (specs/staff-roles).
+            it.requestMatchers("/api/v1/admin/security/password").authenticated()
+            it.requestMatchers("/api/v1/admin/**").hasAnyRole(*STAFF_ROLES)
             it.requestMatchers("/actuator/health", "/error").permitAll()
             it.requestMatchers("/api/v3/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
             it.anyRequest().denyAll()
@@ -53,9 +60,11 @@ class SecurityConfiguration {
                 write(res, HttpStatus.UNAUTHORIZED, Metadata.Errors.AUTH_REQUIRED)
             }
             it.accessDeniedHandler { _, res, _ ->
-                write(res, HttpStatus.FORBIDDEN, Metadata.Errors.ACCESS_DENIED)
+                write(res, HttpStatus.FORBIDDEN, deniedCode(SecurityContextHolder.getContext().authentication))
             }
         }
         return http.build()
     }
 }
+
+private val STAFF_ROLES: Array<String> = StaffRole.entries.map { it.name }.toTypedArray()

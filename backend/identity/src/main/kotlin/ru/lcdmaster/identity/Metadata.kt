@@ -13,15 +13,18 @@ object Metadata {
         const val PASSKEY_PASSWORD_REQUIRED = "auth.passkey.password-required"
         const val PASSWORD_CURRENT_WRONG = "auth.password.current-wrong"
         const val PASSWORD_SAME = "auth.password.same"
+        const val STAFF_NOT_FOUND = "staff.not-found"
+        const val STAFF_DUPLICATE = "staff.duplicate"
+        const val STAFF_LAST_ADMIN = "staff.last-admin"
     }
 
     object Account {
-        const val ROLE_ADMIN = "ROLE_ADMIN"
         const val USERNAME_PATTERN = "[A-Za-z0-9._-]{3,60}"
         const val USERNAME_MAX = 60
         const val PASSWORD_MIN = 8
         const val PASSWORD_MAX = 128
         const val PASSKEY_LABEL_MAX = 80
+        const val NAME_MAX = 120
     }
 
     /** Session attributes of the two-step sign-in. */
@@ -43,5 +46,7 @@ object Metadata {
 
     object Validation {
         const val PASSWORD_LENGTH = "validation.password.length"
+        const val USERNAME_FORMAT = "validation.username.format"
+        const val ROLES_REQUIRED = "validation.roles.required"
     }
 }

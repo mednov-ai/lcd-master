@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.time.Duration
@@ -16,6 +17,7 @@ import ru.lcdmaster.reviews.dto.ReviewVisibility
 import ru.lcdmaster.reviews.dto.ReviewsView
 import ru.lcdmaster.reviews.service.ReviewsService
 import ru.lcdmaster.reviews.Metadata
+import ru.lcdmaster.common.Metadata as CommonMetadata
 
 @RestController
 @RequestMapping("/api/v1/reviews")
@@ -29,6 +31,7 @@ class PublicReviewsController(private val reviews: ReviewsService) {
 
 @RestController
 @RequestMapping("/api/v1/admin/reviews")
+@PreAuthorize(CommonMetadata.Access.ADMIN)
 class AdminReviewsController(private val reviews: ReviewsService) {
     @GetMapping
     fun list(): AdminReviews = reviews.adminView()

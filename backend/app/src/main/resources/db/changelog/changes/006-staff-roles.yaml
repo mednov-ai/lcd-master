@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-staff-roles
+      author: lcd-master
+      context: schema
+      comment: Staff roles (admin, master, seller), employee name, temporary password flag.
+      changes:
+        - addColumn:
+            tableName: account
+            columns:
+              - column: { name: full_name, type: varchar(120) }
+              - column: { name: must_change_password, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+        - update:
+            tableName: account
+            columns:
+              - column: { name: full_name, valueComputed: username }
+        - addNotNullConstraint: { tableName: account, columnName: full_name, columnDataType: varchar(120) }
+        - createTable:
+            tableName: account_role
+            columns:
+              - column: { name: account_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_account_role_account, references: account(id), deleteCascade: true } }
+              - column: { name: role, type: varchar(20), constraints: { nullable: false } }
+        - addPrimaryKey: { tableName: account_role, columnNames: "account_id, role", constraintName: pk_account_role }
+        - createIndex: { tableName: account_role, indexName: ix_account_role_role, columns: [ { column: { name: role } } ] }
+  - changeSet:
+      id: 006-staff-roles-existing-admins
+      author: lcd-master
+      context: schema
+      comment: >
+        Every account created before roles existed was an administrator (add-site-v1).
+        Data migration only; no native SQL in application code (see design.md of add-repair-orders).
+      changes:
+        - sql:
+            sql: insert into account_role (account_id, role) select id, 'ADMIN' from account

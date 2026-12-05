@@ -1,13 +1,20 @@
 package ru.lcdmaster.identity.entity
 
+import jakarta.persistence.CollectionTable
 import jakarta.persistence.Column
+import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import java.time.Instant
+import ru.lcdmaster.common.entity.StaffRole
 
 @Entity
 @Table(name = "account")
@@ -16,10 +23,20 @@ class Account(
     @Column(name = "password_hash", nullable = false) var passwordHash: String,
     @Column(name = "created_at", nullable = false) var createdAt: Instant,
     @Column(name = "password_changed_at", nullable = false) var passwordChangedAt: Instant,
+    @Column(name = "full_name", nullable = false) var fullName: String = username,
     @Column(nullable = false) var enabled: Boolean = true,
+    /** Set by an administrator: the employee must change the password before anything else. */
+    @Column(name = "must_change_password", nullable = false) var mustChangePassword: Boolean = false,
 ) {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
     @Version var version: Long = 0
+
+    /** Roles are few and needed on every sign-in, so they load together with the account. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "account_role", joinColumns = [JoinColumn(name = "account_id")])
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
+    var roles: MutableSet<StaffRole> = mutableSetOf()
 }
 
 /** WebAuthn user entity (id is base64url). */

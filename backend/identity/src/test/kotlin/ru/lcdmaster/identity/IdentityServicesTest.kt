@@ -16,8 +16,6 @@ import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.webauthn.management.WebAuthnRelyingPartyOperations
-import org.springframework.session.FindByIndexNameSessionRepository
-import org.springframework.session.Session
 import ru.lcdmaster.common.error.ApiException
 import ru.lcdmaster.identity.entity.Account
 import ru.lcdmaster.identity.entity.WebAuthnCredentialRow
@@ -28,6 +26,7 @@ import ru.lcdmaster.identity.repo.WebAuthnUserRowRepository
 import ru.lcdmaster.identity.service.AuthService
 import ru.lcdmaster.identity.service.LoginAttempts
 import ru.lcdmaster.identity.service.PasskeyService
+import ru.lcdmaster.identity.service.StaffSessions
 import ru.lcdmaster.identity.dto.AuthStage
 import ru.lcdmaster.identity.Metadata
 
@@ -38,7 +37,7 @@ class IdentityServicesTest {
     private val attempts = mockk<LoginAttempts>()
     private val passkeys = mockk<PasskeyService>()
     private val relying = mockk<WebAuthnRelyingPartyOperations>()
-    private val sessions = mockk<FindByIndexNameSessionRepository<Session>>()
+    private val sessions = mockk<StaffSessions>(relaxed = true)
     private val auth = AuthService(accounts, encoder, attempts, passkeys, relying, sessions, clock)
 
     private val account = Account("anna", "HASH", clock.instant(), clock.instant())

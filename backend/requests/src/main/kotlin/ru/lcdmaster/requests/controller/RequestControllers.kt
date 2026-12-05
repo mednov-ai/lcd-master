@@ -9,12 +9,14 @@ import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.service.RequestService
+import ru.lcdmaster.common.Metadata as CommonMetadata
 
 @RestController
 @RequestMapping("/api/v1/requests")
@@ -26,6 +28,7 @@ class PublicRequestController(private val requests: RequestService) {
 
 @RestController
 @RequestMapping("/api/v1/admin/requests")
+@PreAuthorize(CommonMetadata.Access.SELLER)
 class AdminRequestController(private val requests: RequestService) {
     @GetMapping
     fun list(@RequestParam(required = false) status: RequestStatus?, @RequestParam(defaultValue = "0") page: Int) =

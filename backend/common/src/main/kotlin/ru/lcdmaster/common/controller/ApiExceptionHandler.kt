@@ -5,6 +5,9 @@ import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.security.access.AccessDeniedException
+import org.springframework.security.core.Authentication
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -41,6 +44,13 @@ class ApiExceptionHandler(private val messages: Messages) {
     fun stale(e: OptimisticLockingFailureException): ResponseEntity<ApiError> =
         ResponseEntity.status(HttpStatus.CONFLICT).body(body(Metadata.Errors.STALE))
 
+    /** @PreAuthorize refused the call: no role for it, or the temporary password is not changed yet. */
+    @ExceptionHandler(AccessDeniedException::class)
+    fun denied(e: AccessDeniedException): ResponseEntity<ApiError> {
+        val code = deniedCode(SecurityContextHolder.getContext().authentication)
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body(code))
+    }
+
     @ExceptionHandler(NoResourceFoundException::class)
     fun noResource(e: NoResourceFoundException): ResponseEntity<ApiError> =
         ResponseEntity.status(HttpStatus.NOT_FOUND).body(body(Metadata.Errors.NOT_FOUND))
@@ -51,4 +61,15 @@ class ApiExceptionHandler(private val messages: Messages) {
         log.error("Unexpected error: {}", e.javaClass.name, e)
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body(Metadata.Errors.INTERNAL))
     }
+}
+
+/** Access-denied code: a session with a temporary password is told to change it. */
+fun deniedCode(auth: Authentication?): String {
+    if (auth == null) return Metadata.Errors.ACCESS_DENIED
+    for (authority in auth.authorities) {
+        if (authority.authority == Metadata.Access.PASSWORD_CHANGE_REQUIRED) {
+            return Metadata.Errors.PASSWORD_CHANGE_REQUIRED
+        }
+    }
+    return Metadata.Errors.ACCESS_DENIED
 }
