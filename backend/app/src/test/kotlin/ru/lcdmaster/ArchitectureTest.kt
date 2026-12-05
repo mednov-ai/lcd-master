@@ -14,7 +14,7 @@ class ArchitectureTest {
     private val backend: Path = Path.of(System.getProperty("user.dir")).parent
     private val project: Path = backend.parent
 
-    private val modules = listOf("app", "dto", "common", "catalog", "requests", "identity", "reviews")
+    private val modules = listOf("app", "dto", "common", "catalog", "requests", "orders", "identity", "reviews")
 
     private fun walk(dir: Path, extensions: Set<String>): List<Path> {
         if (!Files.exists(dir)) return emptyList()
@@ -26,7 +26,7 @@ class ArchitectureTest {
         }
     }
 
-    private val messageCode = Regex("\"((?:error|catalog|request|auth|validation|review)\\.[a-z0-9.-]+)\"")
+    private val messageCode = Regex(""""((?:error|catalog|request|order|auth|validation|review|staff)\.[a-z0-9.-]+)"""")
 
     private fun sources(module: String) = walk(backend.resolve("$module/src/main/kotlin"), setOf("kt"))
 
@@ -44,12 +44,13 @@ class ArchitectureTest {
 
     @Test
     fun `domain modules do not import each other`() {
-        val domains = listOf("catalog", "requests", "identity", "reviews")
+        val domains = listOf("catalog", "requests", "orders", "identity", "reviews")
         val rules = mapOf(
             "dto" to domains + "common",
             "common" to domains,
             "catalog" to domains - "catalog",
             "requests" to domains - "requests",
+            "orders" to domains - "orders",
             "identity" to domains - "identity",
             "reviews" to domains - "reviews",
         )

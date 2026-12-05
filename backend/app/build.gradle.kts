@@ -9,6 +9,7 @@ dependencies {
     implementation(project(":common"))
     implementation(project(":catalog"))
     implementation(project(":requests"))
+    implementation(project(":orders"))
     implementation(project(":identity"))
     implementation(project(":reviews"))
     implementation("org.springframework.boot:spring-boot-starter-actuator")

@@ -27,15 +27,4 @@ object Metadata {
         const val SERVICES_MAX = 30
         const val COMMENT_MAX = 1000
     }
-
-    /** Russian phone numbers. */
-    object Phone {
-        const val ALLOWED_CHARS = " +-()"
-        /** Digits with the country code: 7XXXXXXXXXX or 8XXXXXXXXXX. */
-        const val FULL_LENGTH = 11
-        /** Digits without the country code. */
-        const val LOCAL_LENGTH = 10
-        /** First digit of the local number: 9 for mobile, 3, 4 and 8 for city numbers. */
-        const val FIRST_DIGITS = "3489"
-    }
 }

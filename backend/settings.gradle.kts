@@ -7,4 +7,4 @@ pluginManagement {
 
 rootProject.name = "lcd-master"
 
-include("app", "dto", "common", "catalog", "requests", "identity", "reviews")
+include("app", "dto", "common", "catalog", "requests", "orders", "identity", "reviews")

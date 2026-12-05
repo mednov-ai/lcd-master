@@ -1,0 +1,55 @@
+package ru.lcdmaster.orders
+
+/** Constants of the orders module. Texts for codes live in messages.properties. */
+object Metadata {
+    object Errors {
+        const val NOT_FOUND = "order.not-found"
+        const val POINT_NOT_FOUND = "order.point.not-found"
+        const val PHONE_INVALID = "order.phone.invalid"
+        const val DEVICE_REQUIRED = "order.device.required"
+        const val STATUS_TRANSITION = "order.status.transition"
+        const val STATUS_MASTER = "order.status.master"
+        const val NOT_YOUR_ORDER = "order.master.not-yours"
+        const val MASTER_TAKEN = "order.master.taken"
+        const val MASTER_NOT_FOUND = "order.master.not-found"
+        const val ISSUED_READ_ONLY = "order.issued.read-only"
+        const val ISSUE_STATUS = "order.issue.status"
+        const val ITEM_NOT_FOUND = "order.item.not-found"
+        const val NOTHING_TO_AGREE = "order.agree.nothing"
+    }
+
+    /** Order number LCD-000123: the value comes from the database sequence repair_order_number_seq. */
+    object Number {
+        const val FORMAT = "LCD-%06d"
+        const val PREFIX = "LCD-"
+    }
+
+    /** Secret code of the tracking link: random bytes in base64url without padding. */
+    object Tracking {
+        const val CODE_BYTES = 16
+        const val CODE_MAX = 32
+    }
+
+    object Limits {
+        const val PAGE_SIZE = 20
+        const val MAX_PAGE_SIZE = 100
+        const val NAME_MAX = 80
+        const val DEVICE_MAX = 200
+        const val IMEI_MAX = 40
+        const val APPEARANCE_MAX = 500
+        const val KIT_MAX = 500
+        const val PROBLEM_MAX = 1000
+        const val DIAGNOSIS_MAX = 2000
+        const val COMMENT_MAX = 1000
+        const val SERVICE_NAME_MAX = 120
+        const val ITEMS_MAX = 30
+        const val PRICE_MAX = 1_000_000
+        const val WARRANTY_DAYS_MAX = 730
+        const val PAST_ORDERS = 10
+    }
+
+    /** Settings under lcd.orders in application.yaml. */
+    object Settings {
+        const val PREFIX = "lcd.orders"
+    }
+}

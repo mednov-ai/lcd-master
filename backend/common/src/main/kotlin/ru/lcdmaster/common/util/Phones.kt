@@ -1,6 +1,6 @@
-package ru.lcdmaster.requests.service
+package ru.lcdmaster.common.util
 
-import ru.lcdmaster.requests.Metadata
+import ru.lcdmaster.common.Metadata
 
 /** Russian phone number as +7XXXXXXXXXX, or null when invalid. */
 fun normalizeRussianPhone(raw: String): String? {

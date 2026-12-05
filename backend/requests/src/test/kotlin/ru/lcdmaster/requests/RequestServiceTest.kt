@@ -27,7 +27,7 @@ import ru.lcdmaster.common.error.ApiException
 import ru.lcdmaster.requests.entity.RepairRequest
 import ru.lcdmaster.requests.repo.RepairRequestRepository
 import ru.lcdmaster.requests.service.RequestService
-import ru.lcdmaster.requests.service.normalizeRussianPhone
+import ru.lcdmaster.common.util.normalizeRussianPhone
 import ru.lcdmaster.requests.controller.PublicRequestController
 import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.requests.dto.RequestAccepted

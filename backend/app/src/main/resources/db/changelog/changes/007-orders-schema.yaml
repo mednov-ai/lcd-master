@@ -1,0 +1,98 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-orders
+      author: lcd-master
+      context: schema
+      comment: Repair orders, customers, shop points, order history.
+      changes:
+        - createTable:
+            tableName: shop_point
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: varchar(80), constraints: { nullable: false } }
+              - column: { name: address, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: phone, type: varchar(32) }
+              - column: { name: position, type: int, constraints: { nullable: false } }
+        # Addresses from AGENTS.md. Which phone belongs to which point is not known yet: phone stays empty.
+        - insert:
+            tableName: shop_point
+            columns:
+              - column: { name: name, value: "Совхозная 18" }
+              - column: { name: address, value: "Химки, ул. Совхозная, 18 (Левобережный м-н)" }
+              - column: { name: position, valueNumeric: 1 }
+        - insert:
+            tableName: shop_point
+            columns:
+              - column: { name: name, value: "Совхозная 4 с1" }
+              - column: { name: address, value: "Химки, ул. Совхозная, 4 стр. 1 (стойка в галерее у «Пятёрочки»)" }
+              - column: { name: position, valueNumeric: 2 }
+        - createTable:
+            tableName: customer
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: phone, type: varchar(16), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_customer_phone } }
+              - column: { name: name, type: varchar(80) }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createSequence: { sequenceName: repair_order_number_seq, startValue: 1, incrementBy: 1 }
+        - createTable:
+            tableName: repair_order
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: number, type: bigint, defaultValueSequenceNext: repair_order_number_seq, constraints: { nullable: false, unique: true, uniqueConstraintName: uq_order_number } }
+              - column: { name: tracking_code, type: varchar(32), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_order_tracking_code } }
+              - column: { name: customer_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_order_customer, references: customer(id) } }
+              - column: { name: point_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_order_point, references: shop_point(id) } }
+              - column: { name: status, type: varchar(24), constraints: { nullable: false } }
+              - column: { name: status_changed_at, type: timestamp with time zone, constraints: { nullable: false } }
+              - column: { name: master_id, type: bigint, constraints: { foreignKeyName: fk_order_master, references: account(id) } }
+              - column: { name: master_name, type: varchar(120) }
+              - column: { name: model_id, type: bigint }
+              - column: { name: device_name, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: imei, type: varchar(40) }
+              - column: { name: appearance, type: varchar(500) }
+              - column: { name: kit, type: varchar(500) }
+              - column: { name: problem, type: varchar(1000), constraints: { nullable: false } }
+              - column: { name: diagnosis, type: varchar(2000) }
+              - column: { name: comment, type: varchar(1000) }
+              - column: { name: due_at, type: timestamp with time zone }
+              - column: { name: preliminary_rub, type: int }
+              - column: { name: agreed_rub, type: int }
+              - column: { name: agreed_at, type: timestamp with time zone }
+              - column: { name: agreed_by_name, type: varchar(120) }
+              - column: { name: issued_at, type: timestamp with time zone }
+              - column: { name: paid_rub, type: int }
+              - column: { name: warranty_days, type: int }
+              - column: { name: request_id, type: bigint }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+              - column: { name: created_by_name, type: varchar(120), constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: repair_order, indexName: ix_order_created, columns: [ { column: { name: created_at } } ] }
+        - createIndex: { tableName: repair_order, indexName: ix_order_status, columns: [ { column: { name: status } } ] }
+        - createIndex: { tableName: repair_order, indexName: ix_order_customer, columns: [ { column: { name: customer_id } } ] }
+        - createIndex: { tableName: repair_order, indexName: ix_order_master, columns: [ { column: { name: master_id } } ] }
+        - createIndex: { tableName: repair_order, indexName: ix_order_imei, columns: [ { column: { name: imei } } ] }
+        - createTable:
+            tableName: repair_order_item
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: order_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_order_item_order, references: repair_order(id), deleteCascade: true } }
+              - column: { name: service_id, type: bigint }
+              - column: { name: service_name, type: varchar(120), constraints: { nullable: false } }
+              - column: { name: catalog_price_rub, type: int }
+              - column: { name: price_rub, type: int }
+              - column: { name: position, type: int, constraints: { nullable: false } }
+        - createIndex: { tableName: repair_order_item, indexName: ix_order_item_order, columns: [ { column: { name: order_id } } ] }
+        - createIndex: { tableName: repair_order_item, indexName: ix_order_item_service, columns: [ { column: { name: service_id } } ] }
+        - createTable:
+            tableName: order_event
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: order_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_order_event_order, references: repair_order(id), deleteCascade: true } }
+              - column: { name: type, type: varchar(24), constraints: { nullable: false } }
+              - column: { name: status_from, type: varchar(24) }
+              - column: { name: status_to, type: varchar(24) }
+              - column: { name: staff_id, type: bigint }
+              - column: { name: staff_name, type: varchar(120) }
+              - column: { name: comment, type: varchar(1000) }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createIndex: { tableName: order_event, indexName: ix_order_event_order, columns: [ { column: { name: order_id } }, { column: { name: created_at } } ] }

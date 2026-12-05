@@ -1,0 +1,127 @@
+package ru.lcdmaster.orders.entity
+
+import jakarta.persistence.CascadeType
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToMany
+import jakarta.persistence.OrderBy
+import jakarta.persistence.Table
+import jakarta.persistence.Version
+import java.time.Instant
+import org.hibernate.annotations.Generated
+
+/** Shop where devices are accepted and issued. Filled by the migration from AGENTS.md. */
+@Entity
+@Table(name = "shop_point")
+class ShopPoint(
+    @Column(nullable = false) var name: String,
+    @Column(nullable = false) var address: String,
+    @Column var phone: String?,
+    @Column(nullable = false) var position: Int,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+}
+
+/** Customer is found by phone in the +7XXXXXXXXXX form. */
+@Entity
+@Table(name = "customer")
+class Customer(
+    @Column(nullable = false, unique = true) var phone: String,
+    @Column var name: String?,
+    @Column(name = "created_at", nullable = false) var createdAt: Instant,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+}
+
+@Entity
+@Table(name = "repair_order")
+class RepairOrder(
+    @Column(name = "tracking_code", nullable = false, unique = true) var trackingCode: String,
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "customer_id") var customer: Customer,
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "point_id") var point: ShopPoint,
+    @Column(name = "model_id") var modelId: Long?,
+    @Column(name = "device_name", nullable = false) var deviceName: String,
+    @Column(nullable = false) var problem: String,
+    @Column(name = "created_at", nullable = false) var createdAt: Instant,
+    @Column(name = "created_by_name", nullable = false) var createdByName: String,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Version var version: Long = 0
+
+    /** Filled by the database from repair_order_number_seq on insert. */
+    @Generated
+    @Column(nullable = false, insertable = false, updatable = false)
+    var number: Long? = null
+
+    @Enumerated(EnumType.STRING) @Column(nullable = false) var status: OrderStatus = OrderStatus.ACCEPTED
+
+    @Column(name = "status_changed_at", nullable = false) var statusChangedAt: Instant = createdAt
+
+    @Column(name = "master_id") var masterId: Long? = null
+    @Column(name = "master_name") var masterName: String? = null
+
+    @Column var imei: String? = null
+    @Column var appearance: String? = null
+    @Column var kit: String? = null
+    @Column var diagnosis: String? = null
+    @Column var comment: String? = null
+    @Column(name = "due_at") var dueAt: Instant? = null
+
+    /** Total of the services at acceptance; growth above it needs the customer's approval. */
+    @Column(name = "preliminary_rub") var preliminaryRub: Int? = null
+    @Column(name = "agreed_rub") var agreedRub: Int? = null
+    @Column(name = "agreed_at") var agreedAt: Instant? = null
+    @Column(name = "agreed_by_name") var agreedByName: String? = null
+
+    @Column(name = "issued_at") var issuedAt: Instant? = null
+    @Column(name = "paid_rub") var paidRub: Int? = null
+    @Column(name = "warranty_days") var warrantyDays: Int? = null
+
+    @Column(name = "request_id") var requestId: Long? = null
+
+    @OneToMany(mappedBy = "order", cascade = [CascadeType.ALL], orphanRemoval = true)
+    @OrderBy("position")
+    var items: MutableList<RepairOrderItem> = mutableListOf()
+}
+
+/** Work in an order: name and catalog price are frozen when added; the price may be changed by hand. */
+@Entity
+@Table(name = "repair_order_item")
+class RepairOrderItem(
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "order_id") var order: RepairOrder,
+    @Column(name = "service_id") var serviceId: Long?,
+    @Column(name = "service_name", nullable = false) var serviceName: String,
+    @Column(name = "catalog_price_rub") var catalogPriceRub: Int?,
+    @Column(name = "price_rub") var priceRub: Int?,
+    @Column(nullable = false) var position: Int,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+
+    val fromCatalog: Boolean get() = serviceId != null
+    val manualPrice: Boolean get() = fromCatalog && priceRub != catalogPriceRub
+}
+
+/** Record in the order history. Staff name is a snapshot: it stays readable after the account is renamed. */
+@Entity
+@Table(name = "order_event")
+class OrderEvent(
+    @Column(name = "order_id", nullable = false) var orderId: Long,
+    @Enumerated(EnumType.STRING) @Column(nullable = false) var type: OrderEventType,
+    @Column(name = "staff_id") var staffId: Long?,
+    @Column(name = "staff_name") var staffName: String?,
+    @Column(name = "created_at", nullable = false) var createdAt: Instant,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+
+    @Enumerated(EnumType.STRING) @Column(name = "status_from") var statusFrom: OrderStatus? = null
+    @Enumerated(EnumType.STRING) @Column(name = "status_to") var statusTo: OrderStatus? = null
+    @Column var comment: String? = null
+}

@@ -25,8 +25,8 @@
 
 ## 3. Заказы (backend, модуль `orders`)
 
-- [ ] 3.1 Создать модуль `orders` с зависимостями в `build.gradle.kts` и `Metadata.kt`, подключить к `app`. Проверка: `./gradlew build`, тест архитектуры проходит.
-- [ ] 3.2 Добавить changeset'ы:
+- [x] 3.1 Создать модуль `orders` с зависимостями в `build.gradle.kts` и `Metadata.kt`, подключить к `app`. Проверка: `./gradlew build`, тест архитектуры проходит.
+- [x] 3.2 Добавить changeset'ы:
   - `shop_point` с двумя точками из `AGENTS.md`;
   - `customer`;
   - `repair_order` и последовательность номеров;

@@ -41,4 +41,17 @@ object Metadata {
         const val TOO_LONG = "validation.too-long"
         const val TOO_MANY = "validation.too-many"
     }
+
+    /** Russian phone numbers, stored as +7XXXXXXXXXX (requests, orders). */
+    object Phone {
+        const val ALLOWED_CHARS = " +-()"
+        /** Digits with the country code: 7XXXXXXXXXX or 8XXXXXXXXXX. */
+        const val FULL_LENGTH = 11
+        /** Digits without the country code. */
+        const val LOCAL_LENGTH = 10
+        /** First digit of the local number: 9 for mobile, 3, 4 and 8 for city numbers. */
+        const val FIRST_DIGITS = "3489"
+        /** Raw input length limit for phone fields. */
+        const val INPUT_MAX = 32
+    }
 }
