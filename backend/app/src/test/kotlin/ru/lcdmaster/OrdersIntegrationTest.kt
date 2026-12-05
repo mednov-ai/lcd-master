@@ -15,6 +15,7 @@ import ru.lcdmaster.identity.entity.Account
 import ru.lcdmaster.identity.repo.AccountRepository
 import ru.lcdmaster.orders.Metadata
 import ru.lcdmaster.orders.entity.OrderStatus
+import ru.lcdmaster.orders.repo.RepairOrderRepository
 import ru.lcdmaster.support.ApiClient
 import ru.lcdmaster.support.IntegrationTest
 
@@ -24,6 +25,7 @@ class OrdersIntegrationTest : IntegrationTest() {
     @Autowired lateinit var models: DeviceModelRepository
     @Autowired lateinit var catalog: CatalogAdminService
     @Autowired lateinit var messages: Messages
+    @Autowired lateinit var orders: RepairOrderRepository
 
     private val password = "Orders-pass-42"
 
@@ -187,6 +189,23 @@ class OrdersIntegrationTest : IntegrationTest() {
         assertEquals(created.json!!["id"].asString(), after["orderId"].asString())
         val again = seller.post("/api/v1/admin/orders", form)
         assertEquals(409, again.status, again.body)
+    }
+
+    @Test
+    fun `only an administrator issues a new tracking code, the old one stops working`() {
+        val seller = signedIn("order-seller8", "10.30.0.30", StaffRole.SELLER)
+        val form = mapOf("phone" to "89165550030", "pointId" to firstPoint(seller), "deviceName" to "Moto G",
+            "problem" to "Speaker")
+        val order = seller.post("/api/v1/admin/orders", form).json!!
+        val id = order["id"].asString()
+        val old = order["trackingCode"].asString()
+        assertEquals(403, seller.post("/api/v1/admin/orders/$id/tracking-code").status)
+        val admin = signedIn("order-admin8", "10.30.0.31", StaffRole.ADMIN)
+        val renewed = admin.post("/api/v1/admin/orders/$id/tracking-code")
+        assertEquals(200, renewed.status, renewed.body)
+        assertNotEquals(old, renewed.json!!["trackingCode"].asString())
+        assertEquals(null, orders.findByTrackingCode(old))
+        assertEquals(id, orders.findByTrackingCode(renewed.json!!["trackingCode"].asString())!!.id.toString())
     }
 
     @Test

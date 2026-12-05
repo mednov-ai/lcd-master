@@ -176,4 +176,19 @@ class OrderServiceTest {
         assertEquals(uid(30), saved.captured.requestId)
         verify { requests.linkOrder(uid(30), uid(10)) }
     }
+
+    @Test
+    fun `a new tracking code replaces the old one and is written to the history`() {
+        val known = Customer("+79161234567", null, clock.instant()).apply { id = uid(3) }
+        val order = RepairOrder("Z-OLD-02", "old-code", known, point, null,
+            "Nokia", "p", clock.instant(), "Olga").apply { id = uid(12) }
+        every { staff.byUsername("admin") } returns StaffMember(uid(9), "admin", "Admin", setOf(StaffRole.ADMIN))
+        every { orders.findWithDetailsById(uid(12)) } returns order
+        every { orders.saveAndFlush(order) } returns order
+        every { codes.newTrackingCode() } returns "new-code"
+        val view = service.reissueCode(uid(12), "admin")
+        assertEquals("new-code", view.trackingCode)
+        assertEquals(OrderEventType.CODE_REISSUED, event.captured.type)
+        assertEquals("Admin", event.captured.staffName)
+    }
 }

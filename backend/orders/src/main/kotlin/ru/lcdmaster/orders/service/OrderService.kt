@@ -93,6 +93,16 @@ class OrderService(
         return journal.view(order)
     }
 
+    /** New secret code of the tracking link, when the old link was sent to the wrong person. */
+    @Transactional
+    fun reissueCode(id: UUID, username: String): OrderView {
+        val actor = access.actor(username)
+        val order = access.visible(id, actor)
+        order.trackingCode = codes.newTrackingCode()
+        journal.record(order, OrderEventType.CODE_REISSUED, actor, actor.name, clock.instant())
+        return journal.view(orders.saveAndFlush(order))
+    }
+
     /** Catalog works with frozen prices; a price promised in the request wins over today's catalog price. */
     private fun addWorks(order: RepairOrder, snapshot: PriceSnapshot, promised: Map<UUID, Int?>) {
         for ((index, item) in snapshot.items.withIndex()) {

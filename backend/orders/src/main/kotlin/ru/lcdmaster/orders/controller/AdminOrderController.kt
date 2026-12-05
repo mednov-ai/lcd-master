@@ -57,4 +57,9 @@ class AdminOrderController(private val orders: OrderService, private val lists: 
     @GetMapping("/orders/{id}")
     @PreAuthorize(CommonMetadata.Access.STAFF)
     fun get(@PathVariable id: UUID, auth: Authentication) = orders.get(id, auth.name)
+
+    /** Old tracking link stops working at once. */
+    @PostMapping("/orders/{id}/tracking-code")
+    @PreAuthorize(CommonMetadata.Access.ADMIN)
+    fun reissueCode(@PathVariable id: UUID, auth: Authentication) = orders.reissueCode(id, auth.name)
 }
