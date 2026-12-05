@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-request-order
+      author: lcd-master
+      context: schema
+      comment: >
+        A request knows the order made from it, and where it came from: the site or the Telegram mini app.
+      changes:
+        - addColumn:
+            tableName: repair_request
+            columns:
+              - column: { name: order_id, type: uuid, constraints: { nullable: true, unique: true, uniqueConstraintName: uq_request_order, foreignKeyName: fk_request_order, references: repair_order(id) } }
+              - column: { name: source, type: varchar(16), defaultValue: SITE, constraints: { nullable: false } }

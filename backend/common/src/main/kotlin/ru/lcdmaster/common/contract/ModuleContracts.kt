@@ -2,6 +2,7 @@ package ru.lcdmaster.common.contract
 
 import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.dto.PriceSnapshot
+import ru.lcdmaster.dto.RequestDraft
 import java.util.UUID
 
 /** Implemented by the catalog module, used by the requests module. */
@@ -31,4 +32,13 @@ interface StaffDirectory {
 
     /** Active employees with the role, by name: masters to assign to an order. */
     fun withRole(role: StaffRole): List<StaffMember>
+}
+
+/** Implemented by the requests module: an order made from a request closes it. */
+interface RepairRequests {
+    /** Request without an order yet; an unknown request or one already taken is an error. */
+    fun draft(requestId: UUID): RequestDraft
+
+    /** Links the order to the request and marks the request done. */
+    fun linkOrder(requestId: UUID, orderId: UUID)
 }

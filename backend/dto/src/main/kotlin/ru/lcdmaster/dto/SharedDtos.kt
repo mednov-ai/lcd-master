@@ -8,3 +8,13 @@ data class ApiError(val code: String, val message: String, val fields: Map<Strin
 data class PriceSnapshot(val modelId: UUID, val modelName: String, val items: List<SnapshotItem>)
 
 data class SnapshotItem(val serviceId: UUID, val serviceName: String, val priceRub: Int?)
+
+/** Request taken into an order: the customer, the model and the services with prices promised in the request. */
+data class RequestDraft(
+    val id: UUID,
+    val phone: String,
+    val name: String?,
+    val modelId: UUID?,
+    val comment: String?,
+    val items: List<SnapshotItem>,
+)

@@ -9,6 +9,7 @@ object Metadata {
         const val PHONE_INVALID = "request.phone.invalid"
         const val MODEL_REQUIRED = "request.model.required"
         const val NOT_FOUND = "request.not-found"
+        const val ORDER_EXISTS = "request.order.exists"
     }
 
     object Shop {

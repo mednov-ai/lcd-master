@@ -6,11 +6,13 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.lcdmaster.common.contract.CatalogSnapshots
+import ru.lcdmaster.common.contract.RepairRequests
 import ru.lcdmaster.common.contract.ServiceUsage
 import ru.lcdmaster.common.contract.StaffDirectory
 import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.util.normalizeRussianPhone
 import ru.lcdmaster.dto.PriceSnapshot
+import ru.lcdmaster.dto.RequestDraft
 import ru.lcdmaster.orders.Metadata
 import ru.lcdmaster.orders.dto.CustomerLookup
 import ru.lcdmaster.orders.dto.OrderCreate
@@ -39,6 +41,7 @@ class OrderService(
     private val codes: OrderCodes,
     private val catalog: CatalogSnapshots,
     private val staff: StaffDirectory,
+    private val requests: RepairRequests,
     private val clock: Clock,
 ) {
     @Transactional(readOnly = true)
@@ -59,6 +62,8 @@ class OrderService(
         val phone = normalizeRussianPhone(form.phone) ?: fieldError("phone", Metadata.Errors.PHONE_INVALID)
         val point = points.findById(form.pointId!!).orElse(null)
             ?: fieldError("pointId", Metadata.Errors.POINT_NOT_FOUND)
+        val requestId = form.requestId
+        val promised = if (requestId == null) emptyMap() else prices(requests.draft(requestId))
         val device = device(form)
         val author = staff.byUsername(username)
         val authorName = author?.name ?: username
@@ -72,17 +77,13 @@ class OrderService(
         order.kit = clean(form.kit)
         order.comment = clean(form.comment)
         order.dueAt = form.dueAt
+        order.requestId = requestId
         val snapshot = device.snapshot
-        if (snapshot != null) {
-            for ((index, item) in snapshot.items.withIndex()) {
-                val work = RepairOrderItem(order, item.serviceId, item.serviceName, item.priceRub, item.priceRub, index)
-                order.items.add(work)
-            }
-        }
-        if (order.items.isNotEmpty()) order.preliminaryRub = order.total()
+        if (snapshot != null) addWorks(order, snapshot, promised)
         val saved = orders.save(order)
         val created = journal.record(saved, OrderEventType.CREATED, author, authorName, now)
         created.statusTo = OrderStatus.ACCEPTED
+        if (requestId != null) requests.linkOrder(requestId, saved.id!!)
         return journal.view(saved)
     }
 
@@ -91,6 +92,18 @@ class OrderService(
         val order = access.visible(id, access.actor(username))
         return journal.view(order)
     }
+
+    /** Catalog works with frozen prices; a price promised in the request wins over today's catalog price. */
+    private fun addWorks(order: RepairOrder, snapshot: PriceSnapshot, promised: Map<UUID, Int?>) {
+        for ((index, item) in snapshot.items.withIndex()) {
+            var price = item.priceRub
+            if (promised.containsKey(item.serviceId)) price = promised[item.serviceId]
+            order.items.add(RepairOrderItem(order, item.serviceId, item.serviceName, price, price, index))
+        }
+        if (order.items.isNotEmpty()) order.preliminaryRub = order.total()
+    }
+
+    private fun prices(draft: RequestDraft): Map<UUID, Int?> = draft.items.associate { it.serviceId to it.priceRub }
 
     private fun device(form: OrderCreate): Device {
         val modelId = form.modelId

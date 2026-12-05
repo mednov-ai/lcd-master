@@ -38,6 +38,8 @@ data class OrderCreate(
     @field:Size(max = Metadata.Limits.COMMENT_MAX, message = CommonMetadata.Validation.TOO_LONG)
     val comment: String? = null,
     val dueAt: Instant? = null,
+    /** Request this order is made from: prices promised there are kept, the request gets a link to the order. */
+    val requestId: UUID? = null,
 )
 
 /** Manual status change. [version] is the order version the employee saw; a newer order gives a conflict. */

@@ -4,6 +4,7 @@ import jakarta.validation.constraints.AssertTrue
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
+import ru.lcdmaster.requests.entity.RequestSource
 import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
@@ -29,7 +30,7 @@ data class RequestForm(
 
 data class RequestAccepted(val id: UUID?, val message: String)
 
-data class RequestItemView(val serviceName: String, val priceRub: Int?)
+data class RequestItemView(val serviceId: UUID?, val serviceName: String, val priceRub: Int?)
 
 data class RequestView(
     val id: UUID,
@@ -37,7 +38,10 @@ data class RequestView(
     val name: String?,
     val phone: String,
     val comment: String?,
+    val modelId: UUID?,
     val modelName: String?,
+    val source: RequestSource,
+    val orderId: UUID?,
     val items: List<RequestItemView>,
     val totalRub: Int,
     val createdAt: String,

@@ -160,6 +160,36 @@ class OrdersIntegrationTest : IntegrationTest() {
     }
 
     @Test
+    fun `an order from a site request keeps its prices and closes the request`() {
+        val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue("apple-iphone-13")!!
+        val screen = catalog.tariffs(model.id!!).rows[1]
+        val site = client("10.30.0.20")
+        val request = mapOf("phone" to "89165550020", "name" to "Vera", "modelSlug" to "apple-iphone-13",
+            "serviceIds" to listOf(screen.serviceId.toString()), "consent" to true)
+        val sent = site.post("/api/v1/requests", request, withCsrf = false)
+        assertEquals(201, sent.status, sent.body)
+        val requestId = sent.json!!["id"].asString()
+
+        val seller = signedIn("order-seller7", "10.30.0.21", StaffRole.SELLER)
+        val listed = seller.get("/api/v1/admin/requests").json!!["items"].first { it["id"].asString() == requestId }
+        assertEquals(model.id.toString(), listed["modelId"].asString())
+        assertEquals("SITE", listed["source"].asString())
+        val form = mapOf("phone" to listed["phone"].asString(), "name" to "Vera", "pointId" to firstPoint(seller),
+            "modelId" to model.id.toString(), "serviceIds" to listOf(listed["items"][0]["serviceId"].asString()),
+            "problem" to "Screen", "requestId" to requestId)
+        val created = seller.post("/api/v1/admin/orders", form)
+        assertEquals(201, created.status, created.body)
+        assertEquals(requestId, created.json!!["requestId"].asString())
+        assertEquals(listed["items"][0]["priceRub"].asInt(), created.json!!["items"][0]["priceRub"].asInt())
+
+        val after = seller.get("/api/v1/admin/requests").json!!["items"].first { it["id"].asString() == requestId }
+        assertEquals("DONE", after["status"].asString())
+        assertEquals(created.json!!["id"].asString(), after["orderId"].asString())
+        val again = seller.post("/api/v1/admin/orders", form)
+        assertEquals(409, again.status, again.body)
+    }
+
+    @Test
     fun `every status has a name in messages`() {
         for (status in OrderStatus.entries) {
             assertTrue(messages.has(Metadata.Status.NAME_PREFIX + status.name), status.name)

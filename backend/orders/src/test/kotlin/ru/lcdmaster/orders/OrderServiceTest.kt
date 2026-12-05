@@ -15,11 +15,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import ru.lcdmaster.common.contract.CatalogSnapshots
+import ru.lcdmaster.common.contract.RepairRequests
 import ru.lcdmaster.common.contract.StaffDirectory
 import ru.lcdmaster.common.contract.StaffMember
 import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.common.error.ApiException
 import ru.lcdmaster.dto.PriceSnapshot
+import ru.lcdmaster.dto.RequestDraft
 import ru.lcdmaster.dto.SnapshotItem
 import ru.lcdmaster.orders.dto.OrderCreate
 import ru.lcdmaster.orders.entity.Customer
@@ -46,8 +48,10 @@ class OrderServiceTest {
     private val codes = mockk<OrderCodes>()
     private val catalog = mockk<CatalogSnapshots>()
     private val staff = mockk<StaffDirectory>()
+    private val requests = mockk<RepairRequests>(relaxed = true)
     private val service = OrderService(
-        orders, customers, points, OrderJournal(events), OrderAccess(orders, staff), codes, catalog, staff, clock,
+        orders, customers, points, OrderJournal(events), OrderAccess(orders, staff), codes, catalog, staff,
+        requests, clock,
     )
 
     private val point = ShopPoint("Point", "Address", null, 1).apply { id = uid(1) }
@@ -154,5 +158,22 @@ class OrderServiceTest {
         val found = service.lookup("89161234567")
         assertEquals("Petr", found.customer!!.name)
         assertEquals(listOf("Z-OLD-01"), found.orders.map { it.number })
+    }
+
+    @Test
+    fun `an order from a request keeps the promised prices and closes the request`() {
+        every { requests.draft(uid(30)) } returns RequestDraft(
+            uid(30), "+79161234567", "Petr", uid(7), null, listOf(SnapshotItem(uid(2), "Screen", 4500)),
+        )
+        every { catalog.snapshotById(uid(7), listOf(uid(2), uid(4))) } returns PriceSnapshot(
+            uid(7), "Apple iPhone 13",
+            listOf(SnapshotItem(uid(2), "Screen", 4990), SnapshotItem(uid(4), "Glass", 1000)),
+        )
+        val form = form(modelId = uid(7), serviceIds = listOf(uid(2), uid(4))).copy(requestId = uid(30))
+        service.create(form, "olga")
+        assertEquals(listOf(4500, 1000), saved.captured.items.map { it.priceRub })
+        assertEquals(5500, saved.captured.preliminaryRub)
+        assertEquals(uid(30), saved.captured.requestId)
+        verify { requests.linkOrder(uid(30), uid(10)) }
     }
 }

@@ -20,6 +20,9 @@ import java.util.UUID
 
 enum class RequestStatus { NEW, IN_PROGRESS, DONE, CANCELLED }
 
+/** Where the request came from. */
+enum class RequestSource { SITE, TELEGRAM }
+
 @Entity
 @Table(name = "repair_request")
 class RepairRequest(
@@ -36,6 +39,11 @@ class RepairRequest(
     @Enumerated(EnumType.STRING) @Column(nullable = false) var status: RequestStatus = RequestStatus.NEW
 
     @Column(name = "status_changed_at", nullable = false) var statusChangedAt: Instant = createdAt
+
+    @Enumerated(EnumType.STRING) @Column(nullable = false) var source: RequestSource = RequestSource.SITE
+
+    /** Order made from this request at the counter. */
+    @Column(name = "order_id") var orderId: UUID? = null
 
     @OneToMany(mappedBy = "request", cascade = [CascadeType.ALL], orphanRemoval = true)
     @OrderBy("position")

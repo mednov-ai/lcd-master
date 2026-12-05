@@ -1,0 +1,45 @@
+package ru.lcdmaster.requests.service
+
+import java.time.Clock
+import java.util.UUID
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import ru.lcdmaster.common.contract.RepairRequests
+import ru.lcdmaster.common.error.conflict
+import ru.lcdmaster.common.error.fieldError
+import ru.lcdmaster.dto.RequestDraft
+import ru.lcdmaster.dto.SnapshotItem
+import ru.lcdmaster.requests.Metadata
+import ru.lcdmaster.requests.entity.RepairRequest
+import ru.lcdmaster.requests.entity.RequestStatus
+import ru.lcdmaster.requests.repo.RepairRequestRepository
+
+/** Orders made from requests (specs/repair-orders, "Order from a request"). */
+@Service
+class RequestOrders(private val requests: RepairRequestRepository, private val clock: Clock) : RepairRequests {
+    @Transactional(readOnly = true)
+    override fun draft(requestId: UUID): RequestDraft {
+        val request = free(requestId)
+        val items = mutableListOf<SnapshotItem>()
+        for (item in request.items) {
+            val serviceId = item.serviceId ?: continue
+            items.add(SnapshotItem(serviceId, item.serviceName, item.priceRub))
+        }
+        return RequestDraft(request.id!!, request.phone, request.customerName, request.modelId, request.comment, items)
+    }
+
+    @Transactional
+    override fun linkOrder(requestId: UUID, orderId: UUID) {
+        val request = free(requestId)
+        request.orderId = orderId
+        request.status = RequestStatus.DONE
+        request.statusChangedAt = clock.instant()
+        requests.saveAndFlush(request)
+    }
+
+    private fun free(requestId: UUID): RepairRequest {
+        val request = requests.findById(requestId).orElse(null) ?: fieldError("requestId", Metadata.Errors.NOT_FOUND)
+        if (request.orderId != null) conflict(Metadata.Errors.ORDER_EXISTS)
+        return request
+    }
+}
