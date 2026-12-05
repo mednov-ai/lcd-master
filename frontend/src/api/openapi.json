@@ -551,12 +551,42 @@
                 }
             }
         },
+        "/api/v1/tg/requests": {
+            "post": {
+                "tags": [
+                    "telegram-request-controller"
+                ],
+                "operationId": "submit",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestAccepted"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/requests": {
             "post": {
                 "tags": [
                     "public-request-controller"
                 ],
-                "operationId": "submit",
+                "operationId": "submit_1",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -1620,6 +1650,79 @@
                 }
             }
         },
+        "/api/v1/tg/orders": {
+            "get": {
+                "tags": [
+                    "client-order-controller"
+                ],
+                "operationId": "list_3",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ClientOrderRow"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/tg/orders/{code}": {
+            "get": {
+                "tags": [
+                    "client-order-controller"
+                ],
+                "operationId": "open",
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrackView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/tg/me": {
+            "get": {
+                "tags": [
+                    "tg-me-controller"
+                ],
+                "operationId": "me",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TgMe"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/site-config": {
             "get": {
                 "tags": [
@@ -1645,7 +1748,7 @@
                 "tags": [
                     "public-reviews-controller"
                 ],
-                "operationId": "list_3",
+                "operationId": "list_4",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1715,7 +1818,7 @@
                 "tags": [
                     "auth-controller"
                 ],
-                "operationId": "me",
+                "operationId": "me_1",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1775,7 +1878,7 @@
                 "tags": [
                     "admin-reviews-controller"
                 ],
-                "operationId": "list_4",
+                "operationId": "list_5",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1795,7 +1898,7 @@
                 "tags": [
                     "admin-request-controller"
                 ],
-                "operationId": "list_5",
+                "operationId": "list_6",
                 "parameters": [
                     {
                         "name": "status",
@@ -1906,6 +2009,26 @@
                                     "items": {
                                         "$ref": "#/components/schemas/OrderMaster"
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/tg/me/phone": {
+            "delete": {
+                "tags": [
+                    "tg-me-controller"
+                ],
+                "operationId": "unlink",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TgMe"
                                 }
                             }
                         }
@@ -4119,6 +4242,61 @@
                     "status",
                     "statusChangedAt"
                 ]
+            },
+            "ClientOrderRow": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "deviceName": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "DIAGNOSTICS",
+                            "AWAITING_APPROVAL",
+                            "AWAITING_PART",
+                            "IN_REPAIR",
+                            "READY",
+                            "ISSUED",
+                            "REFUSED",
+                            "ISSUED_UNREPAIRED"
+                        ]
+                    },
+                    "statusChangedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "code",
+                    "createdAt",
+                    "deviceName",
+                    "number",
+                    "status",
+                    "statusChangedAt"
+                ]
+            },
+            "TgMe": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
             },
             "SiteConfig": {
                 "type": "object",
