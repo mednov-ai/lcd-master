@@ -31,6 +31,7 @@ import ru.lcdmaster.common.error.stale
 import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.error.notFound
 import ru.lcdmaster.common.util.slugify
+import ru.lcdmaster.catalog.Metadata
 
 const val MAX_FAVORITES = 12
 
@@ -55,15 +56,18 @@ class CatalogAdminService(
 
     fun createBrand(input: BrandInput): BrandView {
         val name = input.name.trim()
-        if (brands.findByNameIgnoreCase(name) != null) fieldError("name", CatalogCodes.BRAND_DUPLICATE, name)
+        if (brands.findByNameIgnoreCase(name) != null) fieldError("name", Metadata.Errors.BRAND_DUPLICATE, name)
         return brands.save(Brand(name, input.sort, input.visible)).view()
     }
 
     fun updateBrand(id: Long, input: BrandInput): BrandView {
-        val brand = brands.findById(id).orElse(null) ?: notFound(CatalogCodes.BRAND_NOT_FOUND)
+        val brand = brands.findById(id).orElse(null) ?: notFound(Metadata.Errors.BRAND_NOT_FOUND)
         checkVersion(input.version, brand.version)
         val name = input.name.trim()
-        brands.findByNameIgnoreCase(name)?.let { if (it.id != id) fieldError("name", CatalogCodes.BRAND_DUPLICATE, name) }
+        val sameName = brands.findByNameIgnoreCase(name)
+        if (sameName != null && sameName.id != id) {
+            fieldError("name", Metadata.Errors.BRAND_DUPLICATE, name)
+        }
         val renamed = brand.name != name
         brand.name = name
         brand.sort = input.sort
@@ -73,9 +77,9 @@ class CatalogAdminService(
     }
 
     fun deleteBrand(id: Long) {
-        val brand = brands.findById(id).orElse(null) ?: notFound(CatalogCodes.BRAND_NOT_FOUND)
+        val brand = brands.findById(id).orElse(null) ?: notFound(Metadata.Errors.BRAND_NOT_FOUND)
         if (models.existsByBrandId(id))
-            conflict(CatalogCodes.BRAND_IN_USE)
+            conflict(Metadata.Errors.BRAND_IN_USE)
         brands.delete(brand)
     }
 
@@ -85,13 +89,14 @@ class CatalogAdminService(
     fun models(brandId: Long): List<ModelView> = models.findAllByBrandIdOrderBySortAscNameAsc(brandId).map { it.view() }
 
     @Transactional(readOnly = true)
-    fun model(id: Long): ModelView = (models.findWithAliasesById(id) ?: notFound(CatalogCodes.MODEL_NOT_FOUND)).view()
+    fun model(id: Long): ModelView = (models.findWithAliasesById(id) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)).view()
 
     fun createModel(input: ModelInput): ModelView {
-        val brand = brands.findById(input.brandId).orElse(null) ?: fieldError("brandId", CatalogCodes.BRAND_NOT_FOUND)
+        val brand = brands.findById(input.brandId).orElse(null)
+            ?: fieldError("brandId", Metadata.Errors.BRAND_NOT_FOUND)
         val name = input.name.trim()
         if (models.findByBrandIdAndNameIgnoreCase(brand.id!!, name) != null)
-            fieldError("name", CatalogCodes.MODEL_DUPLICATE, name, brand.name)
+            fieldError("name", Metadata.Errors.MODEL_DUPLICATE, name, brand.name)
         val model = DeviceModel(brand, DeviceType.PHONE, name, "", input.sort, input.visible)
         model.slug = uniqueSlug(model, brand.name, name)
         model.replaceAliases(input.aliases)
@@ -99,12 +104,13 @@ class CatalogAdminService(
     }
 
     fun updateModel(id: Long, input: ModelInput): ModelView {
-        val model = models.findWithAliasesById(id) ?: notFound(CatalogCodes.MODEL_NOT_FOUND)
+        val model = models.findWithAliasesById(id) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         checkVersion(input.version, model.version)
-        val brand = brands.findById(input.brandId).orElse(null) ?: fieldError("brandId", CatalogCodes.BRAND_NOT_FOUND)
+        val brand = brands.findById(input.brandId).orElse(null)
+            ?: fieldError("brandId", Metadata.Errors.BRAND_NOT_FOUND)
         val name = input.name.trim()
         models.findByBrandIdAndNameIgnoreCase(brand.id!!, name)?.let {
-            if (it.id != id) fieldError("name", CatalogCodes.MODEL_DUPLICATE, name, brand.name)
+            if (it.id != id) fieldError("name", Metadata.Errors.MODEL_DUPLICATE, name, brand.name)
         }
         val renamed = model.name != name || model.brand.id != brand.id
         model.brand = brand
@@ -132,16 +138,16 @@ class CatalogAdminService(
     fun createService(input: ServiceInput): ServiceView {
         val name = input.name.trim()
         if (services.findByDeviceTypeAndNameIgnoreCase(DeviceType.PHONE, name) != null)
-            fieldError("name", CatalogCodes.SERVICE_DUPLICATE, name)
+            fieldError("name", Metadata.Errors.SERVICE_DUPLICATE, name)
         return services.save(RepairService(DeviceType.PHONE, name, input.sort, input.visible)).view()
     }
 
     fun updateService(id: Long, input: ServiceInput): ServiceView {
-        val service = services.findById(id).orElse(null) ?: notFound(CatalogCodes.SERVICE_NOT_FOUND)
+        val service = services.findById(id).orElse(null) ?: notFound(Metadata.Errors.SERVICE_NOT_FOUND)
         checkVersion(input.version, service.version)
         val name = input.name.trim()
         services.findByDeviceTypeAndNameIgnoreCase(service.deviceType, name)?.let {
-            if (it.id != id) fieldError("name", CatalogCodes.SERVICE_DUPLICATE, name)
+            if (it.id != id) fieldError("name", Metadata.Errors.SERVICE_DUPLICATE, name)
         }
         service.name = name
         service.sort = input.sort
@@ -150,9 +156,9 @@ class CatalogAdminService(
     }
 
     fun deleteService(id: Long) {
-        val service = services.findById(id).orElse(null) ?: notFound(CatalogCodes.SERVICE_NOT_FOUND)
+        val service = services.findById(id).orElse(null) ?: notFound(Metadata.Errors.SERVICE_NOT_FOUND)
         if (prices.existsByServiceId(id) || usages.any { it.isServiceUsed(id) })
-            conflict(CatalogCodes.SERVICE_IN_USE)
+            conflict(Metadata.Errors.SERVICE_IN_USE)
         services.delete(service)
     }
 
@@ -160,7 +166,7 @@ class CatalogAdminService(
 
     @Transactional(readOnly = true)
     fun tariffs(modelId: Long): TariffSheet {
-        val model = models.findWithAliasesById(modelId) ?: notFound(CatalogCodes.MODEL_NOT_FOUND)
+        val model = models.findWithAliasesById(modelId) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         val byService = prices.findAllByModelId(modelId).associateBy { it.service.id }
         val rows = services.findAllByDeviceTypeOrderBySortAscNameAsc(model.deviceType).map { s ->
             val p = byService[s.id]
@@ -170,13 +176,13 @@ class CatalogAdminService(
     }
 
     fun saveTariffs(modelId: Long, update: TariffUpdate): TariffSheet {
-        val model = models.findWithAliasesById(modelId) ?: notFound(CatalogCodes.MODEL_NOT_FOUND)
+        val model = models.findWithAliasesById(modelId) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         val existing = prices.findAllByModelId(modelId).associateBy { it.service.id!! }
         val allowed = services.findAllByDeviceTypeOrderBySortAscNameAsc(model.deviceType).associateBy { it.id!! }
         if (update.rows.map { it.serviceId }.toSet().size != update.rows.size)
-            badRequest(CatalogCodes.TARIFF_DUPLICATE_SERVICE)
+            badRequest(Metadata.Errors.TARIFF_DUPLICATE_SERVICE)
         update.rows.forEach { row ->
-            val service = allowed[row.serviceId] ?: badRequest(CatalogCodes.SERVICE_NOT_FOUND)
+            val service = allowed[row.serviceId] ?: badRequest(Metadata.Errors.SERVICE_NOT_FOUND)
             val duration = row.durationText?.trim()?.ifEmpty { null }
             val current = existing[row.serviceId]
             if (current == null) {
@@ -206,10 +212,10 @@ class CatalogAdminService(
 
     fun saveFavorites(modelIds: List<Long>): List<FavoriteView> {
         if (modelIds.size > MAX_FAVORITES)
-            fieldError("modelIds", CatalogCodes.FAVORITES_LIMIT, MAX_FAVORITES)
-        if (modelIds.toSet().size != modelIds.size) fieldError("modelIds", CatalogCodes.FAVORITES_DUPLICATE)
+            fieldError("modelIds", Metadata.Errors.FAVORITES_LIMIT, MAX_FAVORITES)
+        if (modelIds.toSet().size != modelIds.size) fieldError("modelIds", Metadata.Errors.FAVORITES_DUPLICATE)
         val found = models.findAllByIdIn(modelIds).associateBy { it.id!! }
-        if (found.size != modelIds.size) fieldError("modelIds", CatalogCodes.FAVORITES_MODEL_NOT_FOUND)
+        if (found.size != modelIds.size) fieldError("modelIds", Metadata.Errors.FAVORITES_MODEL_NOT_FOUND)
         val current = favorites.findAllByOrderByPositionAsc().associateBy { it.model.id!! }
         current.values.filter { it.model.id !in found }.forEach { favorites.delete(it) }
         favorites.flush()

@@ -30,7 +30,6 @@ import org.springframework.transaction.TransactionStatus
 import org.springframework.transaction.support.TransactionCallback
 import org.springframework.transaction.support.TransactionTemplate
 import ru.lcdmaster.common.error.ApiException
-import ru.lcdmaster.common.error.Codes
 import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.reviews.config.ReviewsProperties
 import ru.lcdmaster.reviews.controller.PublicReviewsController
@@ -46,6 +45,7 @@ import ru.lcdmaster.reviews.service.ReviewsService
 import ru.lcdmaster.reviews.service.ReviewsUpdater
 import ru.lcdmaster.reviews.service.WidgetFormatException
 import ru.lcdmaster.reviews.service.WidgetParser
+import ru.lcdmaster.common.Metadata
 
 private fun fixture(name: String) =
     ReviewsTest::class.java.getResource("/widget/$name")!!.readText(Charsets.UTF_8)
@@ -198,7 +198,7 @@ class ReviewsTest {
         fun `hiding checks version`() {
             every { reviews.findById(1) } returns Optional.of(review(1, "5.0").apply { version = 3 })
             val e = assertThrows<ApiException> { service.setHidden(1, ReviewVisibility(true, 2)) }
-            assertEquals(Codes.STALE, e.code)
+            assertEquals(Metadata.Errors.STALE, e.code)
         }
 
         @Test

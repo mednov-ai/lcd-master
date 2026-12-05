@@ -15,10 +15,10 @@ import ru.lcdmaster.catalog.service.PublicCatalogService
 import ru.lcdmaster.catalog.dto.CatalogView
 import ru.lcdmaster.catalog.dto.ModelPricesView
 import ru.lcdmaster.catalog.controller.PublicCatalogController
-import ru.lcdmaster.catalog.service.CatalogCodes
 import ru.lcdmaster.catalog.dto.PublicPrice
 import ru.lcdmaster.common.error.notFound
 import ru.lcdmaster.common.service.Messages
+import ru.lcdmaster.catalog.Metadata
 
 @SpringBootApplication(scanBasePackages = ["ru.lcdmaster"])
 class CatalogTestApp
@@ -54,7 +54,7 @@ class CatalogControllerTest(@Autowired val mvc: MockMvc) {
 
     @Test
     fun `unknown model is 404`() {
-        every { catalog.prices("x") } answers { notFound(CatalogCodes.MODEL_NOT_FOUND) }
+        every { catalog.prices("x") } answers { notFound(Metadata.Errors.MODEL_NOT_FOUND) }
         mvc.get("/api/v1/models/x/prices").andExpect { status { isNotFound() } }
     }
 }

@@ -26,6 +26,8 @@ class ArchitectureTest {
         }
     }
 
+    private val messageCode = Regex("\"((?:error|catalog|request|auth|validation|review)\\.[a-z0-9.-]+)\"")
+
     private fun sources(module: String) = walk(backend.resolve("$module/src/main/kotlin"), setOf("kt"))
 
     private fun violations(patterns: List<Regex>, files: List<Path>) =
@@ -61,9 +63,11 @@ class ArchitectureTest {
     fun `classes live in layer packages`() {
         val layers = setOf("controller", "service", "dto", "config", "entity", "repo", "contract", "error", "util")
         val roots = setOf("ru.lcdmaster", "ru.lcdmaster.dto")
+        val moduleRoots = modules.map { "ru.lcdmaster.$it" }.toSet()
         val bad = modules.flatMap { sources(it) }.filter { f ->
             val pkg = Regex("^package\\s+([\\w.]+)", RegexOption.MULTILINE).find(f.readText())?.groupValues?.get(1) ?: ""
-            pkg !in roots && pkg.substringAfterLast('.') !in layers
+            val metadata = f.fileName.toString() == METADATA && pkg in moduleRoots
+            pkg !in roots && pkg.substringAfterLast('.') !in layers && !metadata
         }
         assertTrue(bad.isEmpty(), "Put classes into controller/service/dto/config/entity/repo: $bad")
     }
@@ -87,10 +91,23 @@ class ArchitectureTest {
         val messages = Properties().apply {
             Files.newBufferedReader(backend.resolve("app/src/main/resources/messages.properties"), Charsets.UTF_8).use { load(it) }
         }
-        val code = Regex("\"((?:error|catalog|request|auth|validation|review)\\.[a-z0-9.-]+)\"")
-        val used = modules.flatMap { sources(it) }.flatMap { f -> code.findAll(f.readText()).map { it.groupValues[1] } }.toSet()
+        val used = mutableSetOf<String>()
+        for (file in modules.flatMap { sources(it) }) {
+            messageCode.findAll(file.readText()).forEach { used.add(it.groupValues[1]) }
+        }
         val missing = used.filter { messages.getProperty(it).isNullOrBlank() }
         assertTrue(used.isNotEmpty(), "No message codes found")
         assertTrue(missing.isEmpty(), "Codes without text in messages.properties: $missing")
+    }
+
+    @Test
+    fun `message codes are declared only in Metadata kt`() {
+        val bad = modules.flatMap { sources(it) }
+            .filter { f -> f.fileName.toString() != METADATA && messageCode.containsMatchIn(f.readText()) }
+        assertTrue(bad.isEmpty(), "Declare message codes as constants in Metadata.kt (AGENTS.md): $bad")
+    }
+
+    private companion object {
+        const val METADATA = "Metadata.kt"
     }
 }

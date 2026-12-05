@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.servlet.resource.NoResourceFoundException
 import ru.lcdmaster.common.error.ApiException
-import ru.lcdmaster.common.error.Codes
 import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.dto.ApiError
+import ru.lcdmaster.common.Metadata
 
 @RestControllerAdvice
 class ApiExceptionHandler(private val messages: Messages) {
@@ -28,25 +28,27 @@ class ApiExceptionHandler(private val messages: Messages) {
     /** Bean Validation annotations hold message codes in their message attribute. */
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun validation(e: MethodArgumentNotValidException): ResponseEntity<ApiError> {
-        val fields = e.bindingResult.fieldErrors.associate { it.field to (it.defaultMessage ?: Codes.VALIDATION) }
-        return ResponseEntity.badRequest().body(body(Codes.VALIDATION, fields = fields))
+        val fields = e.bindingResult.fieldErrors.associate { error ->
+            error.field to (error.defaultMessage ?: Metadata.Errors.VALIDATION)
+        }
+        return ResponseEntity.badRequest().body(body(Metadata.Errors.VALIDATION, fields = fields))
     }
 
     @ExceptionHandler(HttpMessageNotReadableException::class, MethodArgumentTypeMismatchException::class)
-    fun unreadable(e: Exception): ResponseEntity<ApiError> = ResponseEntity.badRequest().body(body(Codes.BAD_REQUEST))
+    fun unreadable(e: Exception): ResponseEntity<ApiError> = ResponseEntity.badRequest().body(body(Metadata.Errors.BAD_REQUEST))
 
     @ExceptionHandler(OptimisticLockingFailureException::class)
     fun stale(e: OptimisticLockingFailureException): ResponseEntity<ApiError> =
-        ResponseEntity.status(HttpStatus.CONFLICT).body(body(Codes.STALE))
+        ResponseEntity.status(HttpStatus.CONFLICT).body(body(Metadata.Errors.STALE))
 
     @ExceptionHandler(NoResourceFoundException::class)
     fun noResource(e: NoResourceFoundException): ResponseEntity<ApiError> =
-        ResponseEntity.status(HttpStatus.NOT_FOUND).body(body(Codes.NOT_FOUND))
+        ResponseEntity.status(HttpStatus.NOT_FOUND).body(body(Metadata.Errors.NOT_FOUND))
 
     @ExceptionHandler(Exception::class)
     fun unexpected(e: Exception): ResponseEntity<ApiError> {
         // Request bodies are never logged: repair requests contain personal data.
         log.error("Unexpected error: {}", e.javaClass.name, e)
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body(Codes.INTERNAL))
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body(Metadata.Errors.INTERNAL))
     }
 }

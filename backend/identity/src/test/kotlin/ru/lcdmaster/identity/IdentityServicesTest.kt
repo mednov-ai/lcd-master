@@ -19,7 +19,6 @@ import org.springframework.security.web.webauthn.management.WebAuthnRelyingParty
 import org.springframework.session.FindByIndexNameSessionRepository
 import org.springframework.session.Session
 import ru.lcdmaster.common.error.ApiException
-import ru.lcdmaster.identity.service.AuthCodes
 import ru.lcdmaster.identity.entity.Account
 import ru.lcdmaster.identity.entity.WebAuthnCredentialRow
 import ru.lcdmaster.identity.entity.WebAuthnUserRow
@@ -30,6 +29,7 @@ import ru.lcdmaster.identity.service.AuthService
 import ru.lcdmaster.identity.service.LoginAttempts
 import ru.lcdmaster.identity.service.PasskeyService
 import ru.lcdmaster.identity.dto.AuthStage
+import ru.lcdmaster.identity.Metadata
 
 class IdentityServicesTest {
     private val clock = Clock.fixed(Instant.parse("2026-12-04T10:00:00Z"), ZoneOffset.UTC)
@@ -99,7 +99,7 @@ class IdentityServicesTest {
 
         every { creds.countByUserEntityUserId("u1") } returns 1
         val e = assertThrows<ApiException> { service.delete("anna", "c1") { false } }
-        assertEquals(AuthCodes.PASSKEY_PASSWORD_REQUIRED, e.code)
+        assertEquals(Metadata.Errors.PASSKEY_PASSWORD_REQUIRED, e.code)
         verify(exactly = 0) { creds.delete(any()) }
 
         every { creds.countByUserEntityUserId("u1") } returns 2

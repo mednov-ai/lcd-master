@@ -17,6 +17,7 @@ import ru.lcdmaster.catalog.dto.PublicModel
 import ru.lcdmaster.catalog.dto.PublicPrice
 import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.error.notFound
+import ru.lcdmaster.catalog.Metadata
 
 @Service
 @Transactional(readOnly = true)
@@ -45,7 +46,8 @@ class PublicCatalogService(
     }
 
     fun prices(slug: String): ModelPricesView {
-        val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(slug) ?: notFound(CatalogCodes.MODEL_NOT_FOUND)
+        val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(slug)
+            ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         val byService = prices.findAllByModelId(model.id!!).associateBy { it.service.id }
         val rows = services.findAllByDeviceTypeAndVisibleTrueOrderBySortAscNameAsc(model.deviceType).map { s ->
             val p = byService[s.id]
@@ -61,11 +63,12 @@ class PublicCatalogService(
     }
 
     override fun snapshot(modelSlug: String, serviceIds: List<Long>): PriceSnapshot {
-        val view = runCatching { prices(modelSlug) }.getOrElse { fieldError("modelSlug", CatalogCodes.SNAPSHOT_MODEL_NOT_FOUND) }
-        val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(modelSlug)!!
+        val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(modelSlug)
+            ?: fieldError("modelSlug", Metadata.Errors.SNAPSHOT_MODEL_NOT_FOUND)
+        val view = prices(modelSlug)
         val byId = view.services.associateBy { it.serviceId }
         val items = serviceIds.distinct().map { id ->
-            val row = byId[id] ?: fieldError("serviceIds", CatalogCodes.SNAPSHOT_SERVICE_UNAVAILABLE)
+            val row = byId[id] ?: fieldError("serviceIds", Metadata.Errors.SNAPSHOT_SERVICE_UNAVAILABLE)
             SnapshotItem(row.serviceId, row.name, row.priceRub)
         }
         return PriceSnapshot(model.id!!, model.fullName, items)

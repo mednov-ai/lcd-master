@@ -1,6 +1,7 @@
 package ru.lcdmaster.common.error
 
 import org.springframework.http.HttpStatus
+import ru.lcdmaster.common.Metadata
 
 /**
  * Error shown to an API client. Carries only a message [code] with [args];
@@ -14,22 +15,12 @@ open class ApiException(
     val fields: Map<String, String> = emptyMap(),
 ) : RuntimeException(code)
 
-object Codes {
-    const val NOT_FOUND = "error.not-found"
-    const val STALE = "error.stale"
-    const val BAD_REQUEST = "error.bad-request"
-    const val VALIDATION = "error.validation"
-    const val INTERNAL = "error.internal"
-    const val AUTH_REQUIRED = "error.auth-required"
-    const val ACCESS_DENIED = "error.access-denied"
-}
-
-fun notFound(code: String = Codes.NOT_FOUND, vararg args: Any): Nothing =
+fun notFound(code: String = Metadata.Errors.NOT_FOUND, vararg args: Any): Nothing =
     throw ApiException(HttpStatus.NOT_FOUND, code, args.toList())
 
 fun conflict(code: String, vararg args: Any): Nothing = throw ApiException(HttpStatus.CONFLICT, code, args.toList())
 
-fun stale(): Nothing = conflict(Codes.STALE)
+fun stale(): Nothing = conflict(Metadata.Errors.STALE)
 
 fun badRequest(code: String, vararg args: Any): Nothing = throw ApiException(HttpStatus.BAD_REQUEST, code, args.toList())
 
@@ -37,7 +28,8 @@ fun badRequest(code: String, vararg args: Any): Nothing = throw ApiException(Htt
 fun fieldError(field: String, code: String, vararg args: Any): Nothing =
     throw ApiException(HttpStatus.BAD_REQUEST, code, args.toList(), mapOf(field to code))
 
-fun unauthorized(code: String = Codes.AUTH_REQUIRED): Nothing = throw ApiException(HttpStatus.UNAUTHORIZED, code)
+fun unauthorized(code: String = Metadata.Errors.AUTH_REQUIRED): Nothing =
+    throw ApiException(HttpStatus.UNAUTHORIZED, code)
 
 fun forbidden(code: String): Nothing = throw ApiException(HttpStatus.FORBIDDEN, code)
 

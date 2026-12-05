@@ -17,6 +17,7 @@ import ru.lcdmaster.common.error.notFound
 import ru.lcdmaster.identity.repo.WebAuthnCredentialRowRepository
 import ru.lcdmaster.identity.repo.WebAuthnUserRowRepository
 import ru.lcdmaster.identity.dto.PasskeyView
+import ru.lcdmaster.identity.Metadata
 
 @Service
 class PasskeyService(
@@ -46,13 +47,13 @@ class PasskeyService(
     fun register(req: HttpServletRequest, auth: Authentication, credential: PublicKeyCredential<AuthenticatorAttestationResponse>, label: String) {
         val session = req.getSession(false)
         val options = session?.getAttribute(CREATION_OPTIONS) as? PublicKeyCredentialCreationOptions
-            ?: badRequest(AuthCodes.PASSKEY_ADD_FAILED)
+            ?: badRequest(Metadata.Errors.PASSKEY_ADD_FAILED)
         session.removeAttribute(CREATION_OPTIONS)
-        if (options.user.name != auth.name) badRequest(AuthCodes.PASSKEY_ADD_FAILED)
+        if (options.user.name != auth.name) badRequest(Metadata.Errors.PASSKEY_ADD_FAILED)
         try {
             relying.registerCredential(ImmutableRelyingPartyRegistrationRequest(options, RelyingPartyPublicKey(credential, label.trim())))
         } catch (_: RuntimeException) {
-            badRequest(AuthCodes.PASSKEY_ADD_FAILED)
+            badRequest(Metadata.Errors.PASSKEY_ADD_FAILED)
         }
     }
 
@@ -66,14 +67,14 @@ class PasskeyService(
     fun delete(username: String, id: String, passwordOk: () -> Boolean) {
         val row = own(username, id)
         if (credentials.countByUserEntityUserId(row.userEntityUserId) <= 1 && !passwordOk())
-            forbidden(AuthCodes.PASSKEY_PASSWORD_REQUIRED)
+            forbidden(Metadata.Errors.PASSKEY_PASSWORD_REQUIRED)
         credentials.delete(row)
     }
 
     private fun own(username: String, id: String) =
         credentials.findById(id).orElse(null)
             ?.takeIf { row -> users.findByName(username)?.id == row.userEntityUserId }
-            ?: notFound(AuthCodes.PASSKEY_NOT_FOUND)
+            ?: notFound(Metadata.Errors.PASSKEY_NOT_FOUND)
 
     companion object {
         const val CREATION_OPTIONS = "lcd.passkeyCreationOptions"

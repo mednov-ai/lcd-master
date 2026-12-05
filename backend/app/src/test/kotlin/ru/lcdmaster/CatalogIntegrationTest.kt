@@ -15,8 +15,8 @@ import ru.lcdmaster.catalog.service.PublicCatalogService
 import ru.lcdmaster.catalog.dto.TariffRowInput
 import ru.lcdmaster.catalog.dto.TariffUpdate
 import ru.lcdmaster.common.error.ApiException
-import ru.lcdmaster.common.error.Codes
 import ru.lcdmaster.support.IntegrationTest
+import ru.lcdmaster.common.Metadata
 
 class CatalogIntegrationTest : IntegrationTest() {
     @Autowired lateinit var publicCatalog: PublicCatalogService
@@ -65,7 +65,7 @@ class CatalogIntegrationTest : IntegrationTest() {
         val e = runCatching {
             admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(rowB.serviceId, 1111, null, null, rowB.version))))
         }.exceptionOrNull()
-        assertEquals(Codes.STALE, (e as ApiException).code)
+        assertEquals(Metadata.Errors.STALE, (e as ApiException).code)
         val after = admin.tariffs(id).rows.first { it.serviceId == screen.serviceId }
         assertEquals(7777, after.priceRub)
         assertEquals(false, after.demo)

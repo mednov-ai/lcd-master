@@ -3,13 +3,17 @@ package ru.lcdmaster.requests.dto
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import ru.lcdmaster.requests.entity.RequestStatus
+import ru.lcdmaster.requests.Metadata
+import ru.lcdmaster.common.Metadata as CommonMetadata
 
 data class RequestForm(
-    @field:Size(max = 80, message = "validation.too-long") val name: String? = null,
-    @field:NotBlank(message = "validation.required") @field:Size(max = 32, message = "request.phone.invalid") val phone: String,
-    @field:Size(max = 160, message = "validation.too-long") val modelSlug: String? = null,
-    @field:Size(max = 30, message = "validation.too-many") val serviceIds: List<Long> = emptyList(),
-    @field:Size(max = 1000, message = "validation.too-long") val comment: String? = null,
+    @field:Size(max = 80, message = CommonMetadata.Validation.TOO_LONG) val name: String? = null,
+    @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
+    @field:Size(max = 32, message = Metadata.Errors.PHONE_INVALID)
+    val phone: String,
+    @field:Size(max = 160, message = CommonMetadata.Validation.TOO_LONG) val modelSlug: String? = null,
+    @field:Size(max = 30, message = CommonMetadata.Validation.TOO_MANY) val serviceIds: List<Long> = emptyList(),
+    @field:Size(max = 1000, message = CommonMetadata.Validation.TOO_LONG) val comment: String? = null,
     val consent: Boolean = false,
     /** Honeypot field: hidden from people, filled in only by bots. */
     val website: String? = null,

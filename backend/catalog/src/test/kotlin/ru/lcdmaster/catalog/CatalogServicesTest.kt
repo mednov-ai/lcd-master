@@ -32,8 +32,8 @@ import ru.lcdmaster.catalog.dto.TariffRowInput
 import ru.lcdmaster.catalog.dto.TariffUpdate
 import ru.lcdmaster.common.entity.DeviceType
 import ru.lcdmaster.common.error.ApiException
-import ru.lcdmaster.common.error.Codes
-import ru.lcdmaster.catalog.service.CatalogCodes
+import ru.lcdmaster.catalog.Metadata
+import ru.lcdmaster.common.Metadata as CommonMetadata
 
 class CatalogServicesTest {
     private val brands = mockk<BrandRepository>(relaxed = true)
@@ -126,7 +126,7 @@ class CatalogServicesTest {
         fun `stale version is rejected`() {
             every { brands.findById(1) } returns Optional.of(brand(1, "Apple").apply { version = 3 })
             val e = assertThrows<ApiException> { admin.updateBrand(1, BrandInput("Apple", version = 2)) }
-            assertEquals(Codes.STALE, e.code)
+            assertEquals(CommonMetadata.Errors.STALE, e.code)
         }
     }
 
@@ -167,7 +167,7 @@ class CatalogServicesTest {
             every { prices.existsByServiceId(2) } returns false
             every { usage.isServiceUsed(2) } returns true
             val e = assertThrows<ApiException> { admin.deleteService(2) }
-            assertEquals(CatalogCodes.SERVICE_IN_USE, e.code)
+            assertEquals(Metadata.Errors.SERVICE_IN_USE, e.code)
         }
     }
 
@@ -206,7 +206,7 @@ class CatalogServicesTest {
             val e = assertThrows<ApiException> {
                 admin.saveTariffs(1, TariffUpdate(listOf(TariffRowInput(1, 4990, null, null, 4))))
             }
-            assertEquals(Codes.STALE, e.code)
+            assertEquals(CommonMetadata.Errors.STALE, e.code)
         }
 
         @Test
@@ -228,7 +228,7 @@ class CatalogServicesTest {
         @Test
         fun `duplicate favorite is rejected`() {
             val e = assertThrows<ApiException> { admin.saveFavorites(listOf(1, 1)) }
-            assertEquals(CatalogCodes.FAVORITES_DUPLICATE, e.code)
+            assertEquals(Metadata.Errors.FAVORITES_DUPLICATE, e.code)
         }
 
         @Test

@@ -17,10 +17,7 @@ import ru.lcdmaster.reviews.dto.SourceView
 import ru.lcdmaster.reviews.entity.Review
 import ru.lcdmaster.reviews.repo.ReviewRepository
 import ru.lcdmaster.reviews.repo.ReviewSourceRepository
-
-object ReviewCodes {
-    const val NOT_FOUND = "review.not-found"
-}
+import ru.lcdmaster.reviews.Metadata
 
 @Service
 @Transactional(readOnly = true)
@@ -50,7 +47,7 @@ class ReviewsService(
 
     @Transactional
     fun setHidden(id: Long, change: ReviewVisibility): AdminReview {
-        val review = reviews.findById(id).orElseGet { notFound(ReviewCodes.NOT_FOUND) }
+        val review = reviews.findById(id).orElseGet { notFound(Metadata.Errors.NOT_FOUND) }
         if (review.version != change.version) stale()
         review.hidden = change.hidden
         return admin(reviews.saveAndFlush(review))

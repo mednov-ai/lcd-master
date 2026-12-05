@@ -25,6 +25,7 @@ import ru.lcdmaster.identity.entity.Account
 import ru.lcdmaster.identity.repo.AccountRepository
 import ru.lcdmaster.identity.dto.AuthStage
 import ru.lcdmaster.identity.dto.AuthState
+import ru.lcdmaster.identity.Metadata
 
 const val ROLE_ADMIN = "ROLE_ADMIN"
 
@@ -69,7 +70,7 @@ class AuthService(
         } else encoder.matches(password, account.passwordHash) && account.enabled
         if (!ok || account == null) {
             attempts.failed(username, address)
-            unauthorized(AuthCodes.BAD_CREDENTIALS)
+            unauthorized(Metadata.Errors.BAD_CREDENTIALS)
         }
         if (passkeys.count(account.username) == 0) {
             establish(account, req, res)
@@ -85,7 +86,7 @@ class AuthService(
     }
 
     fun passkeyOptions(req: HttpServletRequest): PublicKeyCredentialRequestOptions {
-        val username = pendingUsername(req) ?: unauthorized(AuthCodes.PASSKEY_NOT_PENDING)
+        val username = pendingUsername(req) ?: unauthorized(Metadata.Errors.PASSKEY_NOT_PENDING)
         val options = relying.createCredentialRequestOptions(ImmutablePublicKeyCredentialRequestOptionsRequest(token(username)))
         req.getSession(false)!!.setAttribute(REQUEST_OPTIONS, options)
         return options
@@ -98,18 +99,18 @@ class AuthService(
         req: HttpServletRequest,
         res: HttpServletResponse,
     ): AuthState {
-        val username = pendingUsername(req) ?: unauthorized(AuthCodes.PASSKEY_NOT_PENDING)
+        val username = pendingUsername(req) ?: unauthorized(Metadata.Errors.PASSKEY_NOT_PENDING)
         val session = req.getSession(false)!!
         val options = session.getAttribute(REQUEST_OPTIONS) as? PublicKeyCredentialRequestOptions
-            ?: unauthorized(AuthCodes.PASSKEY_FAILED)
+            ?: unauthorized(Metadata.Errors.PASSKEY_FAILED)
         session.removeAttribute(REQUEST_OPTIONS)
         val user = try {
             relying.authenticate(RelyingPartyAuthenticationRequest(options, credential))
         } catch (_: RuntimeException) {
-            unauthorized(AuthCodes.PASSKEY_FAILED)
+            unauthorized(Metadata.Errors.PASSKEY_FAILED)
         }
         if (!user.name.equals(username, ignoreCase = true))
-            unauthorized(AuthCodes.PASSKEY_FOREIGN)
+            unauthorized(Metadata.Errors.PASSKEY_FOREIGN)
         val account = accounts.findByUsernameIgnoreCase(username)?.takeIf { it.enabled } ?: unauthorized()
         establish(account, req, res)
         return AuthState(AuthStage.FULL, account.username, passkeys.count(account.username))
@@ -130,8 +131,10 @@ class AuthService(
     @Transactional
     fun changePassword(auth: Authentication, current: String, next: String, req: HttpServletRequest) {
         val account = accounts.findByUsernameIgnoreCase(auth.name) ?: unauthorized()
-        if (!encoder.matches(current, account.passwordHash)) fieldError("current", AuthCodes.PASSWORD_CURRENT_WRONG)
-        if (next == current) fieldError("next", AuthCodes.PASSWORD_SAME)
+        if (!encoder.matches(current, account.passwordHash)) {
+            fieldError("current", Metadata.Errors.PASSWORD_CURRENT_WRONG)
+        }
+        if (next == current) fieldError("next", Metadata.Errors.PASSWORD_SAME)
         account.passwordHash = encoder.encode(next)!!
         account.passwordChangedAt = clock.instant()
         val currentId = req.getSession(false)?.id

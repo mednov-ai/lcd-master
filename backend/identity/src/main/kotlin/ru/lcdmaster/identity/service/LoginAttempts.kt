@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional
 import ru.lcdmaster.common.error.tooManyRequests
 import ru.lcdmaster.identity.entity.AuthAttempt
 import ru.lcdmaster.identity.repo.AuthAttemptRepository
+import ru.lcdmaster.identity.Metadata
 
 /** Failed sign-ins: 10 per 15 minutes per username and per address. Stored in the DB to survive restarts. */
 @Component
@@ -16,7 +17,7 @@ class LoginAttempts(private val attempts: AuthAttemptRepository, private val clo
     fun check(username: String, address: String) {
         val after = clock.instant().minus(WINDOW)
         if (keys(username, address).any { attempts.countByKeyAndAttemptedAtAfter(it, after) >= LIMIT })
-            tooManyRequests(AuthCodes.TOO_MANY_ATTEMPTS)
+            tooManyRequests(Metadata.Errors.TOO_MANY_ATTEMPTS)
     }
 
     /** Separate transaction: the attempt is stored even though sign-in fails. */

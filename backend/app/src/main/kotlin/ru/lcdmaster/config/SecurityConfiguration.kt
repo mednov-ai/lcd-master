@@ -10,10 +10,10 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler
-import ru.lcdmaster.common.error.Codes
 import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.dto.ApiError
 import tools.jackson.databind.json.JsonMapper
+import ru.lcdmaster.common.Metadata
 
 @Configuration
 class SecurityConfiguration {
@@ -48,10 +48,10 @@ class SecurityConfiguration {
         }
         http.exceptionHandling {
             it.authenticationEntryPoint { _, res, _ ->
-                write(res, HttpStatus.UNAUTHORIZED, Codes.AUTH_REQUIRED)
+                write(res, HttpStatus.UNAUTHORIZED, Metadata.Errors.AUTH_REQUIRED)
             }
             it.accessDeniedHandler { _, res, _ ->
-                write(res, HttpStatus.FORBIDDEN, Codes.ACCESS_DENIED)
+                write(res, HttpStatus.FORBIDDEN, Metadata.Errors.ACCESS_DENIED)
             }
         }
         return http.build()
