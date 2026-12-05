@@ -38,6 +38,15 @@ data class OrderCreate(
     val dueAt: Instant? = null,
 )
 
+/** Manual status change. [version] is the order version the employee saw; a newer order gives a conflict. */
+data class StatusChange(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val status: OrderStatus? = null,
+    @field:Size(max = Metadata.Limits.COMMENT_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val comment: String? = null,
+    val version: Long? = null,
+)
+
 data class PhoneQuery(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
     @field:Size(max = CommonMetadata.Phone.INPUT_MAX, message = Metadata.Errors.PHONE_INVALID)

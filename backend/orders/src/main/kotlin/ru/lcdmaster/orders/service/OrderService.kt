@@ -18,13 +18,11 @@ import ru.lcdmaster.orders.dto.OrderCreate
 import ru.lcdmaster.orders.dto.OrderView
 import ru.lcdmaster.orders.dto.PointView
 import ru.lcdmaster.orders.entity.Customer
-import ru.lcdmaster.orders.entity.OrderEvent
 import ru.lcdmaster.orders.entity.OrderEventType
 import ru.lcdmaster.orders.entity.OrderStatus
 import ru.lcdmaster.orders.entity.RepairOrder
 import ru.lcdmaster.orders.entity.RepairOrderItem
 import ru.lcdmaster.orders.repo.CustomerRepository
-import ru.lcdmaster.orders.repo.OrderEventRepository
 import ru.lcdmaster.orders.repo.RepairOrderItemRepository
 import ru.lcdmaster.orders.repo.RepairOrderRepository
 import ru.lcdmaster.orders.repo.ShopPointRepository
@@ -37,7 +35,7 @@ class OrderService(
     private val orders: RepairOrderRepository,
     private val customers: CustomerRepository,
     private val points: ShopPointRepository,
-    private val events: OrderEventRepository,
+    private val journal: OrderJournal,
     private val codes: OrderCodes,
     private val catalog: CatalogSnapshots,
     private val staff: StaffDirectory,
@@ -83,20 +81,16 @@ class OrderService(
         }
         if (order.items.isNotEmpty()) order.preliminaryRub = order.total()
         val saved = orders.save(order)
-        val created = OrderEvent(saved.id!!, OrderEventType.CREATED, author?.id, authorName, now)
+        val created = journal.record(saved, OrderEventType.CREATED, author, authorName, now)
         created.statusTo = OrderStatus.ACCEPTED
-        events.save(created)
-        return view(saved)
+        return journal.view(saved)
     }
 
     @Transactional(readOnly = true)
     fun get(id: UUID): OrderView {
         val order = orders.findWithDetailsById(id) ?: notFound(Metadata.Errors.NOT_FOUND)
-        return view(order)
+        return journal.view(order)
     }
-
-    private fun view(order: RepairOrder): OrderView =
-        order.view(events.findAllByOrderIdOrderByCreatedAtAscIdAsc(order.id!!))
 
     private fun device(form: OrderCreate): Device {
         val modelId = form.modelId

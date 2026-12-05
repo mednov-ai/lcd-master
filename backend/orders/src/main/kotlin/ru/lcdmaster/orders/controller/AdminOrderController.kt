@@ -14,12 +14,14 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import ru.lcdmaster.orders.dto.OrderCreate
 import ru.lcdmaster.orders.dto.PhoneQuery
+import ru.lcdmaster.orders.dto.StatusChange
 import ru.lcdmaster.orders.service.OrderService
+import ru.lcdmaster.orders.service.OrderStatusService
 import ru.lcdmaster.common.Metadata as CommonMetadata
 
 @RestController
 @RequestMapping("/api/v1/admin")
-class AdminOrderController(private val orders: OrderService) {
+class AdminOrderController(private val orders: OrderService, private val statuses: OrderStatusService) {
     @GetMapping("/points")
     @PreAuthorize(CommonMetadata.Access.STAFF)
     fun points() = orders.points()
@@ -37,4 +39,10 @@ class AdminOrderController(private val orders: OrderService) {
     @GetMapping("/orders/{id}")
     @PreAuthorize(CommonMetadata.Access.STAFF)
     fun get(@PathVariable id: UUID) = orders.get(id)
+
+    /** Masters set only the repair statuses; the service checks it by the employee's roles. */
+    @PostMapping("/orders/{id}/status")
+    @PreAuthorize(CommonMetadata.Access.STAFF)
+    fun status(@PathVariable id: UUID, @Valid @RequestBody body: StatusChange, auth: Authentication) =
+        statuses.change(id, body, auth.name)
 }

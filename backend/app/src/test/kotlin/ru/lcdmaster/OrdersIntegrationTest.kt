@@ -10,8 +10,11 @@ import org.springframework.security.crypto.password.PasswordEncoder
 import ru.lcdmaster.catalog.repo.DeviceModelRepository
 import ru.lcdmaster.catalog.service.CatalogAdminService
 import ru.lcdmaster.common.entity.StaffRole
+import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.identity.entity.Account
 import ru.lcdmaster.identity.repo.AccountRepository
+import ru.lcdmaster.orders.Metadata
+import ru.lcdmaster.orders.entity.OrderStatus
 import ru.lcdmaster.support.ApiClient
 import ru.lcdmaster.support.IntegrationTest
 
@@ -20,6 +23,7 @@ class OrdersIntegrationTest : IntegrationTest() {
     @Autowired lateinit var encoder: PasswordEncoder
     @Autowired lateinit var models: DeviceModelRepository
     @Autowired lateinit var catalog: CatalogAdminService
+    @Autowired lateinit var messages: Messages
 
     private val password = "Orders-pass-42"
 
@@ -100,5 +104,46 @@ class OrdersIntegrationTest : IntegrationTest() {
         val master = signedIn("order-master3", "10.30.0.4", StaffRole.MASTER)
         val denied = master.post("/api/v1/admin/customers/lookup", mapOf("phone" to "89165550003"))
         assertEquals(403, denied.status)
+    }
+
+    @Test
+    fun `status changes go to the history, a master cannot issue, names are readable`() {
+        val seller = signedIn("order-seller4", "10.30.0.5", StaffRole.SELLER)
+        val form = mapOf("phone" to "89165550004", "pointId" to firstPoint(seller), "deviceName" to "Nokia 3310",
+            "problem" to "Buttons")
+        val id = seller.post("/api/v1/admin/orders", form).json!!["id"].asString()
+
+        val wrong = seller.post("/api/v1/admin/orders/$id/status", mapOf("status" to "ISSUED"))
+        assertEquals(409, wrong.status, wrong.body)
+        assertTrue(wrong.json!!["message"].asString().contains(ACCEPTED_NAME), wrong.body)
+
+        val ready = seller.post("/api/v1/admin/orders/$id/status", mapOf("status" to "READY", "comment" to "Done"))
+        assertEquals(200, ready.status, ready.body)
+        val history = ready.json!!["history"]
+        assertEquals(2, history.size())
+        assertEquals("READY", history[1]["statusTo"].asString())
+        assertEquals("Done", history[1]["comment"].asString())
+
+        val master = signedIn("order-master4", "10.30.0.6", StaffRole.MASTER)
+        val issue = master.post("/api/v1/admin/orders/$id/status", mapOf("status" to "ISSUED"))
+        assertEquals(403, issue.status, issue.body)
+        val back = master.post("/api/v1/admin/orders/$id/status", mapOf("status" to "IN_REPAIR"))
+        assertEquals(200, back.status, back.body)
+        assertEquals("Name of order-master4", back.json!!["history"][2]["staffName"].asString())
+
+        val old = seller.post("/api/v1/admin/orders/$id/status", mapOf("status" to "READY", "version" to 0))
+        assertEquals(409, old.status, old.body)
+    }
+
+    @Test
+    fun `every status has a name in messages`() {
+        for (status in OrderStatus.entries) {
+            assertTrue(messages.has(Metadata.Status.NAME_PREFIX + status.name), status.name)
+        }
+    }
+
+    private companion object {
+        /** Status name "Accepted" in Russian, written with escapes: no Cyrillic in code. */
+        const val ACCEPTED_NAME = "\u041f\u0440\u0438\u043d\u044f\u0442"
     }
 }

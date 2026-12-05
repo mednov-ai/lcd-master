@@ -31,7 +31,7 @@ fun fieldError(field: String, code: String, vararg args: Any): Nothing =
 fun unauthorized(code: String = Metadata.Errors.AUTH_REQUIRED): Nothing =
     throw ApiException(HttpStatus.UNAUTHORIZED, code)
 
-fun forbidden(code: String): Nothing = throw ApiException(HttpStatus.FORBIDDEN, code)
+fun forbidden(code: String, vararg args: Any): Nothing = throw ApiException(HttpStatus.FORBIDDEN, code, args.toList())
 
 fun tooManyRequests(code: String, vararg args: Any): Nothing =
     throw ApiException(HttpStatus.TOO_MANY_REQUESTS, code, args.toList())

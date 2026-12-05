@@ -18,6 +18,12 @@ object Metadata {
         const val ITEM_NOT_FOUND = "order.item.not-found"
         const val NOTHING_TO_AGREE = "order.agree.nothing"
         const val NUMBER_EXHAUSTED = "order.number.exhausted"
+        const val ISSUE_ACTION = "order.status.issue-action"
+    }
+
+    /** Status names for messages: key is NAME_PREFIX plus the enum name, e.g. order.status.name.READY. */
+    object Status {
+        const val NAME_PREFIX = "order.status.name."
     }
 
     /** Number for people: letter, random word from table order_word and two random digits (AGENTS.md). */

@@ -33,6 +33,7 @@ import ru.lcdmaster.orders.repo.OrderEventRepository
 import ru.lcdmaster.orders.repo.RepairOrderRepository
 import ru.lcdmaster.orders.repo.ShopPointRepository
 import ru.lcdmaster.orders.service.OrderCodes
+import ru.lcdmaster.orders.service.OrderJournal
 import ru.lcdmaster.orders.service.OrderService
 
 class OrderServiceTest {
@@ -44,7 +45,7 @@ class OrderServiceTest {
     private val codes = mockk<OrderCodes>()
     private val catalog = mockk<CatalogSnapshots>()
     private val staff = mockk<StaffDirectory>()
-    private val service = OrderService(orders, customers, points, events, codes, catalog, staff, clock)
+    private val service = OrderService(orders, customers, points, OrderJournal(events), codes, catalog, staff, clock)
 
     private val point = ShopPoint("Point", "Address", null, 1).apply { id = uid(1) }
     private val saved = slot<RepairOrder>()

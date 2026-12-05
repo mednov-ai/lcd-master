@@ -117,7 +117,8 @@ class ArchitectureTest {
         for (file in modules.flatMap { sources(it) }) {
             messageCode.findAll(file.readText()).forEach { used.add(it.groupValues[1]) }
         }
-        val missing = used.filter { messages.getProperty(it).isNullOrBlank() }
+        // A key prefix ending with a dot (order.status.name.) is completed in code; its own test checks every key.
+        val missing = used.filter { !it.endsWith(".") && messages.getProperty(it).isNullOrBlank() }
         assertTrue(used.isNotEmpty(), "No message codes found")
         assertTrue(missing.isEmpty(), "Codes without text in messages.properties: $missing")
     }
