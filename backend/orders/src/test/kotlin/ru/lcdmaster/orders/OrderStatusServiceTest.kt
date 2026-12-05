@@ -17,7 +17,7 @@ import ru.lcdmaster.common.contract.StaffDirectory
 import ru.lcdmaster.common.contract.StaffMember
 import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.common.error.ApiException
-import ru.lcdmaster.orders.dto.StatusChange
+import ru.lcdmaster.orders.dto.OrderStatusChange
 import ru.lcdmaster.orders.entity.Customer
 import ru.lcdmaster.orders.entity.OrderEvent
 import ru.lcdmaster.orders.entity.OrderEventType
@@ -76,7 +76,7 @@ class OrderStatusServiceTest {
 
     private fun move(from: OrderStatus, to: OrderStatus, user: String = "seller", comment: String? = null) {
         order.status = from
-        service.change(uid(10), StatusChange(to, comment), user)
+        service.change(uid(10), OrderStatusChange(to, comment), user)
     }
 
     @Test
@@ -150,7 +150,9 @@ class OrderStatusServiceTest {
     @Test
     fun `an old version of the order is a conflict`() {
         order.status = ACCEPTED
-        val error = assertThrows<ApiException> { service.change(uid(10), StatusChange(DIAGNOSTICS, null, 5), "seller") }
+        val error = assertThrows<ApiException> {
+            service.change(uid(10), OrderStatusChange(DIAGNOSTICS, null, 5), "seller")
+        }
         assertEquals(HttpStatus.CONFLICT, error.status)
         assertEquals(ACCEPTED, order.status)
     }

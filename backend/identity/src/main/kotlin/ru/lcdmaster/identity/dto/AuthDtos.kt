@@ -17,6 +17,8 @@ enum class AuthStage { ANONYMOUS, PASSKEY_REQUIRED, FULL }
 
 data class AuthState(
     val stage: AuthStage,
+    /** Employee id: the admin filters "my orders" by it. */
+    val id: UUID? = null,
     val username: String? = null,
     val passkeys: Int = 0,
     val name: String? = null,

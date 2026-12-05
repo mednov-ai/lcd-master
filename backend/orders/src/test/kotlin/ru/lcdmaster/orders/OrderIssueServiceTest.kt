@@ -20,7 +20,7 @@ import ru.lcdmaster.orders.dto.DiagnosisChange
 import ru.lcdmaster.orders.dto.IssueForm
 import ru.lcdmaster.orders.dto.ItemAdd
 import ru.lcdmaster.orders.dto.MasterChange
-import ru.lcdmaster.orders.dto.StatusChange
+import ru.lcdmaster.orders.dto.OrderStatusChange
 import ru.lcdmaster.orders.entity.Customer
 import ru.lcdmaster.orders.entity.OrderEvent
 import ru.lcdmaster.orders.entity.OrderEventType
@@ -109,7 +109,7 @@ class OrderIssueServiceTest {
         service.issue(uid(10), IssueForm(), "olga")
         val refused = listOf(
             { service.issue(uid(10), IssueForm(), "olga") },
-            { statuses.change(uid(10), StatusChange(OrderStatus.IN_REPAIR), "olga") },
+            { statuses.change(uid(10), OrderStatusChange(OrderStatus.IN_REPAIR), "olga") },
             { works.add(uid(10), ItemAdd(name = "X", priceRub = 1), "olga") },
             { works.diagnosis(uid(10), DiagnosisChange("x"), "olga") },
             { masters.change(uid(10), MasterChange(null), "olga") },

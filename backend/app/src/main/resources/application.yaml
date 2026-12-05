@@ -60,6 +60,8 @@ springdoc:
 
 lcd:
   site:
+    # Full address of the site for links that leave it (receipt QR, bot messages), e.g. https://play-and-say.ru/lcd
+    public-url: ${LCD_PUBLIC_URL:}
     yandex-maps-key: ${LCD_YANDEX_MAPS_KEY:}
   reviews:
     enabled: ${LCD_REVIEWS_ENABLED:true}

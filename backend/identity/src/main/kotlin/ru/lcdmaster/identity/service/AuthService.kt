@@ -184,6 +184,7 @@ class AuthService(
 
     private fun fullState(account: Account): AuthState = AuthState(
         stage = AuthStage.FULL,
+        id = account.id,
         username = account.username,
         passkeys = passkeys.count(account.username),
         name = account.fullName,

@@ -15,7 +15,7 @@ import ru.lcdmaster.orders.dto.CommentAdd
 import ru.lcdmaster.orders.dto.IssueForm
 import ru.lcdmaster.orders.dto.MasterChange
 import ru.lcdmaster.orders.dto.OrderVersion
-import ru.lcdmaster.orders.dto.StatusChange
+import ru.lcdmaster.orders.dto.OrderStatusChange
 import ru.lcdmaster.orders.service.OrderIssueService
 import ru.lcdmaster.orders.service.OrderMasterService
 import ru.lcdmaster.orders.service.OrderStatusService
@@ -32,7 +32,7 @@ class OrderProgressController(
     /** Masters set only the repair statuses; the service checks it by the employee's roles. */
     @PostMapping("/orders/{id}/status")
     @PreAuthorize(CommonMetadata.Access.STAFF)
-    fun status(@PathVariable id: UUID, @Valid @RequestBody body: StatusChange, auth: Authentication) =
+    fun status(@PathVariable id: UUID, @Valid @RequestBody body: OrderStatusChange, auth: Authentication) =
         statuses.change(id, body, auth.name)
 
     @GetMapping("/masters")

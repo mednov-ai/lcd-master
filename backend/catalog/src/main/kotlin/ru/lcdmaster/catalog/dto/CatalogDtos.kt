@@ -24,7 +24,8 @@ data class CatalogView(
 
 data class PublicBrand(val id: UUID, val name: String)
 
-data class PublicModel(val slug: String, val name: String, val brandId: UUID, val aliases: List<String>)
+/** [id] lets the admin put a catalog model into an order; the site uses the slug. */
+data class PublicModel(val id: UUID, val slug: String, val name: String, val brandId: UUID, val aliases: List<String>)
 
 data class ModelPricesView(
     val slug: String,

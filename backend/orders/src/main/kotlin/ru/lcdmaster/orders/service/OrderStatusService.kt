@@ -10,7 +10,7 @@ import ru.lcdmaster.common.error.conflict
 import ru.lcdmaster.common.error.forbidden
 import ru.lcdmaster.orders.Metadata
 import ru.lcdmaster.orders.dto.OrderView
-import ru.lcdmaster.orders.dto.StatusChange
+import ru.lcdmaster.orders.dto.OrderStatusChange
 import ru.lcdmaster.orders.entity.OrderEventType
 import ru.lcdmaster.orders.entity.OrderStatus
 import ru.lcdmaster.orders.entity.RepairOrder
@@ -25,7 +25,7 @@ class OrderStatusService(
     private val clock: Clock,
 ) {
     @Transactional
-    fun change(id: UUID, change: StatusChange, username: String): OrderView {
+    fun change(id: UUID, change: OrderStatusChange, username: String): OrderView {
         val actor = access.actor(username)
         val order = access.editable(id, actor, change.version)
         val target = change.status!!

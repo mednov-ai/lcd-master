@@ -17,7 +17,7 @@ import ru.lcdmaster.common.contract.StaffMember
 import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.common.error.ApiException
 import ru.lcdmaster.orders.dto.MasterChange
-import ru.lcdmaster.orders.dto.StatusChange
+import ru.lcdmaster.orders.dto.OrderStatusChange
 import ru.lcdmaster.orders.entity.Customer
 import ru.lcdmaster.orders.entity.OrderEvent
 import ru.lcdmaster.orders.entity.OrderEventType
@@ -83,7 +83,7 @@ class OrderMasterServiceTest {
         val seen = assertThrows<ApiException> { access.visible(uid(10), petr) }
         assertEquals(Metadata.Errors.NOT_YOUR_ORDER, seen.code)
         val moved = assertThrows<ApiException> {
-            statuses.change(uid(10), StatusChange(OrderStatus.DIAGNOSTICS), "petr")
+            statuses.change(uid(10), OrderStatusChange(OrderStatus.DIAGNOSTICS), "petr")
         }
         assertEquals(Metadata.Errors.NOT_YOUR_ORDER, moved.code)
         assertEquals(uid(10), access.visible(uid(10), olga).id)

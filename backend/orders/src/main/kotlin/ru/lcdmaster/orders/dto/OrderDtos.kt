@@ -43,7 +43,7 @@ data class OrderCreate(
 )
 
 /** Manual status change. [version] is the order version the employee saw; a newer order gives a conflict. */
-data class StatusChange(
+data class OrderStatusChange(
     @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
     val status: OrderStatus? = null,
     @field:Size(max = Metadata.Limits.COMMENT_MAX, message = CommonMetadata.Validation.TOO_LONG)

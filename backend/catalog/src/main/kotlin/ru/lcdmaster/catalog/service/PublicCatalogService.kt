@@ -47,7 +47,7 @@ class PublicCatalogService(
 
     private fun publicModel(model: DeviceModel): PublicModel {
         val aliases = model.aliases.map { it.alias }.sorted()
-        return PublicModel(model.slug, model.name, model.brand.id!!, aliases)
+        return PublicModel(model.id!!, model.slug, model.name, model.brand.id!!, aliases)
     }
 
     fun prices(slug: String): ModelPricesView {
