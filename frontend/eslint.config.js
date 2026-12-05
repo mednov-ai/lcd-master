@@ -12,5 +12,14 @@ export default defineConfig(
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: {
+      'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': ['error', { max: 80, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    // describe() blocks wrap whole test suites.
+    files: ['**/*.test.{ts,tsx}', 'tests/**'],
+    rules: { 'max-lines-per-function': 'off' },
   },
 );

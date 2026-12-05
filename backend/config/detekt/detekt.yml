@@ -1,2 +1,6 @@
 # Overrides on top of the default detekt config.
 # Full list of rules: https://detekt.dev/docs/rules/complexity
+
+complexity:
+  LargeClass:
+    allowedLines: 400
