@@ -34,6 +34,9 @@
 ## Decisions
 
 ### Frontend: одно SPA, четыре ленивые части
+
+Пути `/lcd/...` ниже — адреса на тестовом стенде. Будущий сайт будет в корне домена, поэтому префикс задаётся настройкой: `LCD_BASE_PATH` при сборке frontend и `LCD_CONTEXT_PATH` у backend. Ссылки наружу (QR в квитанции, сообщения бота, адрес мини-приложения) backend строит от `lcd.public-url` (переменная `LCD_PUBLIC_URL`, на стенде `https://play-and-say.ru/lcd`).
+
 ```
 src/
   main.tsx        точка входа, маршрутизатор
@@ -95,7 +98,7 @@ src/
   - webhook `POST /lcd/api/v1/telegram/webhook`; проверяется заголовок `X-Telegram-Bot-Api-Secret-Token`;
   - CSRF для этого пути отключён;
   - webhook регистрируется командой при выкладке (`--lcd.telegram.register-webhook`), а не при каждом запуске.
-- **Мини-приложение** — Main Mini App бота (BotFather), URL `https://play-and-say.ru/lcd/tg/`. Ссылка из квитанции — `t.me/<бот>?startapp=<код>`: код отслеживания подходит под ограничения `startapp` (base64url, ≤ 64 символов).
+- **Мини-приложение** — Main Mini App бота (BotFather), URL `<LCD_PUBLIC_URL>/tg/` (на стенде `https://play-and-say.ru/lcd/tg/`). Ссылка из квитанции — `t.me/<бот>?startapp=<код>`: код отслеживания подходит под ограничения `startapp` (base64url, ≤ 64 символов).
 - **Проверка `initData`** — фильтр на `/api/v1/tg/**`:
   - HMAC-SHA256 по алгоритму Telegram: ключ — `HMAC("WebAppData", token)`;
   - время `auth_date` не старше суток;

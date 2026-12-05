@@ -149,7 +149,7 @@ class AuthIntegrationTest : IntegrationTest() {
         val replay = client("10.1.0.6")
         replay.send("GET", "/api/v1/auth/me", null) // fill the cookie store
         val raw = java.net.http.HttpClient.newHttpClient().send(
-            java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:$port/lcd/api/v1/admin/brands"))
+            java.net.http.HttpRequest.newBuilder(java.net.URI.create("$root/api/v1/admin/brands"))
                 .header("Cookie", "LCDSESSION=$oldSession").build(),
             java.net.http.HttpResponse.BodyHandlers.ofString(),
         )

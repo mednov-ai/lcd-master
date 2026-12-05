@@ -1,6 +1,6 @@
 # Frontend LCD-Master
 
-Одно SPA на React и Vite, приложение отдаётся по пути `/lcd/`. Части, из которых оно состоит (решение в `openspec/changes/add-repair-orders/design.md`):
+Одно SPA на React и Vite. На тестовом стенде приложение отдаётся по пути `/lcd/`, будущий сайт будет в корне домена. Путь задаёт переменная сборки `LCD_BASE_PATH` (по умолчанию `/lcd/`, для корня — `LCD_BASE_PATH=/ npm run build`); в коде он доступен как `import.meta.env.BASE_URL`, писать `/lcd` в коде нельзя. Части, из которых оно состоит (решение в `openspec/changes/add-repair-orders/design.md`):
 
 | Путь | Что это | Загрузка |
 | --- | --- | --- |

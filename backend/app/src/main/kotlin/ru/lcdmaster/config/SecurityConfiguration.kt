@@ -31,9 +31,9 @@ class SecurityConfiguration {
             res.characterEncoding = "UTF-8"
             json.writeValue(res.outputStream, error)
         }
-        // Token in a cookie (path /lcd) and in the X-XSRF-TOKEN header. Public repair requests need no session.
+        // Token in a cookie (path = context path, LCD_CONTEXT_PATH) and in the X-XSRF-TOKEN header.
+        // Public repair requests need no session.
         val csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse()
-        csrfTokens.setCookiePath("/lcd")
         http.securityContext { it.securityContextRepository(HttpSessionSecurityContextRepository()) }
         http.csrf {
             it.csrfTokenRepository(csrfTokens)

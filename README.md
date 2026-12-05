@@ -51,7 +51,7 @@ createdb -h 127.0.0.1 -O lcd lcd
 cd backend && ./gradlew :app:bootRun --args='--spring.profiles.active=dev'
 ```
 
-- Backend слушает `127.0.0.1:8090`, API находится в `/lcd/api/v1`.
+- Backend слушает `127.0.0.1:8090`, API находится в `/lcd/api/v1`. Путь `/lcd` — как на тестовом стенде; для сайта в корне домена запустите с `LCD_CONTEXT_PATH=/`, а frontend соберите с `LCD_BASE_PATH=/`.
 - Liquibase при старте создаёт схему и демо-каталог.
 - В профиле `dev` есть Swagger UI: http://127.0.0.1:8090/lcd/swagger-ui.html, а cookie сессии работает без HTTPS.
 

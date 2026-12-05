@@ -3,12 +3,12 @@ server:
   address: ${LCD_ADDRESS:127.0.0.1}
   forward-headers-strategy: native
   servlet:
-    context-path: /lcd
+    # Test stand: /lcd (play-and-say.ru/lcd/). Production site at the domain root: LCD_CONTEXT_PATH=/
+    context-path: ${LCD_CONTEXT_PATH:/lcd}
     session:
       timeout: 8h
       cookie:
         name: LCDSESSION
-        path: /lcd
         http-only: true
         secure: ${LCD_COOKIE_SECURE:true}
         same-site: lax

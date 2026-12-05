@@ -5,6 +5,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import jakarta.servlet.ServletContext
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -31,8 +32,12 @@ class PostgresContainerConfig {
 abstract class IntegrationTest {
     @LocalServerPort var port: Int = 0
     @Autowired lateinit var json: JsonMapper
+    @Autowired lateinit var servletContext: ServletContext
 
-    fun client(forwardedFor: String = "10.0.0.1") = ApiClient("http://127.0.0.1:$port/lcd", json, forwardedFor)
+    /** Address of the application root: the context path comes from LCD_CONTEXT_PATH ("" at the domain root). */
+    val root: String get() = "http://127.0.0.1:$port${servletContext.contextPath}"
+
+    fun client(forwardedFor: String = "10.0.0.1") = ApiClient(root, json, forwardedFor)
 }
 
 data class ApiResponse(val status: Int, val body: String, val json: JsonNode?)
