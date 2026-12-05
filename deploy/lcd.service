@@ -1,0 +1,25 @@
+# /etc/systemd/system/lcd.service — LCD-Master backend on the stand.
+# Memory is tight (2 GB shared with RepairDevice and Play&Say): small heap, serial GC.
+[Unit]
+Description=LCD-Master backend
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=lcd
+Group=lcd
+EnvironmentFile=/etc/lcd/lcd.env
+WorkingDirectory=/opt/lcd
+ExecStart=/opt/lcd/jre/bin/java -Xmx256m -XX:+UseSerialGC -XX:MaxMetaspaceSize=128m -Xss512k \
+  -Duser.timezone=Europe/Moscow -jar /opt/lcd/current/lcd.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/log/lcd
+
+[Install]
+WantedBy=multi-user.target

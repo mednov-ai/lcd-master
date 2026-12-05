@@ -100,7 +100,7 @@ src/
 - **Обновления от Telegram:**
   - webhook `POST /lcd/api/v1/telegram/webhook`; проверяется заголовок `X-Telegram-Bot-Api-Secret-Token`;
   - CSRF для этого пути отключён;
-  - webhook регистрируется командой при выкладке (`--lcd.telegram.register-webhook`), а не при каждом запуске.
+  - webhook регистрируется командой при выкладке (`--lcd.telegram.webhook=register`, скрипт `deploy/telegram-webhook.sh`), а не при каждом запуске.
 - **Мини-приложение** — Main Mini App бота (BotFather), URL `<LCD_PUBLIC_URL>/tg/` (на стенде `https://play-and-say.ru/lcd/tg/`). Ссылка из квитанции — `t.me/<бот>?startapp=<код>`: код отслеживания подходит под ограничения `startapp` (base64url, ≤ 64 символов).
 - **Проверка `initData`** — фильтр на `/api/v1/tg/**`:
   - HMAC-SHA256 по алгоритму Telegram: ключ — `HMAC("WebAppData", token)`;
