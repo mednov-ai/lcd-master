@@ -47,6 +47,7 @@ class SecurityConfiguration {
         http.authorizeHttpRequests {
             it.requestMatchers(HttpMethod.GET, "/api/v1/catalog", "/api/v1/models/*/prices", "/api/v1/reviews", "/api/v1/site-config").permitAll()
             it.requestMatchers(HttpMethod.POST, "/api/v1/requests").permitAll()
+            it.requestMatchers(HttpMethod.GET, "/api/v1/track/*").permitAll()
             it.requestMatchers("/api/v1/auth/**").permitAll()
             // Roles per action are checked by @PreAuthorize on each controller (specs/staff-roles).
             it.requestMatchers("/api/v1/admin/security/password").authenticated()

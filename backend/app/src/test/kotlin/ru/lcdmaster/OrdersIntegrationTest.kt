@@ -2,6 +2,7 @@ package ru.lcdmaster
 
 import java.time.Instant
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -206,6 +207,35 @@ class OrdersIntegrationTest : IntegrationTest() {
         assertNotEquals(old, renewed.json!!["trackingCode"].asString())
         assertEquals(null, orders.findByTrackingCode(old))
         assertEquals(id, orders.findByTrackingCode(renewed.json!!["trackingCode"].asString())!!.id.toString())
+    }
+
+    @Test
+    fun `the tracking page shows the order without personal data and is not cached`() {
+        val seller = signedIn("order-seller9", "10.30.0.40", StaffRole.SELLER)
+        val form = mapOf("phone" to "89165550040", "name" to "Trackname", "imei" to "357111111111040",
+            "pointId" to firstPoint(seller), "deviceName" to "Vivo Y36", "problem" to "Glass")
+        val order = seller.post("/api/v1/admin/orders", form).json!!
+        val code = order["trackingCode"].asString()
+        val ready = mapOf("status" to "READY", "comment" to "Internal")
+        seller.post("/api/v1/admin/orders/${order["id"].asString()}/status", ready)
+
+        val visitor = client("10.30.0.41")
+        val page = visitor.get("/api/v1/track/$code")
+        assertEquals(200, page.status, page.body)
+        assertEquals(order["number"].asString(), page.json!!["number"].asString())
+        assertEquals("READY", page.json!!["status"].asString())
+        for (secret in listOf("9165550040", "Trackname", "357111111111040", "Name of order-seller9", "Internal")) {
+            assertFalse(page.body.contains(secret), secret)
+        }
+        assertTrue(page.header("Cache-Control")!!.contains("no-store"))
+        assertTrue(page.header("X-Robots-Tag")!!.contains("noindex"))
+
+        val byNumber = java.net.URLEncoder.encode(order["number"].asString(), Charsets.UTF_8)
+        val number = visitor.get("/api/v1/track/$byNumber")
+        val unknown = visitor.get("/api/v1/track/AAAAAAAAAAAAAAAAAAAAAA")
+        assertEquals(404, number.status)
+        assertEquals(unknown.status, number.status)
+        assertEquals(unknown.body, number.body)
     }
 
     @Test

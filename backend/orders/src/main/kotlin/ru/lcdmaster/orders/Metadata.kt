@@ -20,6 +20,7 @@ object Metadata {
         const val NUMBER_EXHAUSTED = "order.number.exhausted"
         const val ISSUE_ACTION = "order.status.issue-action"
         const val WARRANTY_RANGE = "order.warranty.range"
+        const val TRACK_TOO_MANY = "order.track.too-many"
     }
 
     /** Status names for messages: key is NAME_PREFIX plus the enum name, e.g. order.status.name.READY. */
@@ -43,6 +44,15 @@ object Metadata {
     object Tracking {
         const val CODE_BYTES = 16
         const val CODE_MAX = 32
+        /** Characters of a base64url code; anything else is "not found" without a database query. */
+        const val CODE_PATTERN = "[A-Za-z0-9_-]{1,32}"
+        /** Lookups from one address per window: enough for a customer, too few to guess codes. */
+        const val PER_WINDOW = 30
+        const val WINDOW_MINUTES = 10L
+        /** After issue the page lives for the warranty plus this many days. */
+        const val DAYS_AFTER_WARRANTY = 30L
+        const val NOINDEX_HEADER = "X-Robots-Tag"
+        const val NOINDEX = "noindex, nofollow"
     }
 
     object Limits {

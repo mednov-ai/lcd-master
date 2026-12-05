@@ -40,7 +40,14 @@ abstract class IntegrationTest {
     fun client(forwardedFor: String = "10.0.0.1") = ApiClient(root, json, forwardedFor)
 }
 
-data class ApiResponse(val status: Int, val body: String, val json: JsonNode?)
+data class ApiResponse(
+    val status: Int,
+    val body: String,
+    val json: JsonNode?,
+    val headers: Map<String, List<String>> = emptyMap(),
+) {
+    fun header(name: String): String? = headers.entries.firstOrNull { it.key.equals(name, true) }?.value?.firstOrNull()
+}
 
 /** HTTP client with cookies and CSRF, like a browser. */
 class ApiClient(private val base: String, private val mapper: JsonMapper, private val forwardedFor: String) {
@@ -81,6 +88,6 @@ class ApiClient(private val base: String, private val mapper: JsonMapper, privat
         val text = response.body()
         val node = if (text.isNotBlank() && text.trimStart().let { it.startsWith("{") || it.startsWith("[") })
             mapper.readTree(text) else null
-        return ApiResponse(response.statusCode(), text, node)
+        return ApiResponse(response.statusCode(), text, node, response.headers().map())
     }
 }
