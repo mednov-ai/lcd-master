@@ -81,6 +81,25 @@ data class DiagnosisChange(
     val version: Long? = null,
 )
 
+/** Issue: [paidRub] defaults to the agreed sum (0 without repair), [warrantyDays] to the setting. */
+data class IssueForm(
+    @field:Min(value = Metadata.Limits.PRICE_MIN, message = CommonMetadata.Validation.PRICE_MIN)
+    @field:Max(value = Metadata.Limits.PRICE_MAX, message = CommonMetadata.Validation.PRICE_MAX)
+    val paidRub: Int? = null,
+    @field:Min(value = 0, message = Metadata.Errors.WARRANTY_RANGE)
+    @field:Max(value = Metadata.Limits.WARRANTY_DAYS_MAX, message = Metadata.Errors.WARRANTY_RANGE)
+    val warrantyDays: Int? = null,
+    @field:Size(max = Metadata.Limits.COMMENT_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val comment: String? = null,
+    val version: Long? = null,
+)
+
+data class CommentAdd(
+    @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
+    @field:Size(max = Metadata.Limits.COMMENT_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val text: String,
+)
+
 data class PhoneQuery(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
     @field:Size(max = CommonMetadata.Phone.INPUT_MAX, message = Metadata.Errors.PHONE_INVALID)

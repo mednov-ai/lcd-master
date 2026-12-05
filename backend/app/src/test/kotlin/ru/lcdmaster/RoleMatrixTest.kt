@@ -54,6 +54,8 @@ class RoleMatrixTest : IntegrationTest() {
         "PUT /api/v1/admin/orders/{id}/items/{itemId}" to Access.STAFF,
         "DELETE /api/v1/admin/orders/{id}/items/{itemId}" to Access.STAFF,
         "POST /api/v1/admin/orders/{id}/agree" to Access.SELLER,
+        "POST /api/v1/admin/orders/{id}/issue" to Access.SELLER,
+        "POST /api/v1/admin/orders/{id}/comments" to Access.STAFF,
         "GET /api/v1/admin/staff" to Access.ADMIN,
         "POST /api/v1/admin/staff" to Access.ADMIN,
         "PUT /api/v1/admin/staff/{id}" to Access.ADMIN,

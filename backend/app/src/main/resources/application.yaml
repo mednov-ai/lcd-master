@@ -67,6 +67,9 @@ lcd:
     organizations: ["7858604854", "160362000865"]
     cron: "0 17 4 * * *"
     zone: Europe/Moscow
+  orders:
+    # Warranty offered at issue; the owner confirms the value (AGENTS.md: up to 180 days).
+    default-warranty-days: ${LCD_DEFAULT_WARRANTY_DAYS:90}
   webauthn:
     rp-id: ${LCD_RP_ID:localhost}
     rp-name: LCD Master

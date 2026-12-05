@@ -19,6 +19,7 @@ object Metadata {
         const val NOTHING_TO_AGREE = "order.agree.nothing"
         const val NUMBER_EXHAUSTED = "order.number.exhausted"
         const val ISSUE_ACTION = "order.status.issue-action"
+        const val WARRANTY_RANGE = "order.warranty.range"
     }
 
     /** Status names for messages: key is NAME_PREFIX plus the enum name, e.g. order.status.name.READY. */
@@ -59,8 +60,13 @@ object Metadata {
         const val ITEMS_MAX = 30
         const val PRICE_MIN = 0L
         const val PRICE_MAX = 1_000_000L
-        const val WARRANTY_DAYS_MAX = 730
+        const val WARRANTY_DAYS_MAX = 730L
         const val PAST_ORDERS = 10
+    }
+
+    object Defaults {
+        /** Warranty offered at issue until the owner sets lcd.orders.default-warranty-days. */
+        const val WARRANTY_DAYS = 90
     }
 
     /** Settings under lcd.orders in application.yaml. */
