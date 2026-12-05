@@ -1012,6 +1012,8 @@ export interface components {
         AuthState: {
             /** @enum {string} */
             stage: "ANONYMOUS" | "PASSKEY_REQUIRED" | "FULL";
+            /** Format: uuid */
+            id?: string | null;
             username?: string | null;
             /** Format: int32 */
             passkeys: number;
@@ -1174,7 +1176,7 @@ export interface components {
             /** Format: int64 */
             version?: number | null;
         };
-        StatusChange: {
+        OrderStatusChange: {
             /** @enum {string|null} */
             status: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED" | null;
             comment?: string | null;
@@ -1243,6 +1245,12 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        StatusChange: {
+            /** @enum {string|null} */
+            status: "NEW" | "IN_PROGRESS" | "DONE" | "CANCELLED" | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
         RequestItemView: {
             /** Format: uuid */
             serviceId?: string | null;
@@ -1309,6 +1317,7 @@ export interface components {
         SiteConfig: {
             yandexMapsKey?: string | null;
             telegramBot?: string | null;
+            publicUrl?: string | null;
         };
         PublicReview: {
             /** Format: uuid */
@@ -1361,6 +1370,8 @@ export interface components {
             name: string;
         };
         PublicModel: {
+            /** Format: uuid */
+            id: string;
             slug: string;
             name: string;
             /** Format: uuid */
@@ -2234,7 +2245,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StatusChange"];
+                "application/json": components["schemas"]["OrderStatusChange"];
             };
         };
         responses: {

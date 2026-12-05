@@ -37,6 +37,10 @@
   animation: toast-in 0.22s ease-out;
 }
 
+.toast--info {
+  border-left-color: #fff;
+}
+
 .toast-text {
   flex: 1;
 }

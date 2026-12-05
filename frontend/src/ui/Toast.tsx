@@ -17,6 +17,8 @@ export const TOAST_MS = 5000;
 interface ToastApi {
   /** Shows [text] at the bottom of the screen; a new error replaces the previous one. */
   showError: (text: string) => void;
+  /** Shows a short confirmation ("Saved") in the same place; it hides itself like an error. */
+  showMessage: (text: string) => void;
 }
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -24,6 +26,7 @@ const ToastContext = createContext<ToastApi | null>(null);
 interface Shown {
   id: number;
   text: string;
+  info: boolean;
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -31,7 +34,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(1);
 
   const showError = useCallback((text: string) => {
-    setShown({ id: nextId.current++, text });
+    setShown({ id: nextId.current++, text, info: false });
+  }, []);
+
+  const showMessage = useCallback((text: string) => {
+    setShown({ id: nextId.current++, text, info: true });
   }, []);
 
   useEffect(() => {
@@ -40,14 +47,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [shown]);
 
-  const value = useMemo(() => ({ showError }), [showError]);
+  const value = useMemo(() => ({ showError, showMessage }), [showError, showMessage]);
 
   return (
     <ToastContext.Provider value={value}>
       {children}
       <div className="toast-zone" aria-live="assertive">
         {shown && (
-          <div className="toast cut" role="alert" key={shown.id}>
+          <div
+            className={shown.info ? 'toast toast--info cut' : 'toast cut'}
+            role={shown.info ? 'status' : 'alert'}
+            key={shown.id}
+          >
             <span className="toast-text">{shown.text}</span>
             <button
               type="button"

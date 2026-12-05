@@ -1,0 +1,142 @@
+/* Receipt: black on white, readable on a till roll; the admin menu and buttons never print. */
+.rc-page {
+  margin: 0 auto;
+  padding: 16px;
+  color: #000;
+  background: #fff;
+}
+
+.rc-page--a4 {
+  max-width: 186mm;
+}
+
+.rc-page--80 {
+  max-width: 74mm;
+  font-size: 12px;
+}
+
+.rc {
+  display: grid;
+  gap: 12px;
+}
+
+.rc-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.rc-title {
+  font-size: 22px;
+  margin: 0;
+}
+
+.rc-page--80 .rc-title {
+  font-size: 16px;
+}
+
+.rc-head p,
+.rc-point {
+  margin: 0;
+}
+
+.rc-kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.rc-kv dt {
+  color: #444;
+}
+
+.rc-kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rc-page--80 .rc-kv {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.rc-page--80 .rc-kv dd {
+  margin-bottom: 4px;
+}
+
+.rc-items {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rc-items td {
+  padding: 4px 0;
+  border-bottom: 1px solid #ccc;
+  vertical-align: top;
+}
+
+.rc-items td:last-child {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 8px;
+}
+
+.rc-items tfoot td {
+  font-weight: 700;
+  border-bottom: 0;
+}
+
+.rc-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.rc-codes figure {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  max-width: 60mm;
+}
+
+.rc-codes .qr {
+  width: 36mm;
+  height: 36mm;
+}
+
+.rc-page--80 .rc-codes .qr {
+  width: 40mm;
+  height: 40mm;
+}
+
+.rc-link {
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.rc-sign {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin-top: 16px;
+}
+
+.rc-sign__line {
+  flex: 1;
+  border-bottom: 1px solid #000;
+  min-height: 24px;
+}
+
+@media print {
+  .rc-noprint,
+  .toast-zone {
+    display: none !important;
+  }
+
+  .rc-page {
+    padding: 0;
+    max-width: none;
+  }
+}

@@ -1118,7 +1118,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/StatusChange"
+                                "$ref": "#/components/schemas/OrderStatusChange"
                             }
                         }
                     },
@@ -2943,6 +2943,13 @@
                             "FULL"
                         ]
                     },
+                    "id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
                     "username": {
                         "type": [
                             "string",
@@ -3537,7 +3544,7 @@
                     }
                 }
             },
-            "StatusChange": {
+            "OrderStatusChange": {
                 "type": "object",
                 "properties": {
                     "status": {
@@ -3830,6 +3837,33 @@
                     "version"
                 ]
             },
+            "StatusChange": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "NEW",
+                            "IN_PROGRESS",
+                            "DONE",
+                            "CANCELLED"
+                        ]
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
             "RequestItemView": {
                 "type": "object",
                 "properties": {
@@ -4100,6 +4134,12 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "publicUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -4305,6 +4345,10 @@
             "PublicModel": {
                 "type": "object",
                 "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
                     "slug": {
                         "type": "string"
                     },
@@ -4325,6 +4369,7 @@
                 "required": [
                     "aliases",
                     "brandId",
+                    "id",
                     "name",
                     "slug"
                 ]
