@@ -1,0 +1,12 @@
+.route-msg {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.route-msg__title {
+  font-size: clamp(26px, 5vw, 40px);
+}

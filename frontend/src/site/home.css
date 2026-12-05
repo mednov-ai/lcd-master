@@ -1,0 +1,45 @@
+.site-hd {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--w);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-hd__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+}
+
+.site-hd__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.site-hd__name {
+  font-size: 20px;
+}
+
+.site-hd__phone {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.site-main {
+  padding: 40px 0;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.site-main__title {
+  font-size: clamp(30px, 5vw, 56px);
+}

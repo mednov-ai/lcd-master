@@ -7,7 +7,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: { '/lcd/api': 'http://127.0.0.1:8090' },
+    // LCD_API_PROXY points the dev server at a backend on another address.
+    proxy: { '/lcd/api': process.env.LCD_API_PROXY ?? 'http://127.0.0.1:8090' },
   },
   build: { target: 'es2022', sourcemap: false },
   test: {
