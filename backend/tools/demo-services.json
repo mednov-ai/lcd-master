@@ -1,0 +1,41 @@
+{
+  "_comment": "Phone repair services for the demo seed: share of the demo base price, null = free and not demo.",
+  "services": [
+    {
+      "name": "Диагностика",
+      "share": null
+    },
+    {
+      "name": "Замена дисплея",
+      "share": 1.0
+    },
+    {
+      "name": "Замена стекла дисплея",
+      "share": 0.6
+    },
+    {
+      "name": "Замена аккумулятора",
+      "share": 0.35
+    },
+    {
+      "name": "Замена заднего стекла",
+      "share": 0.5
+    },
+    {
+      "name": "Замена разъёма зарядки",
+      "share": 0.3
+    },
+    {
+      "name": "Замена камеры",
+      "share": 0.55
+    },
+    {
+      "name": "Замена стекла камеры",
+      "share": 0.2
+    },
+    {
+      "name": "Чистка после попадания влаги",
+      "share": 0.25
+    }
+  ]
+}

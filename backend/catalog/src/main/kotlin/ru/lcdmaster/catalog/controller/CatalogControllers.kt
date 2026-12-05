@@ -1,0 +1,72 @@
+package ru.lcdmaster.catalog.controller
+
+import ru.lcdmaster.catalog.dto.*
+import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.RestController
+import ru.lcdmaster.catalog.service.CatalogAdminService
+import ru.lcdmaster.catalog.service.PublicCatalogService
+
+@RestController
+@RequestMapping("/api/v1")
+class PublicCatalogController(private val catalog: PublicCatalogService) {
+    @GetMapping("/catalog") fun catalog(): CatalogView = catalog.catalog()
+
+    @GetMapping("/models/{slug}/prices") fun prices(@PathVariable slug: String): ModelPricesView = catalog.prices(slug)
+}
+
+@RestController
+@RequestMapping("/api/v1/admin")
+class CatalogAdminController(private val admin: CatalogAdminService) {
+    @GetMapping("/brands") fun brands() = admin.brands()
+
+    @PostMapping("/brands") @ResponseStatus(HttpStatus.CREATED)
+    fun createBrand(@Valid @RequestBody input: BrandInput) = admin.createBrand(input)
+
+    @PutMapping("/brands/{id}")
+    fun updateBrand(@PathVariable id: Long, @Valid @RequestBody input: BrandInput) = admin.updateBrand(id, input)
+
+    @DeleteMapping("/brands/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deleteBrand(@PathVariable id: Long) = admin.deleteBrand(id)
+
+    @GetMapping("/models") fun models(@RequestParam brandId: Long) = admin.models(brandId)
+
+    @GetMapping("/models/{id}") fun model(@PathVariable id: Long) = admin.model(id)
+
+    @PostMapping("/models") @ResponseStatus(HttpStatus.CREATED)
+    fun createModel(@Valid @RequestBody input: ModelInput) = admin.createModel(input)
+
+    @PutMapping("/models/{id}")
+    fun updateModel(@PathVariable id: Long, @Valid @RequestBody input: ModelInput) = admin.updateModel(id, input)
+
+    @GetMapping("/services") fun services() = admin.services()
+
+    @PostMapping("/services") @ResponseStatus(HttpStatus.CREATED)
+    fun createService(@Valid @RequestBody input: ServiceInput) = admin.createService(input)
+
+    @PutMapping("/services/{id}")
+    fun updateService(@PathVariable id: Long, @Valid @RequestBody input: ServiceInput) = admin.updateService(id, input)
+
+    @DeleteMapping("/services/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deleteService(@PathVariable id: Long) = admin.deleteService(id)
+
+    @GetMapping("/models/{id}/tariffs") fun tariffs(@PathVariable id: Long) = admin.tariffs(id)
+
+    @PutMapping("/models/{id}/tariffs")
+    fun saveTariffs(@PathVariable id: Long, @Valid @RequestBody update: TariffUpdate) = admin.saveTariffs(id, update)
+
+    @GetMapping("/favorites") fun favorites() = admin.favorites()
+
+    @PutMapping("/favorites") fun saveFavorites(@RequestBody input: FavoritesInput) = admin.saveFavorites(input.modelIds)
+
+    @GetMapping("/stats") fun stats() = admin.stats()
+}

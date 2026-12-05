@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-reviews
+      author: lcd
+      context: schema
+      changes:
+        - createTable:
+            tableName: review_source
+            columns:
+              - column: { name: org_id, type: varchar(32), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: rating, type: "numeric(2,1)" }
+              - column: { name: reviews_count, type: int }
+              - column: { name: ratings_count, type: int }
+              - column: { name: updated_at, type: timestamp with time zone }
+              - column: { name: checked_at, type: timestamp with time zone }
+              - column: { name: last_error, type: varchar(200) }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createTable:
+            tableName: review
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: org_id, type: varchar(32), constraints: { nullable: false } }
+              - column: { name: external_key, type: varchar(40), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_review_external_key } }
+              - column: { name: author, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: review_date, type: date, constraints: { nullable: false } }
+              - column: { name: text, type: text, constraints: { nullable: false } }
+              - column: { name: stars, type: "numeric(2,1)", constraints: { nullable: false } }
+              - column: { name: hidden, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: fetched_at, type: timestamp with time zone, constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: review, indexName: ix_review_shown, columns: [ { column: { name: stars } }, { column: { name: hidden } }, { column: { name: review_date } } ] }

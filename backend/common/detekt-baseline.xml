@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:ApiException.kt:fun badRequest: Nothing</ID>
+    <ID>MaxLineLength:ApiExceptionHandler.kt:ApiExceptionHandler$ApiError(code, messages.get(code, *args.toTypedArray()), fields.mapValues { (_, c) -&gt; if (c == code) messages.get(c, *args.toTypedArray()) else messages.get(c) })</ID>
+    <ID>MaxLineLength:ApiExceptionHandler.kt:ApiExceptionHandler$fun</ID>
+  </CurrentIssues>
+</SmellBaseline>

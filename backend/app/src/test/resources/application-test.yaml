@@ -1,0 +1,19 @@
+server:
+  address: 127.0.0.1
+  servlet:
+    session:
+      cookie:
+        secure: false
+spring:
+  jpa:
+    properties:
+      hibernate.generate_statistics: true
+lcd:
+  reviews:
+    enabled: false
+  webauthn:
+    rp-id: localhost
+    origin: http://localhost
+logging:
+  level:
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: WARN

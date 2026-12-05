@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCD-Master — Эскиз 2: Dark Glass</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080b;--card:rgba(255,255,255,.04);--bd:rgba(255,255,255,.08);--text:#f3f5f7;--muted:#8a929e;--neon:#b4ff39;--neon2:#3d8bff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Inter Tight",system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+.orb.a{width:520px;height:520px;background:rgba(180,255,57,.16);top:-160px;right:-120px}
+.orb.b{width:600px;height:600px;background:rgba(61,139,255,.14);top:900px;left:-260px}
+main,header,footer{position:relative;z-index:1}
+
+header{padding:20px 0}
+.bar{display:flex;align-items:center;gap:28px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(20px);border-radius:999px;padding:10px 10px 10px 24px}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo i{width:10px;height:10px;border-radius:3px;background:var(--neon);box-shadow:0 0 12px var(--neon),0 0 24px var(--neon)}
+nav{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+nav a:hover{color:var(--text)}
+.pill{margin-left:auto;background:var(--neon);color:#0a0f00;font-weight:700;font-size:14px;padding:10px 20px;border-radius:999px;box-shadow:0 0 24px rgba(180,255,57,.45)}
+
+.hero{text-align:center;padding:100px 0 60px}
+.chip{display:inline-flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);border:1px solid var(--bd);background:var(--card);padding:6px 14px 6px 6px;border-radius:999px}
+.chip b{background:rgba(180,255,57,.15);color:var(--neon);padding:3px 10px;border-radius:999px;font-weight:500}
+h1{font-size:clamp(48px,8vw,104px);font-weight:800;letter-spacing:-.045em;line-height:.95;margin:28px 0 24px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--neon),#6dffb0 50%,var(--neon2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(180,255,57,.35))}
+.hero p{font-size:20px;color:var(--muted);font-weight:300;max-width:620px;margin:0 auto}
+.hero .row{display:flex;justify-content:center;gap:12px;margin-top:40px}
+.btn{padding:16px 30px;border-radius:999px;font-weight:500;border:1px solid var(--bd);background:var(--card)}
+.btn.main{background:var(--neon);color:#0a0f00;font-weight:700;border:none;box-shadow:0 0 40px rgba(180,255,57,.4)}
+
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:72px 0 0}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:28px;text-align:left}
+.kpi b{font-size:48px;font-weight:800;letter-spacing:-.04em;display:block}
+.kpi b sup{font-size:18px;color:var(--neon);font-weight:500;margin-left:4px;vertical-align:top;position:relative;top:10px}
+.kpi span{color:var(--muted);font-size:14px}
+
+section{padding:90px 0}
+.h2{display:flex;justify-content:space-between;align-items:end;margin-bottom:36px;gap:24px}
+h2{font-size:clamp(32px,4.5vw,56px);font-weight:700;letter-spacing:-.035em;line-height:1}
+.h2 p{color:var(--muted);max-width:360px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:16px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:28px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transition:.3s}
+.tile:hover{border-color:rgba(180,255,57,.5);box-shadow:0 0 0 1px rgba(180,255,57,.25),0 20px 60px -20px rgba(180,255,57,.3)}
+.tile h3{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.tile span{color:var(--muted);font-size:14px}
+.tile .arr{position:absolute;top:24px;right:24px;width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;font-size:16px}
+.tile.big{grid-column:span 2;grid-row:span 2;background:radial-gradient(circle at 70% 30%,rgba(180,255,57,.22),transparent 55%),var(--card)}
+.tile.big h3{font-size:40px}
+.tile.big .glyph{position:absolute;right:40px;top:60px;width:160px;height:300px;border-radius:32px;border:1.5px solid var(--neon);box-shadow:0 0 30px rgba(180,255,57,.5),inset 0 0 30px rgba(180,255,57,.15)}
+.tile.big .glyph::after{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:50px;height:14px;border-radius:10px;background:#000;border:1px solid var(--bd)}
+.tile.wide{grid-column:span 2}
+.brands{display:flex;flex-wrap:wrap;gap:8px}
+.brands span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--bd);color:var(--text)}
+
+.adv{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.a{border-radius:24px;border:1px solid var(--bd);padding:26px;background:var(--card)}
+.a .dot{width:36px;height:36px;border-radius:12px;background:rgba(180,255,57,.1);border:1px solid rgba(180,255,57,.35);display:grid;place-items:center;color:var(--neon);font-weight:700;font-size:14px;margin-bottom:28px}
+.a h4{font-size:18px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.a p{color:var(--muted);font-size:14px}
+
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--bd);border-radius:28px;overflow:hidden}
+.timeline div{padding:32px 28px;border-right:1px solid var(--bd);position:relative}
+.timeline div:last-child{border-right:none}
+.timeline div::before{content:"";position:absolute;top:0;left:28px;right:28px;height:2px;background:linear-gradient(90deg,var(--neon),transparent);box-shadow:0 0 12px var(--neon)}
+.timeline small{color:var(--neon);font-size:13px}
+.timeline h4{font-size:22px;margin:10px 0 8px;letter-spacing:-.02em}
+.timeline p{color:var(--muted);font-size:14px}
+
+.cta{border-radius:36px;padding:64px;background:linear-gradient(135deg,rgba(180,255,57,.12),rgba(61,139,255,.1));border:1px solid rgba(180,255,57,.25);display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.cta h2 em{font-style:normal;color:var(--neon);text-shadow:0 0 30px rgba(180,255,57,.6)}
+form{display:grid;gap:10px}
+input{background:rgba(0,0,0,.4);border:1px solid var(--bd);border-radius:16px;color:var(--text);padding:18px 20px;font:inherit}
+input:focus{outline:none;border-color:var(--neon)}
+form small{color:var(--muted);font-size:12px}
+
+footer{padding:60px 0;border-top:1px solid var(--bd);margin-top:60px}
+.f{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;font-size:14px}
+.f h5{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:14px}
+.f a,.f p{display:block;margin-bottom:8px}
+.badge{position:fixed;right:16px;bottom:16px;z-index:20;font-size:11px;font-weight:700;background:var(--neon);color:#000;padding:6px 12px;border-radius:999px}
+@media(max-width:900px){nav{display:none}.kpis,.adv,.timeline{grid-template-columns:1fr 1fr}.bento{grid-template-columns:1fr 1fr}.cta,.f{grid-template-columns:1fr}.tile.big .glyph{display:none}}
+</style>
+</head>
+<body>
+<div class="badge">ЭСКИЗ 2 · DARK GLASS</div>
+<div class="orb a"></div><div class="orb b"></div>
+<header><div class="wrap"><div class="bar">
+  <a class="logo" href="#"><i></i>LCD-Master</a>
+  <nav><a href="#">Смартфоны</a><a href="#">Планшеты</a><a href="#">Ноутбуки</a><a href="#">Аксессуары</a><a href="#">Отзывы</a><a href="#">Контакты</a></nav>
+  <a class="pill" href="tel:+79636564312">+7 (963) 656-43-12</a>
+</div></div></header>
+
+<main>
+<div class="wrap hero">
+  <span class="chip"><b>−10%</b> при записи онлайн</span>
+  <h1>Самый быстрый<br><em>ремонт техники</em></h1>
+  <p>Apple и Android. Смартфоны, планшеты, ноутбуки и Apple Watch — в сервисном центре в Химках.</p>
+  <div class="row"><a class="btn main" href="#form">Записаться на ремонт</a><a class="btn" href="#">Рассчитать стоимость</a></div>
+  <div class="kpis">
+    <div class="kpi"><b>15<sup>мин</sup></b><span>от — время экспресс-ремонта</span></div>
+    <div class="kpi"><b>500<sup>₽</sup></b><span>от — стоимость ремонта</span></div>
+    <div class="kpi"><b>180<sup>дней</sup></b><span>до — гарантия на все услуги</span></div>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <div class="h2"><h2>Что ремонтируем</h2><p>Цена известна заранее для типовых ремонтов: замена дисплея, аккумулятора, стекла.</p></div>
+  <div class="bento">
+    <a class="tile big" href="#"><span class="arr">↗</span><div class="glyph"></div><div><h3>Смартфоны</h3><span>Дисплей, аккумулятор, стекло, корпус</span></div>
+      <div class="brands"><span>iPhone</span><span>Samsung</span><span>Xiaomi</span><span>Huawei/Honor</span><span>Realme</span><span>OnePlus</span><span>Pixel</span><span>Vivo</span></div></a>
+    <a class="tile" href="#"><span class="arr">↗</span><span>iPad · Android</span><h3>Планшеты</h3></a>
+    <a class="tile" href="#"><span class="arr">↗</span><span>MacBook · Windows</span><h3>Ноутбуки</h3></a>
+    <a class="tile" href="#"><span class="arr">↗</span><span>Дисплей · корпус</span><h3>Apple Watch</h3></a>
+    <a class="tile" href="#"><span class="arr">↗</span><span>Плёнки · стёкла · чехлы · зарядки</span><h3>Аксессуары</h3></a>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="h2"><h2>Почему LCD-Master</h2></div>
+  <div class="adv">
+    <div class="a"><div class="dot">01</div><h4>Бесплатная диагностика</h4><p>Скажем честно, если ремонт нецелесообразен.</p></div>
+    <div class="a"><div class="dot">02</div><h4>Быстрый ремонт</h4><p>Ценим ваше время.</p></div>
+    <div class="a"><div class="dot">03</div><h4>Зона ожидания</h4><p>Wi-Fi и кофе, пока мы работаем.</p></div>
+    <div class="a"><div class="dot">04</div><h4>Замена стекла</h4><p>С сохранением оригинальной матрицы.</p></div>
+    <div class="a"><div class="dot">05</div><h4>Оригинальные аксессуары</h4><p>Подберём защиту и зарядку.</p></div>
+    <div class="a"><div class="dot">06</div><h4>Фирменные запчасти</h4><p>Только оригинальные детали.</p></div>
+    <div class="a"><div class="dot">07</div><h4>Гарантия до 180 дней</h4><p>Ремонт по гарантии или возврат денег.</p></div>
+    <div class="a"><div class="dot">08</div><h4>Проф. оборудование</h4><p>Инструмент сервисного уровня.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="h2"><h2>Четыре проверки —<br>одна гарантия</h2><p>Контроль является гарантией качественной работы.</p></div>
+  <div class="timeline">
+    <div><small>Шаг 1</small><h4>Приёмка</h4><p>Чек-лист менеджера при сдаче устройства.</p></div>
+    <div><small>Шаг 2</small><h4>Мастер</h4><p>Повторная проверка перед ремонтом.</p></div>
+    <div><small>Шаг 3</small><h4>Аудит</h4><p>Проверка по чек-листу после сборки.</p></div>
+    <div><small>Шаг 4</small><h4>Выдача</h4><p>Финальная проверка вместе с вами.</p></div>
+  </div>
+</div></section>
+
+<section id="form"><div class="wrap">
+  <div class="cta">
+    <div><h2>Скидка <em>10%</em><br>за онлайн-заявку</h2><p style="color:var(--muted);margin-top:16px">Перезвоним, уточним модель и неисправность, назовём цену.</p></div>
+    <form onsubmit="return false"><input placeholder="Ваше имя"><input placeholder="Телефон"><input placeholder="Модель устройства"><a class="btn main" style="text-align:center" href="#">Оставить заявку</a><small>Согласен на обработку персональных данных</small></form>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap f">
+  <div><a class="logo" href="#"><i></i>LCD-Master</a><p style="color:var(--muted);margin-top:14px">Ремонт смартфонов, ноутбуков и планшетов</p></div>
+  <div><h5>Адреса · Химки</h5><p>ул. Совхозная 18, Левобережный м-н</p><p>ул. Совхозная 4, стр. 1</p></div>
+  <div><h5>Телефоны</h5><a href="tel:+79636564312">+7 (963) 656-43-12</a><a href="tel:+79686102010">+7 (968) 610-20-10</a><a href="tel:+79253586689">+7 (925) 358-66-89</a></div>
+  <div><h5>Мессенджеры</h5><a href="#">Telegram</a><a href="#">WhatsApp</a></div>
+</div></footer>
+</body>
+</html>

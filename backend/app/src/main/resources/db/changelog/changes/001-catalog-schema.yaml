@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-catalog-schema
+      author: lcd
+      context: schema
+      changes:
+        - createTable:
+            tableName: brand
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: varchar(80), constraints: { nullable: false } }
+              - column: { name: sort, type: int, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: visible, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - addUniqueConstraint: { tableName: brand, columnNames: name, constraintName: uq_brand_name }
+        - createTable:
+            tableName: device_model
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: brand_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_model_brand, references: brand(id) } }
+              - column: { name: device_type, type: varchar(16), constraints: { nullable: false } }
+              - column: { name: name, type: varchar(120), constraints: { nullable: false } }
+              - column: { name: slug, type: varchar(160), constraints: { nullable: false } }
+              - column: { name: sort, type: int, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: visible, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - addUniqueConstraint: { tableName: device_model, columnNames: slug, constraintName: uq_model_slug }
+        - addUniqueConstraint: { tableName: device_model, columnNames: "brand_id, name", constraintName: uq_model_brand_name }
+        - createTable:
+            tableName: model_alias
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: model_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_alias_model, references: device_model(id), deleteCascade: true } }
+              - column: { name: alias, type: varchar(120), constraints: { nullable: false } }
+        - addUniqueConstraint: { tableName: model_alias, columnNames: "model_id, alias", constraintName: uq_alias_model_alias }
+        - createTable:
+            tableName: repair_service
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: device_type, type: varchar(16), constraints: { nullable: false } }
+              - column: { name: name, type: varchar(120), constraints: { nullable: false } }
+              - column: { name: sort, type: int, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: visible, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - addUniqueConstraint: { tableName: repair_service, columnNames: "device_type, name", constraintName: uq_service_type_name }
+        - createTable:
+            tableName: model_price
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: model_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_price_model, references: device_model(id) } }
+              - column: { name: service_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_price_service, references: repair_service(id) } }
+              - column: { name: price_rub, type: int }
+              - column: { name: duration_text, type: varchar(60) }
+              - column: { name: demo, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - addUniqueConstraint: { tableName: model_price, columnNames: "model_id, service_id", constraintName: uq_price_model_service }
+        - createIndex: { tableName: model_price, indexName: ix_price_service, columns: [ { column: { name: service_id } } ] }
+        - createTable:
+            tableName: favorite_model
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: model_id, type: bigint, constraints: { nullable: false, unique: true, uniqueConstraintName: uq_favorite_model, foreignKeyName: fk_favorite_model, references: device_model(id) } }
+              - column: { name: position, type: int, constraints: { nullable: false } }

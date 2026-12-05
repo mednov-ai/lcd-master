@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCD-Master — Светлый эскиз L3: Репутация</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fafafa;--w:#fff;--line:#e8e8ea;--ink:#121214;--muted:#71717a;--red:#e3241b;--lime:#d4f42c;--limebg:#f4fbd0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+
+header{background:var(--w);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;height:72px;gap:40px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.logo i{width:26px;height:26px;border-radius:50%;background:var(--red);position:relative}
+.logo i::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--w)}
+.hd nav{display:flex;gap:26px;font-size:14px;color:var(--muted);font-weight:500}
+.hd nav a:hover{color:var(--ink)}
+.hd .r{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:14px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:999px;font-weight:700;font-size:15px;background:var(--ink);color:#fff;transition:.2s}
+.btn:hover{background:#2a2a2e}
+.btn.l{background:var(--lime);color:var(--ink)}
+.btn.l:hover{background:#c6e81c}
+.btn.o{background:var(--w);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* hero */
+.hero{padding:72px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.eyebrow{font-size:13px;font-weight:600;color:var(--red);letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:clamp(42px,5.4vw,74px);font-weight:800;letter-spacing:-.05em;line-height:1;margin:18px 0 22px}
+h1 u{text-decoration:none;background:linear-gradient(transparent 62%,var(--lime) 62%,var(--lime) 92%,transparent 92%)}
+.hero p{font-size:19px;color:var(--muted);max-width:520px}
+.act{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
+
+.score-card{background:var(--w);border-radius:28px;padding:32px;box-shadow:0 1px 0 var(--line),0 30px 60px -30px rgba(0,0,0,.18)}
+.sc-top{display:flex;gap:20px;align-items:center;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.sc-top .big{font-size:76px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.sc-top .stars{color:#ffb800;font-size:20px;letter-spacing:3px}
+.sc-top small{display:block;color:var(--muted);font-size:13px}
+.award{display:flex;gap:12px;align-items:center;margin:20px 0 6px;padding:12px 14px;border-radius:14px;background:var(--limebg);font-size:14px;font-weight:600}
+.award i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+.bars{display:grid;gap:14px;margin-top:20px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
+.bar b{font-weight:700}
+.bar .t{grid-column:1/-1;height:6px;border-radius:6px;background:#efeff1;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.bar small{color:var(--muted);font-weight:400}
+.sc-foot{margin-top:20px;font-size:12px;color:var(--muted)}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--w);border:1px solid var(--line);border-radius:24px;margin-top:32px}
+.facts div{padding:26px 28px;border-right:1px solid var(--line)}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font-size:30px;font-weight:800;letter-spacing:-.04em}
+.facts span{font-size:14px;color:var(--muted)}
+
+section{padding:104px 0 0}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;margin-bottom:40px}
+h2{font-size:clamp(32px,3.8vw,50px);font-weight:800;letter-spacing:-.045em;line-height:1.05}
+.sh p{color:var(--muted);font-size:17px}
+
+/* reviews */
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rv{background:var(--w);border-radius:22px;padding:28px;border:1px solid var(--line);display:flex;flex-direction:column;gap:18px;min-height:240px}
+.rv .stars{color:#ffb800;letter-spacing:2px}
+.rv .lines{display:grid;gap:8px}
+.rv .lines i{display:block;height:10px;border-radius:6px;background:#f0f0f2}
+.rv .lines i:nth-child(2){width:92%}.rv .lines i:nth-child(3){width:78%}.rv .lines i:nth-child(4){width:60%}
+.rv .tag{margin-top:auto;display:inline-flex;align-self:flex-start;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.rv-note{margin-top:16px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.rv-note a{font-weight:700;color:var(--ink);border-bottom:2px solid var(--lime)}
+
+/* services */
+.svc{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.sv{background:var(--w);border-radius:22px;border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:40px;justify-content:space-between;transition:.2s}
+.sv:hover{border-color:var(--ink)}
+.sv .ic{width:46px;height:46px;border-radius:14px;background:var(--bg);display:grid;place-items:center}
+.sv .ic svg *{stroke:var(--ink);fill:none;stroke-width:1.6}
+.sv:hover .ic{background:var(--lime)}
+.sv h3{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.sv p{font-size:13px;color:var(--muted)}
+
+/* process */
+.proc{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--w);border-radius:28px;border:1px solid var(--line);overflow:hidden}
+.pr{padding:32px 28px;border-right:1px solid var(--line);position:relative}
+.pr:last-child{border-right:0;background:var(--ink);color:#fff}
+.pr:last-child p{color:#a1a1aa}
+.pr .n{width:34px;height:34px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;font-weight:800;margin-bottom:28px}
+.pr:last-child .n{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.pr h4{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.pr p{color:var(--muted);font-size:14px}
+
+/* guarantee */
+.guar{display:grid;grid-template-columns:.9fr 1.1fr;gap:14px}
+.g1{background:var(--red);color:#fff;border-radius:28px;padding:44px;display:flex;flex-direction:column;justify-content:space-between;min-height:340px}
+.g1 .n{font-size:120px;font-weight:800;letter-spacing:-.06em;line-height:.85}
+.g1 .n small{font-size:24px;letter-spacing:-.02em;margin-left:6px}
+.g2{background:var(--w);border-radius:28px;border:1px solid var(--line);padding:44px;display:grid;gap:24px;align-content:start}
+.g2 h3{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.opt{display:grid;grid-template-columns:44px 1fr;gap:14px}
+.opt i{font-style:normal;width:44px;height:44px;border-radius:12px;background:var(--limebg);display:grid;place-items:center;font-weight:800}
+.opt b{display:block}
+.opt p,.g2 .cond{color:var(--muted);font-size:15px}
+.g2 .cond{padding-top:20px;border-top:1px solid var(--line);font-size:13px}
+
+/* perks inline */
+.perks{display:flex;flex-wrap:wrap;gap:10px}
+.perks span{background:var(--w);border:1px solid var(--line);padding:12px 18px;border-radius:999px;font-weight:600;font-size:15px}
+.perks span::before{content:"✓";color:var(--red);margin-right:8px}
+
+/* contacts */
+.cont{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.cc{background:var(--w);border:1px solid var(--line);border-radius:24px;padding:28px}
+.cc h4{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.cc p{color:var(--muted);font-size:14px;margin-bottom:18px}
+.cc .map{height:150px;border-radius:16px;margin-bottom:20px;background:
+  linear-gradient(115deg,transparent 46%,#fff 46%,#fff 50%,transparent 50%),linear-gradient(20deg,transparent 60%,#fff 60%,#fff 63%,transparent 63%),#eceef0;position:relative}
+.cc .map::after{content:"";position:absolute;left:50%;top:45%;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:translate(-50%,-50%) rotate(-45deg);background:var(--red);box-shadow:0 0 0 6px rgba(227,36,27,.15)}
+.cc .ph{display:block;font-size:19px;font-weight:700;margin-bottom:6px}
+.pay{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.pay span{font-size:12px;padding:5px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.todo{display:inline-block;margin-top:14px;font-size:12px;color:#b4540c;background:#fff4e8;border:1px dashed #f0b27a;padding:6px 10px;border-radius:8px}
+
+/* form */
+.cta{margin-top:104px;background:var(--ink);color:#fff;border-radius:32px;padding:60px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.cta h2 mark{background:var(--lime);color:var(--ink);padding:0 10px;border-radius:10px}
+.cta p{color:#a1a1aa;margin-top:16px;font-size:17px}
+form{display:grid;gap:10px}
+input{background:#1d1d20;border:1px solid #2e2e33;border-radius:14px;padding:17px 20px;font:inherit;font-size:16px;color:#fff}
+input:focus{outline:none;border-color:var(--lime)}
+form small{color:#71717a;font-size:12px}
+
+footer{padding:56px 0 40px;font-size:14px;color:var(--muted)}
+.ft{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:28px}
+.ft nav{display:flex;gap:20px;flex-wrap:wrap}
+.ft a:hover{color:var(--ink)}
+
+.badge{position:fixed;right:16px;bottom:16px;z-index:20;font-size:12px;font-weight:700;background:var(--lime);color:var(--ink);padding:7px 12px;border-radius:999px;box-shadow:0 6px 16px -6px rgba(0,0,0,.3)}
+@media(max-width:960px){
+  .wrap{padding:0 18px}
+  .hd{gap:16px;height:64px}.hd nav,.hd .r .ph{display:none}.hd .r{margin-left:auto}
+  .hero{grid-template-columns:1fr;padding:36px 0 20px}
+  .facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  section{padding-top:72px}
+  .sh{grid-template-columns:1fr;gap:12px}
+  .reviews,.guar,.cont,.cta{grid-template-columns:1fr}
+  .svc{grid-template-columns:1fr 1fr}.sv:last-child{grid-column:span 2}
+  .proc{grid-template-columns:1fr 1fr}.pr:nth-child(2){border-right:0}.pr:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .g1,.g2,.cta{padding:30px}.g1{min-height:240px}.g1 .n{font-size:90px}
+}
+header a{white-space:nowrap}
+.hd nav{gap:22px}
+@media(max-width:1360px){.hd nav a:nth-child(n+6){display:none}}
+</style>
+</head>
+<body>
+<div class="badge">L3 · Репутация</div>
+<header><div class="wrap hd">
+  <a class="logo" href="#"><i></i>LCD-Master</a>
+  <nav><a href="#">Смартфоны</a><a href="#">Планшеты</a><a href="#">Ноутбуки</a><a href="#">Apple Watch</a><a href="#">Аксессуары</a><a href="#">Отзывы</a><a href="#">Контакты</a></nav>
+  <div class="r"><a class="ph" href="tel:+79636564312">+7 (963) 656-43-12</a><a class="btn l" href="#book">Записаться</a></div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" style="padding-top:72px">
+    <div>
+      <div class="eyebrow">Сервисный центр в Химках</div>
+      <h1>Нас <u>рекомендуют</u> соседям. Вот почему.</h1>
+      <p>Ремонт смартфонов, планшетов, ноутбуков и Apple Watch. Честная бесплатная диагностика, оригинальные запчасти и гарантия до 180 дней.</p>
+      <div class="act"><a class="btn l" href="#book">Записаться со скидкой 10%</a><a class="btn o" href="#">Узнать цену по модели</a></div>
+    </div>
+    <div class="score-card">
+      <div class="sc-top"><div class="big">5,0</div><div><div class="stars">★★★★★</div><small>127 оценок · 115 отзывов</small><small>Яндекс Карты, Совхозная 4 с1</small></div></div>
+      <div class="award"><i>🏆</i>«Хорошее место 2026» — награда Яндекс Карт</div>
+      <div class="bars">
+        <div class="bar"><span>Время ожидания</span><b>99% <small>· 83 отзыва</small></b><span class="t"><i style="width:99%"></i></span></div>
+        <div class="bar"><span>Замена дисплея</span><b>100% <small>· 21 отзыв</small></b><span class="t"><i style="width:100%"></i></span></div>
+        <div class="bar"><span>Качество товаров</span><b>98% <small>· 59 отзывов</small></b><span class="t"><i style="width:98%"></i></span></div>
+        <div class="bar"><span>Аксессуары</span><b>97% <small>· 32 отзыва</small></b><span class="t"><i style="width:97%"></i></span></div>
+      </div>
+      <div class="sc-foot">Доля положительных упоминаний по данным Яндекс Карт</div>
+    </div>
+  </section>
+
+  <div class="facts">
+    <div><b>от 15 мин</b><span>экспресс-ремонт</span></div>
+    <div><b>от 500 ₽</b><span>стоимость работ</span></div>
+    <div><b>0 ₽</b><span>диагностика</span></div>
+    <div><b>до 180 дней</b><span>гарантия</span></div>
+  </div>
+
+  <section>
+    <div class="sh"><h2>Что пишут клиенты</h2><p>Живые отзывы подтягиваются с Яндекс Карт. Мы ничего не редактируем и не выбираем только хорошие.</p></div>
+    <div class="reviews">
+      <div class="rv"><span class="stars">★★★★★</span><div class="lines"><i></i><i></i><i></i><i></i></div><span class="tag">Замена аккумулятора iPhone</span></div>
+      <div class="rv"><span class="stars">★★★★★</span><div class="lines"><i></i><i></i><i></i><i></i></div><span class="tag">Аксессуары</span></div>
+      <div class="rv"><span class="stars">★★★★★</span><div class="lines"><i></i><i></i><i></i><i></i></div><span class="tag">Чистка разъёма</span></div>
+    </div>
+    <div class="rv-note"><span>Место под виджет отзывов Яндекс Карт</span><a href="#">Все 115 отзывов →</a></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Что ремонтируем</h2><p>Для типовых ремонтов — замены дисплея, аккумулятора, стекла — цена известна заранее. Остальное — после бесплатной диагностики.</p></div>
+    <div class="svc">
+      <a class="sv" href="#"><span class="ic"><svg width="20" height="28" viewBox="0 0 20 28"><rect x="1" y="1" width="18" height="26" rx="4"/></svg></span><div><h3>Смартфоны</h3><p>iPhone, Samsung, Xiaomi, Huawei, Honor, Realme, OnePlus, Pixel, Vivo</p></div></a>
+      <a class="sv" href="#"><span class="ic"><svg width="24" height="28" viewBox="0 0 24 28"><rect x="1" y="1" width="22" height="26" rx="3"/></svg></span><div><h3>Планшеты</h3><p>iPad и Android</p></div></a>
+      <a class="sv" href="#"><span class="ic"><svg width="30" height="22" viewBox="0 0 30 22"><rect x="4" y="1" width="22" height="15" rx="2"/><path d="M1 20h28"/></svg></span><div><h3>Ноутбуки</h3><p>MacBook и Windows</p></div></a>
+      <a class="sv" href="#"><span class="ic"><svg width="20" height="28" viewBox="0 0 20 28"><rect x="1" y="6" width="18" height="16" rx="5"/><path d="M5 6V1h10v5M5 22v5h10v-5"/></svg></span><div><h3>Apple Watch</h3><p>Дисплей и корпус</p></div></a>
+      <a class="sv" href="#"><span class="ic"><svg width="24" height="26" viewBox="0 0 24 26"><rect x="5" y="9" width="14" height="9" rx="2"/><path d="M9 9V2M15 9V2M12 18v7"/></svg></span><div><h3>Аксессуары и б/у</h3><p>Зарядки, стёкла, чехлы; техника с гарантией</p></div></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Как проходит ремонт</h2><p>Четыре проверки по одному чек-листу. Контроль является гарантией качественной работы.</p></div>
+    <div class="proc">
+      <div class="pr"><span class="n">1</span><h4>Приёмка</h4><p>Менеджер проверяет устройство по чек-листу вместе с вами.</p></div>
+      <div class="pr"><span class="n">2</span><h4>Мастер</h4><p>Повторная проверка, диагностика и согласование цены.</p></div>
+      <div class="pr"><span class="n">3</span><h4>Аудит</h4><p>После ремонта — проверка по тому же чек-листу.</p></div>
+      <div class="pr"><span class="n">4</span><h4>Выдача</h4><p>Финальная проверка с владельцем — и устройство у вас.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="guar">
+      <div class="g1"><span style="font-weight:600">Гарантия на все услуги</span><div class="n">180<small>дней</small></div></div>
+      <div class="g2">
+        <h3>Если поломка повторилась</h3>
+        <div class="opt"><i>1</i><div><b>Ремонт по гарантии</b><p>Повторная диагностика. Если неисправность связана с деталью — ремонт за счёт компании.</p></div></div>
+        <div class="opt"><i>2</i><div><b>Возврат денег</b><p>Если вы предпочитаете вернуть оплату за ремонт.</p></div></div>
+        <p class="cond">При отсутствии механических повреждений и стороннего вмешательства.</p>
+      </div>
+    </div>
+    <div class="perks" style="margin-top:20px"><span>Оригинальные запчасти</span><span>Замена стекла с сохранением матрицы</span><span>Профессиональное оборудование</span><span>Ремонт игровых консолей</span><span>Кофе и Wi-Fi</span></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Контакты</h2><p>Два адреса в Левобережном районе Химок.</p></div>
+    <div class="cont">
+      <div class="cc"><div class="map"></div><h4>Совхозная, 18</h4><p>Левобережный м-н, Химки</p><a class="btn o" href="https://yandex.ru/maps/-/CHVZuT6U">Построить маршрут</a></div>
+      <div class="cc"><div class="map"></div><h4>Совхозная, 4 с1</h4><p>Стойка в галерее у «Пятёрочки»</p><a class="btn o" href="https://yandex.ru/maps/-/CHVZuP~2">Построить маршрут</a></div>
+      <div class="cc"><h4>Позвонить</h4><p>Или написать в Telegram / WhatsApp</p><a class="ph" href="tel:+79636564312">+7 (963) 656-43-12</a><a class="ph" href="tel:+79686102010">+7 (968) 610-20-10</a><a class="ph" href="tel:+79253586689">+7 (925) 358-66-89</a><div class="pay"><span>Наличные</span><span>Карта</span><span>QR / СБП</span></div><span class="todo">Часы работы — с Яндекс Карт</span></div>
+    </div>
+  </section>
+
+  <div class="cta" id="book">
+    <div><h2>Запишитесь онлайн — <mark>−10%</mark></h2><p>Перезвоним, уточним модель и назовём цену до начала работ.</p></div>
+    <form onsubmit="return false"><input placeholder="Имя"><input placeholder="Телефон"><input placeholder="Устройство и неисправность"><a class="btn l" href="#">Отправить заявку</a><small>Нажимая кнопку, вы соглашаетесь с обработкой персональных данных</small></form>
+  </div>
+</main>
+
+<footer><div class="wrap ft">
+  <span>© LCD-Master · Ремонт · продажа · аксессуары</span>
+  <nav><a href="#">Как мы работаем</a><a href="#">Статьи</a><a href="#">Вакансии</a><a href="#">Telegram</a><a href="#">WhatsApp</a><a href="#">Политика конфиденциальности</a></nav>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-requests
+      author: lcd
+      context: schema
+      changes:
+        - createTable:
+            tableName: repair_request
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: status, type: varchar(16), constraints: { nullable: false } }
+              - column: { name: customer_name, type: varchar(80) }
+              - column: { name: phone, type: varchar(16), constraints: { nullable: false } }
+              - column: { name: comment, type: varchar(1000) }
+              - column: { name: model_id, type: bigint }
+              - column: { name: model_name, type: varchar(200) }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+              - column: { name: status_changed_at, type: timestamp with time zone, constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: repair_request, indexName: ix_request_status_created, columns: [ { column: { name: status } }, { column: { name: created_at } } ] }
+        - createIndex: { tableName: repair_request, indexName: ix_request_created, columns: [ { column: { name: created_at } } ] }
+        - createTable:
+            tableName: repair_request_item
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: request_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_item_request, references: repair_request(id), deleteCascade: true } }
+              - column: { name: service_id, type: bigint }
+              - column: { name: service_name, type: varchar(120), constraints: { nullable: false } }
+              - column: { name: price_rub, type: int }
+              - column: { name: position, type: int, constraints: { nullable: false } }
+        - createIndex: { tableName: repair_request_item, indexName: ix_item_service, columns: [ { column: { name: service_id } } ] }

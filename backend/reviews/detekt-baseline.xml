@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:ReviewControllers.kt:PublicReviewsController$10</ID>
+    <ID>MagicNumber:ReviewsConfiguration.kt:ReviewsProperties$15</ID>
+    <ID>MagicNumber:ReviewsConfiguration.kt:ReviewsProperties$23</ID>
+    <ID>MagicNumber:ReviewsConfiguration.kt:ReviewsProperties$30</ID>
+    <ID>MagicNumber:ReviewsUpdater.kt:HttpWidgetClient$200</ID>
+    <ID>MagicNumber:WidgetParser.kt:WidgetParser.Companion$40</ID>
+    <ID>MaxLineLength:ReviewControllers.kt:AdminReviewsController$fun</ID>
+    <ID>MaxLineLength:ReviewControllers.kt:PublicReviewsController$ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(10)).cachePublic()).body(reviews.publicView())</ID>
+    <ID>MaxLineLength:ReviewRepositories.kt:ReviewRepository$fun findAllByStarsGreaterThanEqualAndHiddenFalseOrderByReviewDateDescIdDesc: List&lt;Review&gt;</ID>
+    <ID>MaxLineLength:ReviewsService.kt:ReviewsService$.</ID>
+    <ID>MaxLineLength:ReviewsTest.kt:ReviewsTest.Parser$listOf(LocalDate.of(2026, 9, 2), LocalDate.of(2025, 11, 18), LocalDate.of(2025, 8, 29), LocalDate.of(2025, 12, 25))</ID>
+    <ID>MaxLineLength:ReviewsTest.kt:ReviewsTest.Service$Review("111", "k$id", "A$id", LocalDate.of(2026, 1, id.toInt()), "t", BigDecimal(stars), Instant.EPOCH).apply { this.id = id }</ID>
+    <ID>MaxLineLength:ReviewsTest.kt:ReviewsTest.Service$every { reviews.findAllByStarsGreaterThanEqualAndHiddenFalseOrderByReviewDateDescIdDesc(BigDecimal("5.0"), any()) }</ID>
+    <ID>MaxLineLength:ReviewsTest.kt:ReviewsTest.Service$every { sources.findAllByOrgIdIn(any()) } returns listOf(ReviewSource("222").apply { rating = BigDecimal("5.0") })</ID>
+    <ID>MaxLineLength:ReviewsTest.kt:ReviewsTest.Updater$every { tx.execute(any&lt;TransactionCallback&lt;Any&gt;&gt;()) } answers { firstArg&lt;TransactionCallback&lt;Any&gt;&gt;().doInTransaction(mockk()) }</ID>
+    <ID>MaxLineLength:ReviewsTest.kt:ReviewsTest.Updater$every { tx.executeWithoutResult(any()) } answers { firstArg&lt;java.util.function.Consumer&lt;TransactionStatus&gt;&gt;().accept(mockk&lt;TransactionStatus&gt;()) }</ID>
+    <ID>MaxLineLength:ReviewsTest.kt:ReviewsTest.Updater$listOf(Review("111", known.externalKey, known.author, known.date, known.text, known.stars, clock.instant()).apply { hidden = true })</ID>
+    <ID>MaxLineLength:ReviewsTest.kt:ReviewsTest.Updater$val updater = ReviewsUpdater(props, { id -&gt; if (id == "222") fixture("captcha.html") else fixture("widget.html") }, sources, reviews, tx, clock)</ID>
+    <ID>MaxLineLength:ReviewsUpdater.kt:ReviewsUpdater$val known = reviews.findAllByExternalKeyIn(parsed.reviews.map { it.externalKey }).map { it.externalKey }.toSet()</ID>
+    <ID>ReturnCount:WidgetParser.kt:WidgetParser$fun date: LocalDate</ID>
+    <ID>StringShouldBeRawString:WidgetParser.kt:WidgetParser.Companion$"$orgId\n$author\n$date\n${text.trim()}"</ID>
+    <ID>TooGenericExceptionCaught:ReviewsUpdater.kt:ReviewsUpdater$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,99 @@
+package ru.lcdmaster.catalog.entity
+
+import jakarta.persistence.CascadeType
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToMany
+import jakarta.persistence.OneToOne
+import jakarta.persistence.Table
+import jakarta.persistence.Version
+import ru.lcdmaster.common.entity.DeviceType
+
+@Entity
+@Table(name = "brand")
+class Brand(
+    @Column(nullable = false) var name: String,
+    @Column(nullable = false) var sort: Int = 0,
+    @Column(nullable = false) var visible: Boolean = true,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Version var version: Long = 0
+}
+
+@Entity
+@Table(name = "device_model")
+class DeviceModel(
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "brand_id") var brand: Brand,
+    @Enumerated(EnumType.STRING) @Column(name = "device_type", nullable = false) var deviceType: DeviceType,
+    @Column(nullable = false) var name: String,
+    @Column(nullable = false) var slug: String,
+    @Column(nullable = false) var sort: Int = 0,
+    @Column(nullable = false) var visible: Boolean = true,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Version var version: Long = 0
+
+    @OneToMany(mappedBy = "model", cascade = [CascadeType.ALL], orphanRemoval = true)
+    var aliases: MutableSet<ModelAlias> = linkedSetOf()
+
+    /** Full name for customers, e.g. "Apple iPhone 13". */
+    val fullName: String get() = "${brand.name} $name"
+
+    fun replaceAliases(values: Collection<String>) {
+        val wanted = values.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
+        aliases.removeIf { a -> wanted.none { it.equals(a.alias, ignoreCase = true) } }
+        wanted.filter { w -> aliases.none { it.alias.equals(w, ignoreCase = true) } }
+            .forEach { aliases.add(ModelAlias(this, it)) }
+    }
+}
+
+@Entity
+@Table(name = "model_alias")
+class ModelAlias(
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "model_id") var model: DeviceModel,
+    @Column(nullable = false) var alias: String,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+}
+
+@Entity
+@Table(name = "repair_service")
+class RepairService(
+    @Enumerated(EnumType.STRING) @Column(name = "device_type", nullable = false) var deviceType: DeviceType,
+    @Column(nullable = false) var name: String,
+    @Column(nullable = false) var sort: Int = 0,
+    @Column(nullable = false) var visible: Boolean = true,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Version var version: Long = 0
+}
+
+@Entity
+@Table(name = "model_price")
+class ModelPrice(
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "model_id") var model: DeviceModel,
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "service_id") var service: RepairService,
+    @Column(name = "price_rub") var priceRub: Int? = null,
+    @Column(name = "duration_text") var durationText: String? = null,
+    @Column(nullable = false) var demo: Boolean = false,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Version var version: Long = 0
+}
+
+@Entity
+@Table(name = "favorite_model")
+class FavoriteModel(
+    @OneToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "model_id") var model: DeviceModel,
+    @Column(nullable = false) var position: Int,
+) {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+}

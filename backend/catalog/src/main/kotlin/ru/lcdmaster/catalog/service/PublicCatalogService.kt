@@ -1,0 +1,73 @@
+package ru.lcdmaster.catalog.service
+
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import ru.lcdmaster.common.contract.CatalogSnapshots
+import ru.lcdmaster.dto.PriceSnapshot
+import ru.lcdmaster.dto.SnapshotItem
+import ru.lcdmaster.catalog.repo.BrandRepository
+import ru.lcdmaster.catalog.repo.DeviceModelRepository
+import ru.lcdmaster.catalog.repo.FavoriteModelRepository
+import ru.lcdmaster.catalog.repo.ModelPriceRepository
+import ru.lcdmaster.catalog.repo.RepairServiceRepository
+import ru.lcdmaster.catalog.dto.CatalogView
+import ru.lcdmaster.catalog.dto.ModelPricesView
+import ru.lcdmaster.catalog.dto.PublicBrand
+import ru.lcdmaster.catalog.dto.PublicModel
+import ru.lcdmaster.catalog.dto.PublicPrice
+import ru.lcdmaster.common.error.fieldError
+import ru.lcdmaster.common.error.notFound
+
+@Service
+@Transactional(readOnly = true)
+class PublicCatalogService(
+    private val brands: BrandRepository,
+    private val models: DeviceModelRepository,
+    private val services: RepairServiceRepository,
+    private val prices: ModelPriceRepository,
+    private val favorites: FavoriteModelRepository,
+) : CatalogSnapshots {
+
+    fun catalog(): CatalogView {
+        val visibleBrands = brands.findAllByVisibleTrueOrderBySortAscNameAsc()
+        val visibleModels = models.findAllByVisibleTrueAndBrandVisibleTrueOrderBySortAscNameAsc()
+        val favoriteSlugs = favorites.findAllByOrderByPositionAsc()
+            .map { it.model }
+            .filter { it.visible && it.brand.visible }
+            .map { it.slug }
+        return CatalogView(
+            brands = visibleBrands.map { PublicBrand(it.id!!, it.name) },
+            models = visibleModels.map { m ->
+                PublicModel(m.slug, m.name, m.brand.id!!, m.aliases.map { it.alias }.sorted())
+            },
+            favorites = favoriteSlugs,
+        )
+    }
+
+    fun prices(slug: String): ModelPricesView {
+        val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(slug) ?: notFound(CatalogCodes.MODEL_NOT_FOUND)
+        val byService = prices.findAllByModelId(model.id!!).associateBy { it.service.id }
+        val rows = services.findAllByDeviceTypeAndVisibleTrueOrderBySortAscNameAsc(model.deviceType).map { s ->
+            val p = byService[s.id]
+            PublicPrice(
+                serviceId = s.id!!,
+                name = s.name,
+                priceRub = p?.priceRub,
+                duration = p?.durationText,
+                demo = p?.priceRub != null && p.demo,
+            )
+        }
+        return ModelPricesView(model.slug, model.name, model.brand.name, rows.any { it.demo }, rows)
+    }
+
+    override fun snapshot(modelSlug: String, serviceIds: List<Long>): PriceSnapshot {
+        val view = runCatching { prices(modelSlug) }.getOrElse { fieldError("modelSlug", CatalogCodes.SNAPSHOT_MODEL_NOT_FOUND) }
+        val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(modelSlug)!!
+        val byId = view.services.associateBy { it.serviceId }
+        val items = serviceIds.distinct().map { id ->
+            val row = byId[id] ?: fieldError("serviceIds", CatalogCodes.SNAPSHOT_SERVICE_UNAVAILABLE)
+            SnapshotItem(row.serviceId, row.name, row.priceRub)
+        }
+        return PriceSnapshot(model.id!!, model.fullName, items)
+    }
+}

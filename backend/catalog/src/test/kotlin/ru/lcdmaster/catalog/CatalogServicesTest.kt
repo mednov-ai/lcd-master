@@ -1,0 +1,245 @@
+package ru.lcdmaster.catalog
+
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.slot
+import io.mockk.verify
+import java.util.Optional
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.springframework.http.HttpStatus
+import ru.lcdmaster.common.contract.ServiceUsage
+import ru.lcdmaster.catalog.entity.Brand
+import ru.lcdmaster.catalog.entity.DeviceModel
+import ru.lcdmaster.catalog.entity.FavoriteModel
+import ru.lcdmaster.catalog.entity.ModelPrice
+import ru.lcdmaster.catalog.entity.RepairService
+import ru.lcdmaster.catalog.repo.BrandRepository
+import ru.lcdmaster.catalog.repo.DeviceModelRepository
+import ru.lcdmaster.catalog.repo.FavoriteModelRepository
+import ru.lcdmaster.catalog.repo.ModelPriceRepository
+import ru.lcdmaster.catalog.repo.RepairServiceRepository
+import ru.lcdmaster.catalog.service.CatalogAdminService
+import ru.lcdmaster.catalog.service.PublicCatalogService
+import ru.lcdmaster.catalog.dto.BrandInput
+import ru.lcdmaster.catalog.dto.ModelInput
+import ru.lcdmaster.catalog.dto.TariffRowInput
+import ru.lcdmaster.catalog.dto.TariffUpdate
+import ru.lcdmaster.common.entity.DeviceType
+import ru.lcdmaster.common.error.ApiException
+import ru.lcdmaster.common.error.Codes
+import ru.lcdmaster.catalog.service.CatalogCodes
+
+class CatalogServicesTest {
+    private val brands = mockk<BrandRepository>(relaxed = true)
+    private val models = mockk<DeviceModelRepository>(relaxed = true)
+    private val services = mockk<RepairServiceRepository>(relaxed = true)
+    private val prices = mockk<ModelPriceRepository>(relaxed = true)
+    private val favorites = mockk<FavoriteModelRepository>(relaxed = true)
+    private val usage = mockk<ServiceUsage>()
+
+    init {
+        // A relaxed mock returns Object from generic save: return the saved entity explicitly.
+        every { prices.save(any<ModelPrice>()) } answers { firstArg() }
+        every { favorites.save(any<FavoriteModel>()) } answers { firstArg() }
+    }
+
+    private val public = PublicCatalogService(brands, models, services, prices, favorites)
+    private val admin = CatalogAdminService(brands, models, services, prices, favorites, listOf(usage))
+
+    private fun brand(id: Long, name: String, visible: Boolean = true) = Brand(name, visible = visible).apply { this.id = id }
+
+    private fun model(id: Long, brand: Brand, name: String, visible: Boolean = true) =
+        DeviceModel(brand, DeviceType.PHONE, name, name.lowercase().replace(' ', '-'), visible = visible).apply { this.id = id }
+
+    private fun service(id: Long, name: String) = RepairService(DeviceType.PHONE, name).apply { this.id = id }
+
+    @Nested
+    inner class PublicCatalog {
+        @Test
+        fun `favorites keep configured order and skip hidden models`() {
+            val apple = brand(1, "Apple")
+            val m13 = model(1, apple, "iPhone 13")
+            val m11 = model(2, apple, "iPhone 11")
+            val hidden = model(3, apple, "iPhone X", visible = false)
+            every { brands.findAllByVisibleTrueOrderBySortAscNameAsc() } returns listOf(apple)
+            every { models.findAllByVisibleTrueAndBrandVisibleTrueOrderBySortAscNameAsc() } returns listOf(m13, m11)
+            every { favorites.findAllByOrderByPositionAsc() } returns
+                listOf(FavoriteModel(m11, 0), FavoriteModel(hidden, 1), FavoriteModel(m13, 2))
+
+            val view = public.catalog()
+
+            assertEquals(listOf("iphone-11", "iphone-13"), view.favorites)
+            assertEquals(2, view.models.size)
+        }
+
+        @Test
+        fun `service without price is shown as price on request and not demo`() {
+            val m = model(1, brand(1, "Apple"), "iPhone 13")
+            val screen = service(1, "Screen")
+            val battery = service(2, "Battery")
+            every { models.findBySlugAndVisibleTrueAndBrandVisibleTrue("iphone-13") } returns m
+            every { services.findAllByDeviceTypeAndVisibleTrueOrderBySortAscNameAsc(DeviceType.PHONE) } returns listOf(screen, battery)
+            every { prices.findAllByModelId(1) } returns listOf(ModelPrice(m, screen, 4990, demo = true))
+
+            val view = public.prices("iphone-13")
+
+            assertEquals(4990, view.services[0].priceRub)
+            assertTrue(view.services[0].demo)
+            assertNull(view.services[1].priceRub)
+            assertFalse(view.services[1].demo)
+            assertTrue(view.demo)
+        }
+
+        @Test
+        fun `hidden or unknown model is not found`() {
+            every { models.findBySlugAndVisibleTrueAndBrandVisibleTrue(any()) } returns null
+            val e = assertThrows<ApiException> { public.prices("nope") }
+            assertEquals(HttpStatus.NOT_FOUND, e.status)
+        }
+    }
+
+    @Nested
+    inner class Brands {
+        @Test
+        fun `brand name is unique ignoring case`() {
+            every { brands.findByNameIgnoreCase("apple") } returns brand(1, "Apple")
+            val e = assertThrows<ApiException> { admin.createBrand(BrandInput("apple")) }
+            assertEquals("name", e.fields.keys.single())
+        }
+
+        @Test
+        fun `brand with models cannot be deleted`() {
+            every { brands.findById(1) } returns Optional.of(brand(1, "Apple"))
+            every { models.existsByBrandId(1) } returns true
+            val e = assertThrows<ApiException> { admin.deleteBrand(1) }
+            assertEquals(HttpStatus.CONFLICT, e.status)
+            verify(exactly = 0) { brands.delete(any()) }
+        }
+
+        @Test
+        fun `stale version is rejected`() {
+            every { brands.findById(1) } returns Optional.of(brand(1, "Apple").apply { version = 3 })
+            val e = assertThrows<ApiException> { admin.updateBrand(1, BrandInput("Apple", version = 2)) }
+            assertEquals(Codes.STALE, e.code)
+        }
+    }
+
+    @Nested
+    inner class Models {
+        @Test
+        fun `model gets slug and aliases`() {
+            val apple = brand(1, "Apple")
+            every { brands.findById(1) } returns Optional.of(apple)
+            every { models.findByBrandIdAndNameIgnoreCase(1, "iPhone 13 Pro") } returns null
+            every { models.existsBySlug(any()) } returns false
+            val saved = slot<DeviceModel>()
+            every { models.save(capture(saved)) } answers { saved.captured.apply { id = 5 } }
+
+            val view = admin.createModel(ModelInput(1, " iPhone 13 Pro ", aliases = listOf("13 pro", " 13 PRO ", "")))
+
+            assertEquals("apple-iphone-13-pro", view.slug)
+            assertEquals(listOf("13 pro"), view.aliases)
+        }
+
+        @Test
+        fun `duplicate slug gets suffix`() {
+            val apple = brand(1, "Apple")
+            every { brands.findById(1) } returns Optional.of(apple)
+            every { models.findByBrandIdAndNameIgnoreCase(any(), any()) } returns null
+            every { models.existsBySlug("apple-iphone-13") } returns true
+            every { models.existsBySlug("apple-iphone-13-2") } returns false
+            every { models.save(any()) } answers { firstArg<DeviceModel>().apply { id = 6 } }
+            assertEquals("apple-iphone-13-2", admin.createModel(ModelInput(1, "iPhone-13")).slug)
+        }
+    }
+
+    @Nested
+    inner class Services {
+        @Test
+        fun `service used in requests cannot be deleted`() {
+            every { services.findById(2) } returns Optional.of(service(2, "Flex cable"))
+            every { prices.existsByServiceId(2) } returns false
+            every { usage.isServiceUsed(2) } returns true
+            val e = assertThrows<ApiException> { admin.deleteService(2) }
+            assertEquals(CatalogCodes.SERVICE_IN_USE, e.code)
+        }
+    }
+
+    @Nested
+    inner class Tariffs {
+        private val apple = brand(1, "Apple")
+        private val m = model(1, apple, "iPhone 13")
+        private val screen = service(1, "Screen")
+
+        private fun setup(existing: List<ModelPrice>) {
+            every { models.findWithAliasesById(1) } returns m
+            every { services.findAllByDeviceTypeOrderBySortAscNameAsc(DeviceType.PHONE) } returns listOf(screen)
+            every { prices.findAllByModelId(1) } returns existing
+        }
+
+        @Test
+        fun `changing a demo price clears demo flag`() {
+            val price = ModelPrice(m, screen, 3000, demo = true).apply { id = 1; version = 4 }
+            setup(listOf(price))
+            admin.saveTariffs(1, TariffUpdate(listOf(TariffRowInput(1, 4990, null, null, 4))))
+            assertEquals(4990, price.priceRub)
+            assertFalse(price.demo)
+        }
+
+        @Test
+        fun `explicit demo flag is kept`() {
+            val price = ModelPrice(m, screen, 3000, demo = true).apply { id = 1; version = 4 }
+            setup(listOf(price))
+            admin.saveTariffs(1, TariffUpdate(listOf(TariffRowInput(1, 3500, null, true, 4))))
+            assertTrue(price.demo)
+        }
+
+        @Test
+        fun `stale row version is a conflict`() {
+            setup(listOf(ModelPrice(m, screen, 3000).apply { id = 1; version = 5 }))
+            val e = assertThrows<ApiException> {
+                admin.saveTariffs(1, TariffUpdate(listOf(TariffRowInput(1, 4990, null, null, 4))))
+            }
+            assertEquals(Codes.STALE, e.code)
+        }
+
+        @Test
+        fun `new price is created when row had none`() {
+            setup(emptyList())
+            admin.saveTariffs(1, TariffUpdate(listOf(TariffRowInput(1, 4990, "1 h", null, null))))
+            verify { prices.save(match { it.priceRub == 4990 && it.durationText == "1 h" && !it.demo }) }
+        }
+    }
+
+    @Nested
+    inner class Favorites {
+        @Test
+        fun `more than twelve favorites are rejected`() {
+            val e = assertThrows<ApiException> { admin.saveFavorites((1L..13L).toList()) }
+            assertEquals("modelIds", e.fields.keys.single())
+        }
+
+        @Test
+        fun `duplicate favorite is rejected`() {
+            val e = assertThrows<ApiException> { admin.saveFavorites(listOf(1, 1)) }
+            assertEquals(CatalogCodes.FAVORITES_DUPLICATE, e.code)
+        }
+
+        @Test
+        fun `favorites are saved in given order`() {
+            val apple = brand(1, "Apple")
+            val a = model(1, apple, "iPhone 13")
+            val b = model(2, apple, "iPhone 11")
+            every { models.findAllByIdIn(listOf(2L, 1L)) } returns listOf(a, b)
+            every { favorites.findAllByOrderByPositionAsc() } returns listOf(FavoriteModel(a, 0))
+            admin.saveFavorites(listOf(2, 1))
+            verify { favorites.save(match { it.model === b && it.position == 0 }) }
+        }
+    }
+}

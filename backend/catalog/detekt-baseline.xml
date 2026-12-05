@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:CatalogAdminService.kt:CatalogAdminService$!priceChanged &amp;&amp; current.durationText == duration &amp;&amp; (row.demo == null || row.demo == current.demo)</ID>
+    <ID>CyclomaticComplexMethod:CatalogAdminService.kt:CatalogAdminService$fun saveTariffs: TariffSheet</ID>
+    <ID>MaxLineLength:CatalogAdminService.kt:CatalogAdminService$brands.findByNameIgnoreCase(name)?.let { if (it.id != id) fieldError("name", CatalogCodes.BRAND_DUPLICATE, name) }</ID>
+    <ID>MaxLineLength:CatalogAdminService.kt:CatalogAdminService$fun</ID>
+    <ID>MaxLineLength:CatalogAdminService.kt:CatalogAdminService$if (renamed) models.findAllByBrandIdOrderBySortAscNameAsc(id).forEach { it.slug = uniqueSlug(it, brand.name, it.name) }</ID>
+    <ID>MaxLineLength:CatalogControllers.kt:CatalogAdminController$@PutMapping("/favorites") fun saveFavorites</ID>
+    <ID>MaxLineLength:CatalogDtos.kt:BrandInput$@field:NotBlank(message = "validation.required") @field:Size(max = 80, message = "validation.too-long") val name: String</ID>
+    <ID>MaxLineLength:CatalogDtos.kt:ModelInput$@field:NotBlank(message = "validation.required") @field:Size(max = 120, message = "validation.too-long") val name: String</ID>
+    <ID>MaxLineLength:CatalogDtos.kt:ServiceInput$@field:NotBlank(message = "validation.required") @field:Size(max = 120, message = "validation.too-long") val name: String</ID>
+    <ID>MaxLineLength:CatalogServicesTest.kt:CatalogServicesTest$DeviceModel(brand, DeviceType.PHONE, name, name.lowercase().replace(' ', '-'), visible = visible).apply { this.id = id }</ID>
+    <ID>MaxLineLength:CatalogServicesTest.kt:CatalogServicesTest$private fun brand</ID>
+    <ID>MaxLineLength:CatalogServicesTest.kt:CatalogServicesTest.PublicCatalog$every { services.findAllByDeviceTypeAndVisibleTrueOrderBySortAscNameAsc(DeviceType.PHONE) } returns listOf(screen, battery)</ID>
+    <ID>MaxLineLength:PublicCatalogService.kt:PublicCatalogService$val view = runCatching { prices(modelSlug) }.getOrElse { fieldError("modelSlug", CatalogCodes.SNAPSHOT_MODEL_NOT_FOUND) }</ID>
+    <ID>TooManyFunctions:CatalogAdminService.kt:CatalogAdminService</ID>
+    <ID>TooManyFunctions:CatalogControllers.kt:CatalogAdminController</ID>
+    <ID>WildcardImport:CatalogControllers.kt:import ru.lcdmaster.catalog.dto.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

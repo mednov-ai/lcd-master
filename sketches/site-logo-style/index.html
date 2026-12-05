@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LCD Master — цены на ремонт</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#D32E36; --red-d:#b8232b; --ink:#303136; --soft:#f3f3f4; --line:#e3e3e6; --muted:#6f7077; --w:#fff;
+  --cut:12px;
+  --disp:"Russo One","Arial Black",system-ui,sans-serif; --body:"Golos Text",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--w);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.cut{clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.tri{display:inline-block;background:var(--red);clip-path:polygon(0 0,100% 0,50% 100%)}
+
+/* эмблема (контуры из sketches/logo/lcd-master.svg) + «наполнение» */
+.lcd{display:block;overflow:visible}
+.lcd .ring{fill:var(--red)}.lcd .ltr{fill:var(--ink)}
+.lcd.fill .ltr,a:hover .lcd.hover .ltr{opacity:.16;animation:1.8s ease-out infinite both}
+.lcd.fill .L,a:hover .lcd.hover .L{animation-name:fillL}
+.lcd.fill .C,a:hover .lcd.hover .C{animation-name:fillC}
+.lcd.fill .D,a:hover .lcd.hover .D{animation-name:fillD}
+@keyframes fillL{0%{opacity:.16}8%,78%{opacity:1}92%,100%{opacity:.16}}
+@keyframes fillC{0%,22%{opacity:.16}30%,78%{opacity:1}92%,100%{opacity:.16}}
+@keyframes fillD{0%,44%{opacity:.16}52%,78%{opacity:1}92%,100%{opacity:.16}}
+@media (prefers-reduced-motion:reduce){.lcd .ltr{animation:none!important;opacity:1!important}}
+.preloader{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;transition:opacity .4s,visibility .4s}
+.preloader.hide{opacity:0;visibility:hidden}
+
+/* шапка */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:32px;height:68px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .wm{height:21px;width:auto}
+.hd nav{display:flex;gap:24px;font-weight:500;font-size:15px}
+.hd nav a{white-space:nowrap}
+.hd nav a:hover{color:var(--red)}
+.hd .r{margin-left:auto;display:flex;align-items:center;gap:18px}
+.hd .ph{font-weight:700;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;font-weight:700;font-size:15px;background:var(--red);color:#fff;white-space:nowrap;transition:background .15s}
+.btn:hover{background:var(--red-d)}
+.btn.dark{background:var(--ink)}.btn.dark:hover{background:#000}
+
+/* ===== главный экран: поиск цены ===== */
+.hero{padding:40px 0 56px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:40px;align-items:start}
+.hero-grid>*{min-width:0}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(34px,5vw,64px);line-height:1;text-transform:uppercase;margin-bottom:22px}
+h1 .tri{width:.6em;height:.52em;margin-left:.1em;vertical-align:.06em}
+
+.search{position:relative}
+.search .field{display:flex;align-items:center;background:var(--ink);--cut:16px;padding:6px}
+.search .field svg{flex:none;margin:0 10px 0 14px}
+.search input{flex:1;min-width:0;background:transparent;border:0;color:#fff;font:inherit;font-size:20px;font-weight:500;height:56px;padding:0 6px}
+.search input::placeholder{color:#9c9da4}
+.search input:focus{outline:none}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search .field:focus-within{box-shadow:inset 0 0 0 3px var(--red)}
+.search .clear{width:44px;height:44px;color:#9c9da4;font-size:22px;display:none}
+.search.has-q .clear{display:block}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;box-shadow:0 18px 40px -12px rgba(0,0,0,.28),0 0 0 1px var(--line);z-index:15;display:none;max-height:340px;overflow:auto}
+.sugg.open{display:block}
+.sugg button{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:52px;padding:0 18px;font-size:17px;text-align:left;border-bottom:1px solid var(--soft)}
+.sugg button small{color:var(--muted);font-size:13px}
+.sugg button:hover,.sugg button.act{background:var(--soft)}
+.sugg button mark{background:none;color:var(--red);font-weight:700}
+.sugg .none{padding:16px 18px;color:var(--muted)}
+
+.quick{margin-top:18px}
+.quick-h{font-size:14px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;gap:12px}
+.quick-h button{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--red)}
+.scroller{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-height:44px;padding:0 16px;background:var(--soft);font-weight:600;font-size:15px;--cut:8px;white-space:nowrap;transition:background .12s}
+.pill:hover{background:#e6e6e9}
+.pill.on{background:var(--ink);color:#fff}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.models[hidden]{display:none}
+.models button{min-height:48px;padding:0 14px;text-align:left;font-size:15px;border:1px solid var(--line);transition:.12s}
+.models button:hover{border-color:var(--ink)}
+.models button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.howto{margin-top:12px;background:var(--soft);padding:14px 16px;font-size:14px;--cut:8px}
+.howto[hidden]{display:none}
+.howto b{font-weight:700}
+
+.facts-line{margin-top:28px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--muted)}
+.facts-line b{color:var(--ink)}
+.facts-line .star{color:#e8a400}
+
+/* панель цен */
+.panel{scroll-margin-top:70px;position:sticky;top:88px;background:#fff;border:2px solid var(--ink);--cut:22px;min-height:420px;display:flex;flex-direction:column}
+.panel-in{padding:22px 22px 20px;display:flex;flex-direction:column;gap:12px;flex:1;position:relative}
+.panel .loading{position:absolute;inset:0;background:#fff;display:none;place-content:center;justify-items:center;gap:10px;z-index:2}
+.panel.is-loading .loading{display:grid}
+.panel .loading small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ph-empty{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;color:var(--muted);padding:20px 10px}
+.ph-empty b{font-family:var(--disp);font-weight:400;font-size:20px;color:var(--ink)}
+.rh{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.rh h2{font-family:var(--disp);font-weight:400;font-size:26px;line-height:1.05}
+.rh small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.demo{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fff1d6;color:#8a5200;padding:4px 8px;white-space:nowrap}
+.svc{display:grid}
+.svc button{display:grid;grid-template-columns:22px 1fr auto;gap:0 10px;align-items:center;text-align:left;min-height:58px;padding:8px 0;border-bottom:1px solid var(--line)}
+.svc button:last-child{border-bottom:0}
+.svc .chk{width:20px;height:20px;border:2px solid #c9cacf;grid-row:span 2}
+.svc button.on .chk{background:var(--red);border-color:var(--red);clip-path:polygon(0 0,100% 0,50% 100%);border:0}
+.svc b{font-weight:600;font-size:16px}
+.svc small{color:var(--muted);font-size:13px;grid-column:2}
+.svc .p{font-family:var(--disp);font-size:20px;grid-row:1/span 2;grid-column:3;white-space:nowrap}
+.svc .free{color:var(--red)}
+.change{align-self:flex-start;min-height:40px;font-weight:600;font-size:14px;color:var(--red)}
+.panel .note{font-size:13px;color:var(--muted)}
+.panel .act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+
+/* motion: only in answer to the visitor's action */
+.btn{position:relative;overflow:hidden}
+.btn.nudge::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:rgba(255,255,255,.35);transform:skewX(-30deg);animation:shine .55s ease-out}
+@keyframes shine{to{left:120%}}
+.rh{animation:rise .28s ease-out both}
+.rh h2{position:relative;padding-bottom:6px}
+.rh h2::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:64px;background:var(--red);clip-path:polygon(2px 0,100% 0,calc(100% - 2px) 100%,0 100%);transform-origin:left;animation:bar .4s .12s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bar{from{transform:scaleX(0)}}
+.svc button{animation:rise .3s calc(.06s + var(--i,0) * .045s) ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.svc button.on .chk{animation:tick .22s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tick{from{transform:scale(.2)}}
+.svc button .p{transition:color .15s}
+.svc button.on .p{color:var(--red)}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px;background:var(--ink);color:#fff;--cut:10px}
+.total[hidden]{display:none}
+.total:not([hidden]){animation:rise .22s ease-out}
+.total span{font-size:14px;opacity:.75}
+.total b{font-family:var(--disp);font-weight:400;font-size:24px;white-space:nowrap}
+.pill.on,.models button.on{animation:press .2s ease-out}
+@keyframes press{50%{transform:scale(.95)}}
+@media (prefers-reduced-motion:reduce){
+  .btn.nudge::after,.rh,.rh h2::after,.svc button,.svc button.on .chk,.total:not([hidden]),.pill.on,.models button.on{animation:none!important}
+}
+
+/* ===== отзывы ===== */
+.reviews{margin-top:84px}
+.rv-head{display:grid;grid-template-columns:1fr auto;gap:18px 32px;align-items:end}
+.rv-src{display:flex;flex-wrap:wrap;gap:8px 28px;grid-column:1/-1}
+.rv-src a{display:grid;grid-template-columns:auto auto;gap:0 10px;align-items:baseline;min-height:44px}
+.rv-src b{font-family:var(--disp);font-weight:400;font-size:30px;line-height:1}
+.rv-src span{font-size:14px;color:var(--muted)}
+.rv-src span em{font-style:normal;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.rv-nav{display:flex;gap:6px}
+.rv-nav button{width:48px;height:48px;display:grid;place-items:center;background:var(--soft);--cut:8px;transition:background .12s}
+.rv-nav button:hover{background:var(--ink);color:#fff}
+.rv-nav button:disabled{opacity:.35;pointer-events:none}
+.rv-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,380px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:22px;padding-bottom:4px}
+.rv-track::-webkit-scrollbar{display:none}
+.rv{scroll-snap-align:start;background:var(--soft);--cut:16px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px;min-height:280px}
+.rv-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.rv-stars{display:flex;gap:3px}
+.rv-stars i{width:13px;height:11px;background:var(--red);clip-path:polygon(0 0,100% 0,50% 100%)}
+.rv p{font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.rv footer{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.rv footer b{font-weight:700;font-size:15px}
+.rv footer small{display:block;color:var(--muted);font-size:13px}
+.rv footer a{font-size:13px;font-weight:600;color:var(--red);white-space:nowrap;min-height:32px;display:flex;align-items:center}
+
+/* ===== карта ===== */
+.where{margin-top:84px;position:relative}
+.where h2{margin-bottom:22px}
+.map-box{position:relative;height:440px;background:var(--soft);--cut:28px;overflow:hidden}
+.map-box iframe,.map-box .ym{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map-box .ym{filter:grayscale(.85) contrast(1.05)}
+.map-list{position:absolute;left:20px;top:20px;z-index:2;width:330px;background:#fff;--cut:16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35)}
+.map-list .pt{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--line);transition:background .12s}
+.map-list .pt:last-child{border-bottom:0}
+.map-list .pt:hover,.map-list .pt.on{background:var(--soft)}
+.map-list button{display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:start;text-align:left;padding:16px 0 16px 18px;min-height:64px}
+.map-list .tri{width:16px;height:14px;margin-top:5px}
+.map-list .pt:not(.on) .tri{background:var(--ink)}
+.map-list h3{font-size:17px;font-weight:700}
+.map-list p{font-size:13px;color:var(--muted)}
+.map-list a{display:inline-flex;min-height:44px;padding:0 18px 0 12px;align-items:center;font-weight:700;font-size:14px;color:var(--red)}
+.pin{position:relative;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.pin span{background:var(--ink);color:#fff;font-weight:700;font-size:13px;padding:6px 10px;white-space:nowrap;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.pin i{width:22px;height:19px;background:var(--red);clip-path:polygon(0 0,100% 0,50% 100%);margin-top:3px}
+.pin.on span{background:var(--red)}
+.map-key{position:absolute;right:12px;bottom:12px;z-index:2}
+.map-shield{position:absolute;inset:0;z-index:1}
+@media (max-width:760px){
+  .map-box{height:auto;display:flex;flex-direction:column}
+  .map-box iframe,.map-box .ym{position:relative;height:320px;order:2}
+  .map-shield{top:auto;height:320px}
+  .map-list{position:static;width:auto;box-shadow:none;order:1;--cut:0px}
+  .rv-head{grid-template-columns:1fr}
+  .rv-nav{display:none}
+  .rv-track{grid-auto-columns:86%;margin-right:-16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){.rv-track{scroll-behavior:auto}}
+
+/* ===== ниже главного экрана ===== */
+section.block{padding:84px 0 0}
+h2.big{font-family:var(--disp);font-weight:400;font-size:clamp(28px,3.6vw,46px);line-height:1.02;text-transform:uppercase;max-width:760px}
+h2.big .red{color:var(--red)}
+
+
+.warranty{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:end;margin-top:84px;padding:44px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.warranty .n{font-family:var(--disp);font-size:clamp(96px,13vw,170px);line-height:.8;color:var(--red)}
+.warranty .t{max-width:560px}
+.warranty .t b{font-family:var(--disp);font-weight:400;font-size:clamp(22px,2.4vw,30px);text-transform:uppercase;line-height:1.1;display:block;margin-bottom:10px}
+.warranty .t p{color:var(--muted)}
+
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:84px}
+.addr{list-style:none;margin-top:24px}
+.addr li{display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.addr .tri{width:18px;height:16px}
+.addr h3{font-size:19px;font-weight:700}
+.addr p{color:var(--muted);font-size:14px}
+.addr a.map{font-weight:700;color:var(--red);min-height:44px;display:flex;align-items:center}
+.phones{margin-top:20px;display:grid;gap:4px;font-family:var(--disp);font-size:clamp(22px,2.4vw,30px)}
+.phones a{min-height:40px;display:flex;align-items:center}
+.small{font-size:14px;color:var(--muted);margin-top:14px}
+.todo{display:inline-block;margin-top:14px;font-size:12px;color:#8a5200;background:#fff1d6;padding:5px 9px}
+.form{background:var(--red);color:#fff;padding:36px;--cut:24px;display:flex;flex-direction:column;gap:12px}
+.form h2{font-family:var(--disp);font-weight:400;font-size:32px;line-height:1.05;text-transform:uppercase}
+.form p{opacity:.9;margin-bottom:6px}
+.form input{border:0;height:54px;padding:0 16px;font:inherit;font-size:17px;color:var(--ink);--cut:8px}
+.form input:focus{outline:3px solid var(--ink);outline-offset:-3px}
+.form small{font-size:12px;opacity:.85}
+
+footer{margin-top:84px;border-top:1px solid var(--line);padding:32px 0 40px;font-size:14px;color:var(--muted)}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.ft nav{display:flex;gap:18px;flex-wrap:wrap}
+.ft a:hover{color:var(--ink)}
+
+/* нижняя панель на телефоне */
+.dock{display:none}
+.badge{position:fixed;right:12px;top:80px;z-index:30;background:#fff1d6;color:#8a5200;font-size:11px;font-weight:700;padding:5px 9px;text-transform:uppercase;letter-spacing:.05em}
+
+@media(max-width:1020px){
+  .hd nav{display:none}
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .panel{position:static;min-height:0}
+  .models{grid-template-columns:repeat(2,1fr)}
+  .contact{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .wrap{padding:0 16px}
+  .hd{height:58px;gap:10px}.hd .r .ph,.hd .r .btn{display:none}.brand .wm{height:18px}
+  .hero{padding:22px 0 36px}
+  h1{font-size:30px;margin-bottom:16px}
+  .search input{font-size:17px;height:50px}
+  .scroller{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-snap-type:x proximity}
+  .scroller::-webkit-scrollbar{display:none}
+  .pill{scroll-snap-align:start}
+  .hero-grid{gap:20px}
+  .panel .act{display:none}
+  .facts-line{font-size:14px;gap:4px 16px}
+  .warranty{grid-template-columns:1fr;gap:16px;padding:32px 0}
+  .form{padding:26px 20px}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .dock{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .dock .btn{min-height:52px;font-size:16px}
+  .badge{top:auto;bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+
+<template id="lcd-tpl">
+  <svg class="lcd" viewBox="-12 -62 288 306" role="img" aria-label="LCD Master">
+    <g><path class="ring" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"/>
+    <path class="ring" transform="rotate(120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"/>
+    <path class="ring" transform="rotate(-120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"/></g>
+    <path class="ltr L" d="M0 0 H29 L132 188 L160 137 H188 L132 239 Z"/>
+    <path class="ltr C" d="M57 0 H113 L127 25 H99 L134 89 H162 L176 114 H120 Z"/>
+    <path class="ltr D" d="M141 0 H264 L201 114 L168 53 H195 L201 64 L222 25 H155 Z"/>
+  </svg>
+</template>
+<template id="wm-tpl">
+  <svg class="wm" viewBox="0 -2 606 84" aria-hidden="true">
+    <g fill="#303136"><path d="M0 0 H17 V64 H53 V80 H0 Z"/><path d="M123 25 H106 C105 17 102 15 94 15 H85 C75 15 72 19 72 29 V51 C72 61 75 65 85 65 H94 C102 65 105 63 106 54 H123 C122 73 113 81 95 81 H84 C64 81 55 71 55 52 V28 C55 9 64 -1 84 -1 H95 C113 -1 122 7 123 25 Z"/><path fill-rule="evenodd" d="M134 0 H166 C188 0 200 11 200 32 V48 C200 69 188 80 166 80 H134 Z M151 16 V64 H165 C177 64 183 59 183 47 V33 C183 21 177 16 165 16 Z"/></g>
+    <g fill="#D32E36"><path d="M227 80 V0 H245 L267 36 L289 0 H307 V80 H290 V28 L270 60 H264 L244 28 V80 Z"/><path fill-rule="evenodd" d="M362 21 H377 V80 H362 V74 C357 79 351 81 342 81 C326 81 317 70 317 53 V48 C317 30 326 20 342 20 C351 20 357 23 362 28 Z M333 48 V53 C333 63 337 67 346 67 C355 67 361 63 361 53 V48 C361 39 356 34 347 34 C337 34 333 39 333 48 Z"/><path d="M437 36 H409 C405 36 403 37 403 40 C403 43 405 44 410 45 L424 47 C436 49 441 54 441 64 C441 74 434 80 421 80 H387 V66 H419 C423 66 425 65 425 62 C425 60 423 58 418 58 L404 56 C393 54 387 49 387 39 C387 28 395 21 409 21 H437 Z"/><path d="M452 12 L460 4 H468 V21 H485 V35 H468 V58 C468 64 470 66 476 66 H486 V80 H472 C458 80 452 73 452 59 Z"/><path fill-rule="evenodd" d="M549 55 H507 C508 63 512 67 521 67 H544 V80 H520 C501 80 491 70 491 52 V48 C491 30 502 20 520 20 C538 20 549 30 549 48 Z M507 44 H533 C532 37 528 33 520 33 C512 33 508 37 507 44 Z"/><path d="M559 21 H574 V29 C579 23 586 20 595 20 H604 V36 H594 C582 36 575 42 575 54 V80 H559 Z"/></g>
+  </svg>
+</template>
+
+<div class="preloader" id="preloader"><div data-lcd="fill" style="width:104px"></div></div>
+<div class="badge">Эскиз · цены демо</div>
+
+<header><div class="wrap hd">
+  <a class="brand" href="#" aria-label="LCD Master"><span data-lcd="hover" style="width:38px"></span><span data-wm></span></a>
+  <nav><a href="#">Цены</a><a href="#">Аксессуары</a><a href="#">Б/у техника</a><a href="#contacts">Адреса</a></nav>
+  <div class="r"><a class="ph" href="tel:+79636564312">+7 (963) 656-43-12</a><a class="btn cut" href="#book">Записаться −10%</a></div>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <h1>Сколько стоит<br>ремонт<span class="tri"></span></h1>
+
+    <div class="search" id="search">
+      <div class="field cut">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#9c9da4" stroke-width="2.2"><circle cx="8.5" cy="8.5" r="6.5"/><path d="M13.5 13.5 19 19"/></svg>
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ваша модель: айфон 13, galaxy a55…" aria-label="Модель устройства">
+        <button class="clear" id="clear" aria-label="Очистить">×</button>
+      </div>
+      <div class="sugg" id="sugg" role="listbox"></div>
+    </div>
+
+    <div class="quick">
+      <div class="quick-h"><span>Чаще всего чиним</span><button id="howtoBtn">Не знаю модель</button></div>
+      <div class="howto" id="howto" hidden><b>iPhone:</b> Настройки → Основные → Об этом устройстве. <b>Android:</b> Настройки → О телефоне. Или просто принесите телефон — посмотрим сами, диагностика бесплатная.</div>
+      <div class="scroller" id="popular"></div>
+    </div>
+
+    <div class="quick">
+      <div class="quick-h"><span>Или по бренду</span></div>
+      <div class="scroller" id="brands"></div>
+      <div class="models" id="models" hidden></div>
+    </div>
+
+    <div class="facts-line">
+      <span><span class="star">★</span> <b>5,0</b> на Яндекс Картах</span>
+      <span>Ремонт <b>от 15 минут</b></span>
+      <span>Диагностика <b>бесплатно</b></span>
+      <span>Гарантия <b>до 180 дней</b></span>
+    </div>
+  </div>
+
+  <aside class="panel cut" id="panel" aria-live="polite">
+    <div class="panel-in">
+      <div class="loading"><div data-lcd="fill" style="width:60px"></div><small>Считаем цены</small></div>
+      <div id="out" style="display:contents"></div>
+    </div>
+  </aside>
+</div></section>
+
+<div class="wrap">
+
+  <div class="warranty">
+    <div class="n">180</div>
+    <div class="t"><b>дней гарантии на ремонт</b><p>Сломалось снова из-за детали — чиним за свой счёт или возвращаем деньги. Если нет механических повреждений и следов чужого ремонта.</p></div>
+  </div>
+
+  <section class="reviews" id="reviews">
+    <div class="rv-head">
+      <h2 class="big">Отзывы с Яндекс Карт</h2>
+      <div class="rv-nav"><button class="cut" id="rvPrev" aria-label="Предыдущие отзывы"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M7 1 1 7l6 6M1 7h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button class="cut" id="rvNext" aria-label="Следующие отзывы"><svg width="18" height="14" viewBox="0 0 18 14"><path d="m11 1 6 6-6 6M17 7H1" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      <div class="rv-src" id="rvSrc"></div>
+    </div>
+    <div class="rv-track" id="rvTrack"></div>
+  </section>
+
+  <section class="where" id="map">
+    <h2 class="big">Химки, Совхозная</h2>
+    <div class="map-box cut" id="mapBox">
+      <div class="map-list cut" id="mapList"></div>
+    </div>
+  </section>
+
+  <section class="contact" id="contacts">
+    <div>
+      <h2 class="big">Позвонить</h2>
+      <div class="phones"><a href="tel:+79636564312">+7 (963) 656-43-12</a><a href="tel:+79686102010">+7 (968) 610-20-10</a><a href="tel:+79253586689">+7 (925) 358-66-89</a></div>
+      <p class="small">Наличные, карта, QR и СБП. Пока ждёте — кофе и Wi-Fi.</p>
+      <span class="todo">Часы работы — взять с Яндекс Карт</span>
+    </div>
+    <form class="form cut" id="book" onsubmit="return false">
+      <h2>Запись со скидкой 10%</h2>
+      <p>Перезвоним и назовём точную цену до начала работ.</p>
+      <input class="cut" placeholder="Имя" autocomplete="given-name">
+      <input class="cut" placeholder="Телефон" type="tel" inputmode="tel" autocomplete="tel">
+      <input class="cut" id="formDevice" placeholder="Модель и что случилось">
+      <button class="btn dark cut" type="submit">Отправить</button>
+      <small>Нажимая кнопку, вы соглашаетесь с обработкой персональных данных</small>
+    </form>
+  </section>
+</div>
+</main>
+
+<footer><div class="wrap ft">
+  <span data-wm></span>
+  <nav><a href="#">Telegram</a><a href="#">WhatsApp</a><a href="#">Отзывы на Яндекс Картах</a><a href="#">Статьи</a><a href="#">Вакансии</a><a href="#">Политика конфиденциальности</a></nav>
+</div></footer>
+
+<div class="dock"><a class="btn dark cut" href="tel:+79636564312">Позвонить</a><a class="btn cut" href="#book" id="dockBook">Записаться −10%</a></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const lcdTpl=$('lcd-tpl'), wmTpl=$('wm-tpl');
+function mountLcd(el){const s=lcdTpl.content.firstElementChild.cloneNode(true);(el.dataset.lcd||'').split(' ').forEach(c=>c&&s.classList.add(c));s.style.width='100%';s.style.height='auto';el.style.display='block';el.appendChild(s)}
+document.querySelectorAll('[data-lcd]').forEach(mountLcd);
+document.querySelectorAll('[data-wm]').forEach(el=>el.appendChild(wmTpl.content.firstElementChild.cloneNode(true)));
+/* Preloader only while the page is really loading: no artificial wait. */
+addEventListener('load',()=>$('preloader').classList.add('hide'));
+
+/* ---------- ДЕМО-КАТАЛОГ. В рабочей версии приходит из админки (Spring Boot API). ---------- */
+const SVC={
+  phone:[['Диагностика','15 минут',0],['Замена дисплея','от 40 минут',1],['Замена аккумулятора','от 15 минут',.35],['Замена стекла','от 2 часов',.6],['Замена заднего стекла','от 1 часа',.5]],
+  tablet:[['Диагностика','15 минут',0],['Замена дисплея','от 1 часа',1],['Замена аккумулятора','от 1 часа',.4],['Замена стекла','от 2 часов',.55]],
+  laptop:[['Диагностика','30 минут',0],['Замена матрицы','от 2 часов',1],['Замена аккумулятора','от 1 часа',.4],['Чистка и термопаста','от 1 часа',.2]],
+  watch:[['Диагностика','15 минут',0],['Замена стекла','от 2 часов',.7],['Замена дисплея','от 1 часа',1],['Замена аккумулятора','от 1 часа',.45]]
+};
+const BRANDS={
+  'iPhone':['phone',['iPhone 16 Pro Max','iPhone 16 Pro','iPhone 16','iPhone 15 Pro Max','iPhone 15 Pro','iPhone 15','iPhone 14 Pro','iPhone 14','iPhone 13 Pro','iPhone 13','iPhone 12','iPhone 11']],
+  'Samsung':['phone',['Galaxy S24 Ultra','Galaxy S24','Galaxy S23','Galaxy A55','Galaxy A35','Galaxy A15']],
+  'Xiaomi':['phone',['Xiaomi 14','Redmi Note 13 Pro','Redmi Note 13','Redmi 13','POCO X6']],
+  'Honor':['phone',['Honor 200','Honor X8b']],'Huawei':['phone',['Huawei nova 12']],
+  'Realme':['phone',['Realme 12 Pro','Realme C67']],'OnePlus':['phone',['OnePlus 12','OnePlus Nord 4']],
+  'Pixel':['phone',['Pixel 9','Pixel 8']],'Vivo':['phone',['Vivo V30','Vivo Y36']],
+  'iPad':['tablet',['iPad Pro 13 M4','iPad Air 11 M2','iPad 10','iPad mini 6']],
+  'MacBook':['laptop',['MacBook Air 13 M3','MacBook Air 13 M2','MacBook Pro 14 M3']],
+  'Apple Watch':['watch',['Apple Watch Series 10','Apple Watch Series 9','Apple Watch SE 2','Apple Watch Ultra 2']]
+};
+const POPULAR=['iPhone 13','iPhone 11','iPhone 14 Pro','iPhone 15','Galaxy A55','Redmi Note 13','iPad 10','Apple Watch Series 9'];
+const ALL=[];for(const [b,[type,list]] of Object.entries(BRANDS))list.forEach(m=>ALL.push({m,b,type}));
+const byName=n=>ALL.find(x=>x.m===n);
+
+/* поиск: русские названия и сокращения → латиница */
+const ALIAS=[[/айфон|афон|iphone/g,'iphone'],[/айпад|ipad/g,'ipad'],[/макбук|макбук/g,'macbook'],[/самсунг|самсон|галакси|галакс/g,'galaxy'],[/редми|редмик/g,'redmi'],[/ноут|нот/g,'note'],[/сяоми|ксиоми|ксяоми|шаоми/g,'xiaomi'],[/поко/g,'poco'],[/хонор/g,'honor'],[/хуавей|хуавэй/g,'huawei'],[/пиксель/g,'pixel'],[/виво/g,'vivo'],[/реалми/g,'realme'],[/ванплас|ванплюс/g,'oneplus'],[/вотч|часы|watch/g,'watch'],[/ультра/g,'ultra'],[/про(?=\s|\d|$)/g,'pro'],[/макс/g,'max'],[/мини/g,'mini'],[/эйр|аир/g,'air'],[/серия|series/g,'series'],[/(\d)(pro|max|mini|plus)/g,'$1 $2'],[/promax/g,'pro max']];
+const LOOK={'а':'a','в':'b','с':'c','е':'e','к':'k','м':'m','н':'h','о':'o','р':'p','т':'t','х':'x','у':'y','з':'z','и':'i','л':'l','д':'d','г':'g','ф':'f','ю':'u','я':'ya','ь':'','ы':'y','й':'y','ш':'sh','ж':'zh','п':'p','б':'b','ц':'c','ч':'ch','щ':'sch','э':'e','ъ':''};
+function norm(s){s=s.toLowerCase().replace(/ё/g,'е');for(const [r,v] of ALIAS)s=s.replace(r,v);s=s.replace(/[а-я]/g,c=>LOOK[c]??c);return s.replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function search(q){
+  const toks=norm(q).split(' ').filter(Boolean);if(!toks.length)return[];
+  return ALL.map(x=>{const hay=norm(x.m+' '+x.b);let score=0;for(const t of toks){if(new RegExp('\\b'+t+'\\b').test(hay))score+=3;else if(hay.includes(t))score+=1;else return null}
+    score-=hay.split(' ').length*.1;return{...x,score}}).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,8);
+}
+const hl=(m,q)=>{let out=m;norm(q).split(' ').filter(t=>t.length>1).forEach(t=>{out=out.replace(new RegExp('('+t+')','i'),'<mark>$1</mark>')});return out};
+const TYPE_RU={phone:'смартфон',tablet:'планшет',laptop:'ноутбук',watch:'часы'};
+
+let active=-1, current=null, picked=new Set();
+const q=$('q'), sugg=$('sugg');
+function renderSugg(){
+  const v=q.value;$('search').classList.toggle('has-q',!!v);
+  if(!v.trim()){sugg.classList.remove('open');return}
+  const r=search(v);active=r.length?0:-1;
+  sugg.innerHTML=r.length?r.map((x,i)=>`<button role="option" class="${i===0?'act':''}" data-m="${x.m}"><span>${hl(x.m,v)}</span><small>${TYPE_RU[x.type]}</small></button>`).join(''):`<div class="none">Такой модели нет в списке — позвоните, подскажем цену</div>`;
+  sugg.classList.add('open');
+  sugg.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();choose(b.dataset.m)});
+}
+q.addEventListener('input',renderSugg);
+q.addEventListener('focus',renderSugg);
+q.addEventListener('blur',()=>setTimeout(()=>sugg.classList.remove('open'),120));
+q.addEventListener('keydown',e=>{const items=[...sugg.querySelectorAll('button')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;active=(active+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items.forEach((b,i)=>b.classList.toggle('act',i===active))}
+  if(e.key==='Enter'&&items[active]){e.preventDefault();choose(items[active].dataset.m)}
+  if(e.key==='Escape'&&sugg.classList.contains('open')){e.preventDefault();sugg.classList.remove('open')}});
+$('clear').onclick=()=>{if(current)resetModel();else{q.value='';renderSugg()}q.focus()};
+$('howtoBtn').onclick=()=>{$('howto').hidden=!$('howto').hidden};
+
+$('popular').innerHTML=POPULAR.map(m=>`<button class="pill cut" data-m="${m}">${m}</button>`).join('');
+$('popular').querySelectorAll('.pill').forEach(b=>b.onclick=()=>choose(b.dataset.m));
+$('brands').innerHTML=Object.keys(BRANDS).map(b=>`<button class="pill cut" data-b="${b}">${b}</button>`).join('');
+$('brands').querySelectorAll('.pill').forEach(p=>p.onclick=()=>{
+  const open=p.classList.contains('on');$('brands').querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));
+  if(open){$('models').hidden=true;return}
+  p.classList.add('on');const list=BRANDS[p.dataset.b][1];
+  $('models').innerHTML=list.map(m=>`<button data-m="${m}" class="${current&&current.m===m?'on':''}">${m}</button>`).join('');$('models').hidden=false;
+  $('models').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b.dataset.m));
+});
+
+function demoBase(m){let h=0;for(const c of m)h=(h*31+c.charCodeAt(0))%997;return 4000+h*20}
+const rub=n=>n.toLocaleString('ru-RU')+' ₽';
+function renderPanel(){
+  const out=$('out');
+  if(!current){out.innerHTML=`<div class="ph-empty"><div data-lcd style="width:64px"></div><b>Цены появятся здесь</b><span>Начните вводить модель<br>или нажмите на популярную</span></div>`;mountLcd(out.querySelector('[data-lcd]'));return}
+  const base=demoBase(current.m);
+  const rows=SVC[current.type].map(([n,t,k],i)=>{const price=k===0?'0 ₽':'от '+rub(Math.round(base*k/50)*50);return `<button data-s="${n}" style="--i:${i}" class="${picked.has(n)?'on':''}"><span class="chk"></span><b>${n}</b><span class="p ${k===0?'free':''}">${price}</span><small>${t}</small></button>`}).join('');
+  out.innerHTML=`<div class="rh"><div><h2>${current.m}</h2><small>${TYPE_RU[current.type]} · отметьте, что чинить</small></div><span class="demo">Демо-цены</span></div>
+    <button class="change" onclick="changeModel()">← Другая модель</button>
+    <div class="svc">${rows}</div>
+    <div class="total cut" id="total" hidden><span id="totalN"></span><b id="totalP"></b></div>
+    <p class="note">Точную цену назовём после бесплатной диагностики.</p>
+    <div class="act"><a class="btn dark cut" href="tel:+79636564312">Позвонить</a><a class="btn cut" href="#book" onclick="fillForm()">Записаться</a></div>`;
+  out.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{const s=b.dataset.s;picked.has(s)?picked.delete(s):picked.add(s);b.classList.toggle('on');fillForm(true);updateTotal();if(picked.has(s))nudgeBook()});
+}
+/* Sum of picked services; the number runs to the new value. */
+let shownSum=0, sumAnim=0;
+function priceOf(name){const base=demoBase(current.m);const k=SVC[current.type].find(r=>r[0]===name)[2];return k===0?0:Math.round(base*k/50)*50}
+function updateTotal(){
+  const box=$('total');if(!box)return;
+  const n=picked.size;box.hidden=n===0;if(!n){shownSum=0;return}
+  $('totalN').textContent=n===1?'1 услуга':n<5?n+' услуги':n+' услуг';
+  const target=[...picked].reduce((a,s)=>a+priceOf(s),0), from=shownSum, t0=performance.now();
+  cancelAnimationFrame(sumAnim);
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const step=t=>{const k=reduce?1:Math.min(1,(t-t0)/260);shownSum=Math.round(from+(target-from)*(1-Math.pow(1-k,3)));
+    $('totalP').textContent=(target?'от ':'')+rub(shownSum);if(k<1)sumAnim=requestAnimationFrame(step)};
+  sumAnim=requestAnimationFrame(step);
+}
+/* The booking buttons flash once when a service is ticked: the next action is there. */
+function nudgeBook(){document.querySelectorAll('.panel .act .btn:not(.dark),#dockBook').forEach(b=>{b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')})}
+function changeModel(){scrollTo({top:0,behavior:'smooth'});q.value='';renderSugg();setTimeout(()=>q.focus(),350)}
+function fillForm(silent){if(!current)return;$('formDevice').value=current.m+(picked.size?' — '+[...picked].join(', ').toLowerCase():'')}
+$('dockBook').onclick=()=>fillForm();
+function choose(m){
+  current=byName(m);picked.clear();q.value=m;$('search').classList.add('has-q');sugg.classList.remove('open');q.blur();
+  document.querySelectorAll('[data-m]').forEach(b=>b.classList&&b.classList.toggle('on',b.dataset.m===m&&!b.matches('.sugg button')));
+  const p=$('panel');
+  if(matchMedia('(max-width:1020px)').matches)p.scrollIntoView({behavior:'smooth',block:'start'});
+  shownSum=0;renderPanel();fillForm();
+}
+/* Esc cancels the chosen phone: first it closes the suggestions, the next press clears the model. */
+function resetModel(){
+  if(!current)return;
+  const auto=$('formDevice').value.startsWith(current.m);
+  current=null;picked.clear();shownSum=0;
+  document.querySelectorAll('[data-m].on').forEach(b=>b.classList.remove('on'));
+  q.value='';$('search').classList.remove('has-q');sugg.classList.remove('open');
+  if(auto)$('formDevice').value='';
+  renderPanel();
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.defaultPrevented||e.target.closest('#book'))return;
+  if(current){e.preventDefault();resetModel()}
+});
+renderPanel();
+/* ---------- ТОЧКИ И КАРТА ---------- */
+const POINTS=[
+  {org:'7858604854',title:'Совхозная, 18',note:'Левобережный микрорайон',lon:37.482117,lat:55.900786,route:'https://yandex.ru/maps/-/CHVZuT6U'},
+  {org:'160362000865',title:'Совхозная, 4 с1',note:'Стойка в галерее у «Пятёрочки»',lon:37.48067,lat:55.89728,route:'https://yandex.ru/maps/-/CHVZuP~2'},
+];
+let selectPoint=i=>renderMapList(i);
+/* Static view with both points: no drag, no wheel zoom, page scroll stays page scroll. */
+function mapView(){
+  const wide=$('mapBox').clientWidth>760;
+  /* Zoom 15 keeps both points (about 400 m apart) in view with room for the widget's bottom strip;
+     on wide screens the center moves left so the points sit to the right of the address list. */
+  const lon=(POINTS[0].lon+POINTS[1].lon)/2-(wide?.005:0), lat=(POINTS[0].lat+POINTS[1].lat)/2-.0005;
+  return {lon,lat,z:15};
+}
+function renderMapList(active){
+  $('mapList').innerHTML=POINTS.map((p,i)=>`<div class="pt ${i===active?'on':''}"><button data-i="${i}"><span class="tri"></span><span><h3>${p.title}</h3><p>${p.note}</p></span></button><a href="${p.route}" target="_blank" rel="noopener">Маршрут</a></div>`).join('');
+  $('mapList').querySelectorAll('button').forEach(b=>b.onclick=()=>selectPoint(+b.dataset.i));
+}
+/* Phone and desktop need different views: recompute when the box width crosses the breakpoint. */
+function onMapResize(apply){
+  let last=JSON.stringify(mapView());
+  new ResizeObserver(()=>{const v=mapView(),k=JSON.stringify(v);if(k!==last){last=k;apply(v)}}).observe($('mapBox'));
+}
+function iframeMap(){
+  /* No key: Yandex map widget. A transparent shield on top makes it a picture:
+     wheel, drag and ad clicks do not reach the map. */
+  const pt=POINTS.map((p,i)=>`${p.lon},${p.lat},pm2rdl${i+1}`).join('~');
+  const v=mapView(), box=$('mapBox'), f=document.createElement('iframe');
+  f.title='Точки LCD Master на Яндекс Картах';f.loading='lazy';f.tabIndex=-1;
+  const url=v=>`https://yandex.ru/map-widget/v1/?ll=${v.lon},${v.lat}&z=${v.z}&pt=${pt}`;
+  f.src=url(v);
+  onMapResize(v2=>{f.src=url(v2)});
+  box.appendChild(f);
+  box.insertAdjacentHTML('beforeend','<div class="map-shield" aria-hidden="true"></div><span class="todo map-key">Метки в стиле сайта — после ключа Яндекс Карт</span>');
+}
+async function apiMap(key){
+  /* Yandex Maps JS API 3 with brand pins. */
+  await new Promise((ok,fail)=>{const s=document.createElement('script');s.src=`https://api-maps.yandex.ru/v3/?apikey=${encodeURIComponent(key)}&lang=ru_RU`;s.onload=ok;s.onerror=fail;document.head.appendChild(s)});
+  await ymaps3.ready;
+  const {YMap,YMapDefaultSchemeLayer,YMapDefaultFeaturesLayer,YMapMarker}=ymaps3;
+  const el=document.createElement('div');el.className='ym';$('mapBox').appendChild(el);
+  const v=mapView();
+  const map=new YMap(el,{location:{center:[v.lon,v.lat],zoom:v.z},behaviors:[]});
+  onMapResize(v2=>map.update({location:{center:[v2.lon,v2.lat],zoom:v2.z}}));
+  map.addChild(new YMapDefaultSchemeLayer());map.addChild(new YMapDefaultFeaturesLayer());
+  const pins=POINTS.map((p,i)=>{const n=document.createElement('div');n.className='pin';n.innerHTML=`<span>${p.title}</span><i></i>`;n.onclick=()=>selectPoint(i);map.addChild(new YMapMarker({coordinates:[p.lon,p.lat]},n));return n});
+  selectPoint=i=>{renderMapList(i);pins.forEach((n,j)=>n.classList.toggle('on',i===j))};
+}
+async function mapsKey(){
+  const q=new URLSearchParams(location.search).get('ymaps');if(q)return q;
+  try{const r=await fetch('/lcd/api/v1/site-config');if(r.ok)return (await r.json()).yandexMapsKey}catch(e){}
+  return null;
+}
+renderMapList(-1);
+mapsKey().then(k=>k?apiMap(k).catch(iframeMap):iframeMap());
+
+/* ---------- ОТЗЫВЫ: из API (раз в сутки с Яндекс Карт); в эскизе — снимок от 04.12.2026 ---------- */
+const REVIEWS_SNAPSHOT={"sources": [{"orgId": "7858604854", "rating": 5.0, "reviewsCount": 349, "ratingsCount": 389, "url": "https://yandex.ru/maps/org/lcd_master/7858604854/reviews", "updatedAt": "2026-12-04T18:51:58.855633Z"}, {"orgId": "160362000865", "rating": 5.0, "reviewsCount": 115, "ratingsCount": 127, "url": "https://yandex.ru/maps/org/lcd_master/160362000865/reviews", "updatedAt": "2026-12-04T18:51:59.305025Z"}], "reviews": [{"id": 4, "orgId": "7858604854", "author": "Юрий Моисеев", "date": "2026-11-19", "text": "Менял разбитое стекло на айфоне 15 про, сделали бысто в течении 4часов, никуда не возят, все оборудование на месте, с экокомил 50% , буду советовать друзьям эту мастерскую!"}, {"id": 1, "orgId": "7858604854", "author": "Андрей Снопко", "date": "2026-09-02", "text": "Менял аккумулятор на iPhone 13. Все было в наличии, по времени работа заняла минут 20-30. \nИз нюансов - у меня вздулся аккум и стал отходить экран. Мастер сразу предупредил о возможном повреждении дисплея при демонтаже, однако работу свою выполнил качественно и матрица не пострадала!\nЕсть зона ожидания с диванчиком - можно подождать на месте"}, {"id": 6, "orgId": "160362000865", "author": "Александра Крайнова", "date": "2026-07-30", "text": "Очень приятный продавец, сразу соориентировался и предложил несколько вариантов по разному бюджету. Сделал очень приятную скидку. \nПодобрали блок и провод. Качество просто отличное, зарядка быстрая. Спасибо большое!!!"}, {"id": 8, "orgId": "160362000865", "author": "В", "date": "2026-07-16", "text": "Пришла в панике к мастеру, не могла подключить зарядку к телефону. Оказывается, что застряла в разъеме зарядки телефона тяга от брекетов силиконовая. Мастер Марат решил вопрос за минуту, проверил и вытащил. Предупредил и дал рекомендации на будущее. Рекомендую."}, {"id": 9, "orgId": "160362000865", "author": "Заур А.", "date": "2026-03-12", "text": "Хочу поблагодарить Марата за отличную работу. \nПришли после работы, нужно было наклеить стекла на 2 телефона.\nМарат проконсультировал, сделал все четко и оперативно. \nХочу еще отметить, что та услуга, за которой мы обращались, тут заметно доступнее, чем в других местах. \nОформили предзаказ на заднее стекло для камеры, так что скоро вернемся сюда еще раз!"}, {"id": 5, "orgId": "7858604854", "author": "Оксана Б.", "date": "2026-01-26", "text": "Все супер, меняла дисплей и аккумулятор на iphone 15 pro max, сделали за полчаса, дали гарантию, наклеили бесплатно защитное стекло. Вежливый персонал, теперь только сюда, буду советывать друзьям сорисный центр!"}, {"id": 7, "orgId": "160362000865", "author": "Турай Мамедов", "date": "2025-11-29", "text": "Обратился в сервис по рекомендации для замены батареи на iPhone. Работу выполнили быстро и профессионально, предоставили гарантию. Приятным бонусом стала возможность сразу приобрести все необходимые аксессуары – от кабеля до портативного зарядного устройства. Это очень удобно, когда все можно решить в одном месте. Цены конкурентные, персонал компетентный. Рекомендую данный центр для комплексного обслуживания мобильных устройств."}, {"id": 2, "orgId": "7858604854", "author": "Leonid Mingarchuk", "date": "2025-11-18", "text": "Производилась замена экрана и аккумулятора. Благодарю за качественную работу и прекрасный сервис! Мастер вежливый, аккуратный и внимательный. Сделали всё быстро и учли все пожелания. Отдельное спасибо за то, что не взяли дополнительную оплату за небольшие манипуляции по озвученным мной проблемам. Так же был очень приятно удивлён защитным стеклом, которое наклеили в подарок. Однозначно рекомендую данную мастерскую"}, {"id": 3, "orgId": "7858604854", "author": "Знать н.", "date": "2025-08-29", "text": "Хочу поблагодарить сервисный центр за отличную работу. Персонал очень вежливый и внимательный, сразу откликнулись на мою проблему и помогли оперативно. Ремонт сделали быстро, а нужнае детали заказали оперативно. Особенно приятно, что стоимость ремонта оказалась доступной, без накруток и ненужных услуг. Сервис действительно ориентирован на клиента — теперь буду обращаться только сюда и смело советовать знакомым!"}, {"id": 10, "orgId": "160362000865", "author": "Lamiya Sharifova", "date": "2025-07-08", "text": "Хочу оставить положительный отзыв о работе Марата! Обратилась к нему для поклейки защитного стекла на телефон. Всё прошло быстро и профессионально. Стекло идеально подошло, поклейка выполнена аккуратно, без пузырей и пылинок. Марат очень внимательный и вежливый. Рекомендую!"}]};
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(' г.','');
+function renderReviews(data){
+  const byOrg=Object.fromEntries(POINTS.map(p=>[p.org,p]));
+  $('rvSrc').innerHTML=data.sources.filter(s=>s.rating!=null).map(s=>`<a href="${s.url}" target="_blank" rel="noopener"><b>${Number(s.rating).toFixed(1).replace('.',',')}</b><span>${byOrg[s.org||s.orgId]?.title||''} · <em>${s.reviewsCount} ${plural(s.reviewsCount,'отзыв','отзыва','отзывов')}</em></span></a>`).join('');
+  const src=Object.fromEntries(data.sources.map(s=>[s.orgId,s.url]));
+  $('rvTrack').innerHTML=data.reviews.map(r=>`<article class="rv cut"><div class="rv-top"><span class="rv-stars" aria-label="5 из 5">${'<i></i>'.repeat(5)}</span><time>${fmtDate(r.date)}</time></div><p>${esc(r.text)}</p><footer><span><b>${esc(r.author)}</b><small>${byOrg[r.orgId]?.title||''}</small></span><a href="${src[r.orgId]}" target="_blank" rel="noopener">На Картах</a></footer></article>`).join('');
+  updateRvNav();
+}
+const track=$('rvTrack');
+function updateRvNav(){$('rvPrev').disabled=track.scrollLeft<8;$('rvNext').disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-8}
+track.addEventListener('scroll',updateRvNav,{passive:true});
+const rvStep=d=>track.scrollBy({left:d*(track.querySelector('.rv')?.offsetWidth+12||320),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('rvPrev').onclick=()=>rvStep(-1);$('rvNext').onclick=()=>rvStep(1);
+fetch('/lcd/api/v1/reviews').then(r=>r.ok?r.json():Promise.reject()).catch(()=>REVIEWS_SNAPSHOT).then(renderReviews);
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+package ru.lcdmaster.common.controller
+
+import org.slf4j.LoggerFactory
+import org.springframework.dao.OptimisticLockingFailureException
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import org.springframework.web.servlet.resource.NoResourceFoundException
+import ru.lcdmaster.common.error.ApiException
+import ru.lcdmaster.common.error.Codes
+import ru.lcdmaster.common.service.Messages
+import ru.lcdmaster.dto.ApiError
+
+@RestControllerAdvice
+class ApiExceptionHandler(private val messages: Messages) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
+    private fun body(code: String, args: List<Any> = emptyList(), fields: Map<String, String> = emptyMap()) =
+        ApiError(code, messages.get(code, *args.toTypedArray()), fields.mapValues { (_, c) -> if (c == code) messages.get(c, *args.toTypedArray()) else messages.get(c) })
+
+    @ExceptionHandler(ApiException::class)
+    fun api(e: ApiException): ResponseEntity<ApiError> = ResponseEntity.status(e.status).body(body(e.code, e.args, e.fields))
+
+    /** Bean Validation annotations hold message codes in their message attribute. */
+    @ExceptionHandler(MethodArgumentNotValidException::class)
+    fun validation(e: MethodArgumentNotValidException): ResponseEntity<ApiError> {
+        val fields = e.bindingResult.fieldErrors.associate { it.field to (it.defaultMessage ?: Codes.VALIDATION) }
+        return ResponseEntity.badRequest().body(body(Codes.VALIDATION, fields = fields))
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException::class, MethodArgumentTypeMismatchException::class)
+    fun unreadable(e: Exception): ResponseEntity<ApiError> = ResponseEntity.badRequest().body(body(Codes.BAD_REQUEST))
+
+    @ExceptionHandler(OptimisticLockingFailureException::class)
+    fun stale(e: OptimisticLockingFailureException): ResponseEntity<ApiError> =
+        ResponseEntity.status(HttpStatus.CONFLICT).body(body(Codes.STALE))
+
+    @ExceptionHandler(NoResourceFoundException::class)
+    fun noResource(e: NoResourceFoundException): ResponseEntity<ApiError> =
+        ResponseEntity.status(HttpStatus.NOT_FOUND).body(body(Codes.NOT_FOUND))
+
+    @ExceptionHandler(Exception::class)
+    fun unexpected(e: Exception): ResponseEntity<ApiError> {
+        // Request bodies are never logged: repair requests contain personal data.
+        log.error("Unexpected error: {}", e.javaClass.name, e)
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body(Codes.INTERNAL))
+    }
+}

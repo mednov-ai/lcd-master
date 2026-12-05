@@ -1,0 +1,26 @@
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+.kotlin/
+
+# Gradle / JVM
+backend/.gradle/
+backend/**/build/
+!backend/gradle/wrapper/gradle-wrapper.jar
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.vite/
+
+# Секреты и локальные настройки
+*.env
+!deploy/*.env.example
+*.pem
+*.key
+secrets/
+deploy/reports/private/

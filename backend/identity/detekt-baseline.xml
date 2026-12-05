@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:BootstrapAdmin.kt:AdminBootstrapper$128</ID>
+    <ID>MagicNumber:BootstrapAdmin.kt:AdminBootstrapper$8</ID>
+    <ID>MagicNumber:JpaWebAuthnRepositories.kt:JpaUserCredentialRepository$80</ID>
+    <ID>MaxLineLength:AuthControllers.kt:SecurityController$@PostMapping("/passkeys/options") fun options</ID>
+    <ID>MaxLineLength:AuthDtos.kt:PasskeyLabel$@field:NotBlank(message = "validation.required") @field:Size(max = 80, message = "validation.too-long") val label: String</ID>
+    <ID>MaxLineLength:AuthDtos.kt:PasskeyRegistration$@field:NotBlank(message = "validation.required") @field:Size(max = 80, message = "validation.too-long") val label: String</ID>
+    <ID>MaxLineLength:AuthDtos.kt:PasswordChange$@field:NotBlank(message = "validation.required") @field:Size(min = 8, max = 128, message = "validation.password.length") val next: String</ID>
+    <ID>MaxLineLength:AuthDtos.kt:PasswordLogin$@field:NotBlank(message = "validation.required") @field:Size(max = 128, message = "validation.too-long") val password: String</ID>
+    <ID>MaxLineLength:AuthDtos.kt:PasswordLogin$@field:NotBlank(message = "validation.required") @field:Size(max = 60, message = "validation.too-long") val username: String</ID>
+    <ID>MaxLineLength:AuthService.kt:AuthService$fun</ID>
+    <ID>MaxLineLength:AuthService.kt:AuthService$sessions.findByPrincipalName(account.username).keys.filter { it != currentId }.forEach { sessions.deleteById(it) }</ID>
+    <ID>MaxLineLength:AuthService.kt:AuthService$val options = relying.createCredentialRequestOptions(ImmutablePublicKeyCredentialRequestOptionsRequest(token(username)))</ID>
+    <ID>MaxLineLength:BootstrapAdmin.kt:AdminBootstrapper$*</ID>
+    <ID>MaxLineLength:IdentityServicesTest.kt:IdentityServicesTest$val row = WebAuthnCredentialRow("c1", "other", "public-key", byteArrayOf(1), 0, true, false, false, null, null, null, "x", clock.instant(), clock.instant())</ID>
+    <ID>MaxLineLength:IdentityServicesTest.kt:IdentityServicesTest$val row = WebAuthnCredentialRow("c1", "u1", "public-key", byteArrayOf(1), 0, true, false, false, null, null, null, "Phone", clock.instant(), clock.instant())</ID>
+    <ID>MaxLineLength:IdentityServicesTest.kt:IdentityServicesTest$val unknown = assertThrows&lt;ApiException&gt; { auth.passwordLogin("ghost", "bad", req(), MockHttpServletResponse()) }</ID>
+    <ID>MaxLineLength:JpaWebAuthnRepositories.kt:JpaPublicKeyCredentialUserEntityRepository$ImmutablePublicKeyCredentialUserEntity.builder().id(Bytes.fromBase64(id)).name(name).displayName(displayName).build()</ID>
+    <ID>MaxLineLength:JpaWebAuthnRepositories.kt:JpaPublicKeyCredentialUserEntityRepository$override</ID>
+    <ID>MaxLineLength:JpaWebAuthnRepositories.kt:JpaPublicKeyCredentialUserEntityRepository$rows.save(WebAuthnUserRow(userEntity.id.toBase64UrlString(), userEntity.name, userEntity.displayName ?: userEntity.name))</ID>
+    <ID>MaxLineLength:JpaWebAuthnRepositories.kt:JpaUserCredentialRepository$.</ID>
+    <ID>MaxLineLength:PasskeyService.kt:PasskeyService$fun</ID>
+    <ID>MaxLineLength:PasskeyService.kt:PasskeyService$relying.registerCredential(ImmutableRelyingPartyRegistrationRequest(options, RelyingPartyPublicKey(credential, label.trim())))</ID>
+    <ID>MaxLineLength:PasskeyService.kt:PasskeyService$val options = relying.createPublicKeyCredentialCreationOptions(ImmutablePublicKeyCredentialCreationOptionsRequest(auth))</ID>
+    <ID>ReturnCount:AuthService.kt:AuthService$@Transactional(readOnly = true) fun state: AuthState</ID>
+    <ID>ReturnCount:AuthService.kt:AuthService$private fun pendingUsername: String?</ID>
+    <ID>WildcardImport:AuthControllers.kt:import ru.lcdmaster.identity.dto.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

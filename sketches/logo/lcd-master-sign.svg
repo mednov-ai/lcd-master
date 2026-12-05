@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="775" height="490" viewBox="0 0 775 490"
+     role="img" aria-labelledby="title">
+  <title id="title">LCD Master</title>
+  <g id="emblem" inkscape:groupmode="layer" inkscape:label="Эмблема"
+     transform="translate(255.5 77)">
+    <g id="ring" inkscape:groupmode="layer" inkscape:label="Кольцо" fill="#D32E36">
+      <path d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"/>
+      <path transform="rotate(120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"/>
+      <path transform="rotate(-120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"/>
+    </g>
+    <g id="L" inkscape:groupmode="layer" inkscape:label="L" fill="#303136">
+      <path d="M0 0 H29 L132 188 L160 137 H188 L132 239 Z"/>
+    </g>
+    <g id="C" inkscape:groupmode="layer" inkscape:label="C" fill="#303136">
+      <path d="M57 0 H113 L127 25 H99 L134 89 H162 L176 114 H120 Z"/>
+    </g>
+    <g id="D" inkscape:groupmode="layer" inkscape:label="D" fill="#303136">
+      <path d="M141 0 H264 L201 114 L168 53 H195 L201 64 L222 25 H155 Z"/>
+    </g>
+  </g>
+  <g id="wordmark" inkscape:groupmode="layer" inkscape:label="Master"
+     fill="#D32E36" transform="translate(22 348)">
+    <path id="word-M" d="M0 0 H37 L55 38 V54 H37 V120 H0 Z M65 38 L86 0 H120 V120 H84 V54 H65 Z"/>
+    <path id="word-a" d="M129 69 L145 53 H242 V120 H207 V74 H178 L164 88 V100 H195 V120 H145 L129 104 Z"/>
+    <path id="word-s" d="M253 69 L269 53 H366 V74 H304 L292 86 H253 Z M253 99 H318 L330 87 H366 V104 L350 120 H253 Z"/>
+    <path id="word-t" d="M376 23 L395 4 H413 V53 H458 V74 H413 V87 L426 100 H488 V120 H392 L376 104 Z"/>
+    <path id="word-e" d="M498 69 L514 53 H609 V73 L591 93 H558 L574 74 H546 L532 88 V100 H595 V120 H514 L498 104 Z"/>
+    <path id="word-r" d="M620 69 L636 53 H715 L731 69 V90 H696 V74 H669 L656 87 V120 H636 L620 104 Z"/>
+  </g>
+</svg>

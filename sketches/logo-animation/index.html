@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCD-Master — анимация логотипа</title>
+<style>
+:root{--red:#D32E36;--ink:#303136;--bg:#f4f4f5;--muted:#71717a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:#111;line-height:1.5}
+a{color:inherit}
+
+/* ===== Эмблема LCD ===== */
+.lcd{display:block;overflow:visible}
+.lcd .ring{fill:var(--red)}
+.lcd .ltr{fill:var(--ink);transform-box:fill-box;transform-origin:center}
+.lcd.on-dark{--ink:#f4f4f5}
+
+/* Анимация «наполнение»: буквы загораются L → LC → LCD и остаются гореть, затем всё гаснет. Цикл 1,8 с. */
+.lcd.fill .ltr{opacity:.16;animation-duration:1.8s;animation-timing-function:ease-out;animation-iteration-count:infinite;animation-fill-mode:both}
+.lcd.fill .L{animation-name:fillL}
+.lcd.fill .C{animation-name:fillC}
+.lcd.fill .D{animation-name:fillD}
+@keyframes fillL{0%{opacity:.16}8%,78%{opacity:1}92%,100%{opacity:.16}}
+@keyframes fillC{0%,22%{opacity:.16}30%,78%{opacity:1}92%,100%{opacity:.16}}
+@keyframes fillD{0%,44%{opacity:.16}52%,78%{opacity:1}92%,100%{opacity:.16}}
+
+/* Логотип в шапке: статичный, при наведении — то же «наполнение» */
+.brand:hover .lcd.hover .ltr{opacity:.16;animation:1.8s ease-out infinite both}
+.brand:hover .lcd.hover .L{animation-name:fillL}
+.brand:hover .lcd.hover .C{animation-name:fillC}
+.brand:hover .lcd.hover .D{animation-name:fillD}
+
+
+@media (prefers-reduced-motion: reduce){.lcd .ltr{animation:none!important;opacity:1!important}}
+
+/* ===== Прелоадер на весь экран ===== */
+.preloader{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;transition:opacity .5s,visibility .5s}
+.preloader.hide{opacity:0;visibility:hidden}
+.preloader .box{display:grid;justify-items:center;gap:18px}
+.preloader small{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* ===== Демо-страница ===== */
+header{background:#fff;border-bottom:1px solid #e4e4e7;position:sticky;top:0;z-index:5}
+.hd{max-width:1100px;margin:0 auto;padding:0 24px;height:72px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand .wordmark{height:24px;width:auto}
+.hd .hint{margin-left:auto;font-size:13px;color:var(--muted)}
+main{max-width:1100px;margin:0 auto;padding:48px 24px 80px}
+h1{font-size:32px;letter-spacing:-.02em;margin-bottom:8px}
+.lead{color:var(--muted);margin-bottom:32px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border-radius:20px;padding:28px;display:grid;gap:18px;justify-items:center;text-align:center;border:1px solid #e4e4e7}
+.card h3{font-size:18px}
+.card p{font-size:14px;color:var(--muted)}
+.card.dark{background:#111;color:#fff;border-color:#111}
+.card.dark p{color:#a1a1aa}
+h2{font-size:22px;margin:56px 0 16px}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:12px;padding:14px 22px;font:inherit;font-weight:600;cursor:pointer;background:#111;color:#fff}
+.btn.red{background:var(--red)}
+.search{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e4e4e7;border-radius:14px;padding:12px 16px;min-width:340px;color:var(--muted);font-size:15px}
+.note{margin-top:40px;font-size:13px;color:var(--muted);background:#fff;border:1px dashed #d4d4d8;border-radius:12px;padding:14px 16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.hd .hint{display:none}.search{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+
+<template id="lcd-tpl">
+  <svg class="lcd" viewBox="-12 -62 288 306" role="img" aria-label="LCD-Master">
+    <!-- Контуры взяты из sketches/logo/lcd-master.svg (слои Кольцо, L, C, D) -->
+    <g class="ring-g">
+      <path class="ring" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"/>
+      <path class="ring" transform="rotate(120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"/>
+      <path class="ring" transform="rotate(-120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"/>
+    </g>
+    <path class="ltr L" d="M0 0 H29 L132 188 L160 137 H188 L132 239 Z"/>
+    <path class="ltr C" d="M57 0 H113 L127 25 H99 L134 89 H162 L176 114 H120 Z"/>
+    <path class="ltr D" d="M141 0 H264 L201 114 L168 53 H195 L201 64 L222 25 H155 Z"/>
+  </svg>
+</template>
+
+<!-- 1. Прелоадер при загрузке страницы -->
+<div class="preloader" id="preloader">
+  <div class="box">
+    <div data-lcd="fill" style="width:120px"></div>
+    <small>Загружаем цены…</small>
+  </div>
+</div>
+
+<header><div class="hd">
+  <a class="brand" href="#" aria-label="LCD Master"><div data-lcd="hover" style="width:46px"></div><svg class="wordmark" viewBox="0 -2 606 84" aria-hidden="true"><g id="word-lcd" fill="#303136">
+      <path d="M0 0 H17 V64 H53 V80 H0 Z"/>
+      <path d="M123 25 H106 C105 17 102 15 94 15 H85 C75 15 72 19 72 29 V51 C72 61 75 65 85 65 H94 C102 65 105 63 106 54 H123 C122 73 113 81 95 81 H84 C64 81 55 71 55 52 V28 C55 9 64 -1 84 -1 H95 C113 -1 122 7 123 25 Z"/>
+      <path fill-rule="evenodd" d="M134 0 H166 C188 0 200 11 200 32 V48 C200 69 188 80 166 80 H134 Z M151 16 V64 H165 C177 64 183 59 183 47 V33 C183 21 177 16 165 16 Z"/>
+    </g><g id="word-master" fill="#D32E36">
+      <path d="M227 80 V0 H245 L267 36 L289 0 H307 V80 H290 V28 L270 60 H264 L244 28 V80 Z"/>
+      <path fill-rule="evenodd" d="M362 21 H377 V80 H362 V74 C357 79 351 81 342 81 C326 81 317 70 317 53 V48 C317 30 326 20 342 20 C351 20 357 23 362 28 Z M333 48 V53 C333 63 337 67 346 67 C355 67 361 63 361 53 V48 C361 39 356 34 347 34 C337 34 333 39 333 48 Z"/>
+      <path d="M437 36 H409 C405 36 403 37 403 40 C403 43 405 44 410 45 L424 47 C436 49 441 54 441 64 C441 74 434 80 421 80 H387 V66 H419 C423 66 425 65 425 62 C425 60 423 58 418 58 L404 56 C393 54 387 49 387 39 C387 28 395 21 409 21 H437 Z"/>
+      <path d="M452 12 L460 4 H468 V21 H485 V35 H468 V58 C468 64 470 66 476 66 H486 V80 H472 C458 80 452 73 452 59 Z"/>
+      <path fill-rule="evenodd" d="M549 55 H507 C508 63 512 67 521 67 H544 V80 H520 C501 80 491 70 491 52 V48 C491 30 502 20 520 20 C538 20 549 30 549 48 Z M507 44 H533 C532 37 528 33 520 33 C512 33 508 37 507 44 Z"/>
+      <path d="M559 21 H574 V29 C579 23 586 20 595 20 H604 V36 H594 C582 36 575 42 575 54 V80 H559 Z"/>
+    </g></svg></a>
+  <span class="hint">↖ наведите на логотип — буквы подсветятся</span>
+</div></header>
+
+<main>
+  <h1>Индикатор загрузки «Наполнение»</h1>
+  <p class="lead">Буквы L, C и D загораются одна за другой и остаются гореть: L, затем LC, затем LCD. Потом всё гаснет, и цикл повторяется, как полоска прогресса. Анимация стоит вместо стандартного кружка ожидания: при открытии сайта, при поиске цены, на кнопках.</p>
+
+  <div class="grid">
+    <div class="card"><div data-lcd="fill" style="width:140px"></div><h3>На светлом фоне</h3><p>Основной вид: сайт, прелоадер, карточки.</p></div>
+    <div class="card dark"><div data-lcd="fill on-dark" style="width:140px"></div><h3>На тёмном фоне</h3><p>Светлые буквы: тёмные блоки, кнопки.</p></div>
+    <div class="card"><div data-lcd="fill" style="width:48px"></div><h3>Маленький размер</h3><p>48 px: в строке поиска, в списках.</p></div>
+  </div>
+
+  <h2>Где используется</h2>
+  <div class="row">
+    <button class="btn" onclick="showPreloader()">Показать прелоадер ещё раз</button>
+    <button class="btn red"><span data-lcd="fill on-dark" style="width:22px;display:inline-block"></span>Ищем цену…</button>
+    <div class="search"><span data-lcd="fill" style="width:22px;display:inline-block"></span>iPhone 13 — подбираем услуги…</div>
+  </div>
+
+  <p class="note">Эмблема — из файла <code>sketches/logo/lcd-master.svg</code>: анимируются его слои L, C и D. При системной настройке «уменьшить движение» анимация отключается.</p>
+</main>
+
+<script>
+  // вставляем эмблему во все элементы с data-lcd
+  const tpl = document.getElementById('lcd-tpl');
+  document.querySelectorAll('[data-lcd]').forEach(el => {
+    const svg = tpl.content.firstElementChild.cloneNode(true);
+    el.dataset.lcd.split(' ').forEach(c => c && svg.classList.add(c));
+    svg.style.width = '100%'; svg.style.height = 'auto';
+    el.appendChild(svg);
+  });
+  // прелоадер: показываем ~2 цикла анимации, затем прячем
+  const pre = document.getElementById('preloader');
+  function hidePre(){ setTimeout(() => pre.classList.add('hide'), 2600); }
+  function showPreloader(){ pre.classList.remove('hide'); hidePre(); }
+  window.addEventListener('load', hidePre);
+</script>
+</body>
+</html>

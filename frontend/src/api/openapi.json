@@ -1,0 +1,2535 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "OpenAPI definition",
+        "version": "v0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8090/lcd",
+            "description": "Generated server url"
+        }
+    ],
+    "paths": {
+        "/api/v1/admin/services/{id}": {
+            "put": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "updateService",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ServiceInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServiceView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "deleteService",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/models/{id}": {
+            "get": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "model",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "updateModel",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModelInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/models/{id}/tariffs": {
+            "get": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "tariffs",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TariffSheet"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "saveTariffs",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TariffUpdate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TariffSheet"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/favorites": {
+            "get": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "favorites",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/FavoriteView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "saveFavorites",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FavoritesInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/FavoriteView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/brands/{id}": {
+            "put": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "updateBrand",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BrandInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BrandView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "deleteBrand",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/requests": {
+            "post": {
+                "tags": [
+                    "public-request-controller"
+                ],
+                "operationId": "submit",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestAccepted"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/password": {
+            "post": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "password",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordLogin"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthState"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/passkey": {
+            "post": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "passkey",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasskeyLogin"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthState"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/passkey/options": {
+            "post": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "passkeyOptions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicKeyCredentialRequestOptions"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "logout",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/services": {
+            "get": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "services",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ServiceView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "createService",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ServiceInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServiceView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/security/password": {
+            "post": {
+                "tags": [
+                    "security-controller"
+                ],
+                "operationId": "changePassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordChange"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/security/passkeys": {
+            "get": {
+                "tags": [
+                    "security-controller"
+                ],
+                "operationId": "list",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PasskeyView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "security-controller"
+                ],
+                "operationId": "register",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasskeyRegistration"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/security/passkeys/options": {
+            "post": {
+                "tags": [
+                    "security-controller"
+                ],
+                "operationId": "options",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicKeyCredentialCreationOptions"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/models": {
+            "get": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "models",
+                "parameters": [
+                    {
+                        "name": "brandId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ModelView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "createModel",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModelInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/brands": {
+            "get": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "brands",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/BrandView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "createBrand",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BrandInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BrandView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/security/passkeys/{id}": {
+            "delete": {
+                "tags": [
+                    "security-controller"
+                ],
+                "operationId": "delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasskeyDelete"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "security-controller"
+                ],
+                "operationId": "rename",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasskeyLabel"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/reviews/{id}": {
+            "patch": {
+                "tags": [
+                    "admin-reviews-controller"
+                ],
+                "operationId": "visibility",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReviewVisibility"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminReview"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/requests/{id}": {
+            "patch": {
+                "tags": [
+                    "admin-request-controller"
+                ],
+                "operationId": "change",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StatusChange"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/site-config": {
+            "get": {
+                "tags": [
+                    "site-config-controller"
+                ],
+                "operationId": "config",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SiteConfig"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/reviews": {
+            "get": {
+                "tags": [
+                    "public-reviews-controller"
+                ],
+                "operationId": "list_1",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReviewsView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/models/{slug}/prices": {
+            "get": {
+                "tags": [
+                    "public-catalog-controller"
+                ],
+                "operationId": "prices",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelPricesView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog": {
+            "get": {
+                "tags": [
+                    "public-catalog-controller"
+                ],
+                "operationId": "catalog",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/me": {
+            "get": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "me",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthState"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/csrf": {
+            "get": {
+                "tags": [
+                    "auth-controller"
+                ],
+                "operationId": "csrf",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CsrfView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/stats": {
+            "get": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "stats",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogStats"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/reviews": {
+            "get": {
+                "tags": [
+                    "admin-reviews-controller"
+                ],
+                "operationId": "list_2",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminReviews"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/requests": {
+            "get": {
+                "tags": [
+                    "admin-request-controller"
+                ],
+                "operationId": "list_3",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "NEW",
+                                "IN_PROGRESS",
+                                "DONE",
+                                "CANCELLED"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ServiceInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "minLength": 0
+                    },
+                    "sort": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "visible": {
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "name",
+                    "sort",
+                    "visible"
+                ]
+            },
+            "ServiceView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "sort": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "visible": {
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "sort",
+                    "version",
+                    "visible"
+                ]
+            },
+            "ModelInput": {
+                "type": "object",
+                "properties": {
+                    "brandId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "minLength": 0
+                    },
+                    "sort": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "visible": {
+                        "type": "boolean"
+                    },
+                    "aliases": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 20,
+                        "minItems": 0
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "aliases",
+                    "brandId",
+                    "name",
+                    "sort",
+                    "visible"
+                ]
+            },
+            "ModelView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "brandId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "brandName": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "sort": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "visible": {
+                        "type": "boolean"
+                    },
+                    "aliases": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "aliases",
+                    "brandId",
+                    "brandName",
+                    "id",
+                    "name",
+                    "slug",
+                    "sort",
+                    "version",
+                    "visible"
+                ]
+            },
+            "TariffRowInput": {
+                "type": "object",
+                "properties": {
+                    "serviceId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "priceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 0
+                    },
+                    "durationText": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60,
+                        "minLength": 0
+                    },
+                    "demo": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "serviceId"
+                ]
+            },
+            "TariffUpdate": {
+                "type": "object",
+                "properties": {
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TariffRowInput"
+                        }
+                    }
+                },
+                "required": [
+                    "rows"
+                ]
+            },
+            "TariffRow": {
+                "type": "object",
+                "properties": {
+                    "serviceId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "serviceName": {
+                        "type": "string"
+                    },
+                    "serviceVisible": {
+                        "type": "boolean"
+                    },
+                    "priceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "durationText": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "demo": {
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "demo",
+                    "serviceId",
+                    "serviceName",
+                    "serviceVisible"
+                ]
+            },
+            "TariffSheet": {
+                "type": "object",
+                "properties": {
+                    "modelId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "modelName": {
+                        "type": "string"
+                    },
+                    "brandName": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TariffRow"
+                        }
+                    }
+                },
+                "required": [
+                    "brandName",
+                    "modelId",
+                    "modelName",
+                    "rows",
+                    "slug"
+                ]
+            },
+            "FavoritesInput": {
+                "type": "object",
+                "properties": {
+                    "modelIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                },
+                "required": [
+                    "modelIds"
+                ]
+            },
+            "FavoriteView": {
+                "type": "object",
+                "properties": {
+                    "modelId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "brandName": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "brandName",
+                    "modelId",
+                    "name",
+                    "slug"
+                ]
+            },
+            "BrandInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "minLength": 0
+                    },
+                    "sort": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "visible": {
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "name",
+                    "sort",
+                    "visible"
+                ]
+            },
+            "BrandView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "sort": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "visible": {
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "sort",
+                    "version",
+                    "visible"
+                ]
+            },
+            "RequestForm": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80,
+                        "minLength": 0
+                    },
+                    "phone": {
+                        "type": "string",
+                        "maxLength": 32,
+                        "minLength": 0
+                    },
+                    "modelSlug": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 160,
+                        "minLength": 0
+                    },
+                    "serviceIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "maxItems": 30,
+                        "minItems": 0
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000,
+                        "minLength": 0
+                    },
+                    "consent": {
+                        "type": "boolean"
+                    },
+                    "website": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "consent",
+                    "phone",
+                    "serviceIds"
+                ]
+            },
+            "RequestAccepted": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "PasswordLogin": {
+                "type": "object",
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "minLength": 0
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "password",
+                    "username"
+                ]
+            },
+            "AuthState": {
+                "type": "object",
+                "properties": {
+                    "stage": {
+                        "type": "string",
+                        "enum": [
+                            "ANONYMOUS",
+                            "PASSKEY_REQUIRED",
+                            "FULL"
+                        ]
+                    },
+                    "username": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "passkeys": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "passkeys",
+                    "stage"
+                ]
+            },
+            "AuthenticationExtensionsClientOutputObject": {
+                "type": "object",
+                "properties": {
+                    "extensionId": {
+                        "type": "string"
+                    },
+                    "output": {}
+                }
+            },
+            "AuthenticationExtensionsClientOutputs": {
+                "type": "object",
+                "properties": {
+                    "outputs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuthenticationExtensionsClientOutputObject"
+                        }
+                    }
+                }
+            },
+            "AuthenticatorAssertionResponse": {
+                "type": "object",
+                "properties": {
+                    "clientDataJSON": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "authenticatorData": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "signature": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "userHandle": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "attestationObject": {
+                        "$ref": "#/components/schemas/Bytes"
+                    }
+                }
+            },
+            "AuthenticatorAttachment": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Bytes": {
+                "type": "object",
+                "properties": {
+                    "bytes": {
+                        "type": "string",
+                        "format": "byte"
+                    }
+                }
+            },
+            "PasskeyLogin": {
+                "type": "object",
+                "properties": {
+                    "credential": {
+                        "$ref": "#/components/schemas/PublicKeyCredentialAuthenticatorAssertionResponse"
+                    }
+                },
+                "required": [
+                    "credential"
+                ]
+            },
+            "PublicKeyCredentialAuthenticatorAssertionResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/PublicKeyCredentialType"
+                    },
+                    "rawId": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "response": {
+                        "$ref": "#/components/schemas/AuthenticatorAssertionResponse"
+                    },
+                    "authenticatorAttachment": {
+                        "$ref": "#/components/schemas/AuthenticatorAttachment"
+                    },
+                    "clientExtensionResults": {
+                        "$ref": "#/components/schemas/AuthenticationExtensionsClientOutputs"
+                    }
+                }
+            },
+            "PublicKeyCredentialType": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AuthenticationExtensionsClientInput": {
+                "type": "object",
+                "properties": {
+                    "extensionId": {
+                        "type": "string"
+                    },
+                    "input": {}
+                }
+            },
+            "AuthenticationExtensionsClientInputs": {
+                "type": "object",
+                "properties": {
+                    "inputs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuthenticationExtensionsClientInput"
+                        }
+                    }
+                }
+            },
+            "AuthenticatorTransport": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PublicKeyCredentialDescriptor": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "$ref": "#/components/schemas/PublicKeyCredentialType"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "transports": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuthenticatorTransport"
+                        },
+                        "uniqueItems": true
+                    }
+                }
+            },
+            "PublicKeyCredentialRequestOptions": {
+                "type": "object",
+                "properties": {
+                    "challenge": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "timeout": {
+                        "type": "string",
+                        "format": "duration"
+                    },
+                    "rpId": {
+                        "type": "string"
+                    },
+                    "allowCredentials": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicKeyCredentialDescriptor"
+                        }
+                    },
+                    "userVerification": {
+                        "$ref": "#/components/schemas/UserVerificationRequirement"
+                    },
+                    "extensions": {
+                        "$ref": "#/components/schemas/AuthenticationExtensionsClientInputs"
+                    }
+                }
+            },
+            "UserVerificationRequirement": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PasswordChange": {
+                "type": "object",
+                "properties": {
+                    "current": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "next": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "minLength": 8
+                    }
+                },
+                "required": [
+                    "current",
+                    "next"
+                ]
+            },
+            "AuthenticatorAttestationResponse": {
+                "type": "object",
+                "properties": {
+                    "clientDataJSON": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "attestationObject": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "transports": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuthenticatorTransport"
+                        }
+                    }
+                }
+            },
+            "PasskeyRegistration": {
+                "type": "object",
+                "properties": {
+                    "credential": {
+                        "$ref": "#/components/schemas/PublicKeyCredentialAuthenticatorAttestationResponse"
+                    },
+                    "label": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "credential",
+                    "label"
+                ]
+            },
+            "PublicKeyCredentialAuthenticatorAttestationResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/PublicKeyCredentialType"
+                    },
+                    "rawId": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "response": {
+                        "$ref": "#/components/schemas/AuthenticatorAttestationResponse"
+                    },
+                    "authenticatorAttachment": {
+                        "$ref": "#/components/schemas/AuthenticatorAttachment"
+                    },
+                    "clientExtensionResults": {
+                        "$ref": "#/components/schemas/AuthenticationExtensionsClientOutputs"
+                    }
+                }
+            },
+            "AttestationConveyancePreference": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AuthenticatorSelectionCriteria": {
+                "type": "object",
+                "properties": {
+                    "authenticatorAttachment": {
+                        "$ref": "#/components/schemas/AuthenticatorAttachment"
+                    },
+                    "residentKey": {
+                        "$ref": "#/components/schemas/ResidentKeyRequirement"
+                    },
+                    "userVerification": {
+                        "$ref": "#/components/schemas/UserVerificationRequirement"
+                    }
+                }
+            },
+            "COSEAlgorithmIdentifier": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "PublicKeyCredentialCreationOptions": {
+                "type": "object",
+                "properties": {
+                    "rp": {
+                        "$ref": "#/components/schemas/PublicKeyCredentialRpEntity"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/PublicKeyCredentialUserEntity"
+                    },
+                    "challenge": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "pubKeyCredParams": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicKeyCredentialParameters"
+                        }
+                    },
+                    "timeout": {
+                        "type": "string",
+                        "format": "duration"
+                    },
+                    "excludeCredentials": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicKeyCredentialDescriptor"
+                        }
+                    },
+                    "authenticatorSelection": {
+                        "$ref": "#/components/schemas/AuthenticatorSelectionCriteria"
+                    },
+                    "attestation": {
+                        "$ref": "#/components/schemas/AttestationConveyancePreference"
+                    },
+                    "extensions": {
+                        "$ref": "#/components/schemas/AuthenticationExtensionsClientInputs"
+                    }
+                }
+            },
+            "PublicKeyCredentialParameters": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "$ref": "#/components/schemas/PublicKeyCredentialType"
+                    },
+                    "alg": {
+                        "$ref": "#/components/schemas/COSEAlgorithmIdentifier"
+                    }
+                }
+            },
+            "PublicKeyCredentialRpEntity": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PublicKeyCredentialUserEntity": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/Bytes"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ResidentKeyRequirement": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "PasskeyLabel": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "label"
+                ]
+            },
+            "ReviewVisibility": {
+                "type": "object",
+                "properties": {
+                    "hidden": {
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "hidden",
+                    "version"
+                ]
+            },
+            "AdminReview": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "orgId": {
+                        "type": "string"
+                    },
+                    "author": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "stars": {
+                        "type": "number"
+                    },
+                    "hidden": {
+                        "type": "boolean"
+                    },
+                    "shownOnSite": {
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "author",
+                    "date",
+                    "hidden",
+                    "id",
+                    "orgId",
+                    "shownOnSite",
+                    "stars",
+                    "text",
+                    "version"
+                ]
+            },
+            "StatusChange": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "NEW",
+                            "IN_PROGRESS",
+                            "DONE",
+                            "CANCELLED"
+                        ]
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "RequestItemView": {
+                "type": "object",
+                "properties": {
+                    "serviceName": {
+                        "type": "string"
+                    },
+                    "priceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "serviceName"
+                ]
+            },
+            "RequestView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "NEW",
+                            "IN_PROGRESS",
+                            "DONE",
+                            "CANCELLED"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "modelName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RequestItemView"
+                        }
+                    },
+                    "totalRub": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "statusChangedAt": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "id",
+                    "items",
+                    "phone",
+                    "status",
+                    "statusChangedAt",
+                    "totalRub",
+                    "version"
+                ]
+            },
+            "SiteConfig": {
+                "type": "object",
+                "properties": {
+                    "yandexMapsKey": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "PublicReview": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "orgId": {
+                        "type": "string"
+                    },
+                    "author": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "text": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "author",
+                    "date",
+                    "id",
+                    "orgId",
+                    "text"
+                ]
+            },
+            "ReviewsView": {
+                "type": "object",
+                "properties": {
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SourceView"
+                        }
+                    },
+                    "reviews": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicReview"
+                        }
+                    }
+                },
+                "required": [
+                    "reviews",
+                    "sources"
+                ]
+            },
+            "SourceView": {
+                "type": "object",
+                "properties": {
+                    "orgId": {
+                        "type": "string"
+                    },
+                    "rating": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "reviewsCount": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "ratingsCount": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "orgId",
+                    "url"
+                ]
+            },
+            "ModelPricesView": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "brand": {
+                        "type": "string"
+                    },
+                    "demo": {
+                        "type": "boolean"
+                    },
+                    "services": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicPrice"
+                        }
+                    }
+                },
+                "required": [
+                    "brand",
+                    "demo",
+                    "name",
+                    "services",
+                    "slug"
+                ]
+            },
+            "PublicPrice": {
+                "type": "object",
+                "properties": {
+                    "serviceId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "priceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "duration": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "demo": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "demo",
+                    "name",
+                    "serviceId"
+                ]
+            },
+            "CatalogView": {
+                "type": "object",
+                "properties": {
+                    "brands": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicBrand"
+                        }
+                    },
+                    "models": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicModel"
+                        }
+                    },
+                    "favorites": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "brands",
+                    "favorites",
+                    "models"
+                ]
+            },
+            "PublicBrand": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "PublicModel": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "brandId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "aliases": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "aliases",
+                    "brandId",
+                    "name",
+                    "slug"
+                ]
+            },
+            "CsrfView": {
+                "type": "object",
+                "properties": {
+                    "headerName": {
+                        "type": "string"
+                    },
+                    "token": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "headerName",
+                    "token"
+                ]
+            },
+            "CatalogStats": {
+                "type": "object",
+                "properties": {
+                    "demoPrices": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "demoPrices"
+                ]
+            },
+            "PasskeyView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "created": {
+                        "type": "string"
+                    },
+                    "lastUsed": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "created",
+                    "id",
+                    "label",
+                    "lastUsed"
+                ]
+            },
+            "AdminReviews": {
+                "type": "object",
+                "properties": {
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminSource"
+                        }
+                    },
+                    "reviews": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminReview"
+                        }
+                    }
+                },
+                "required": [
+                    "reviews",
+                    "sources"
+                ]
+            },
+            "AdminSource": {
+                "type": "object",
+                "properties": {
+                    "orgId": {
+                        "type": "string"
+                    },
+                    "rating": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "reviewsCount": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "ratingsCount": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "updatedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "checkedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "lastError": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "orgId"
+                ]
+            },
+            "RequestPage": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RequestView"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "newCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "items",
+                    "newCount",
+                    "page",
+                    "total",
+                    "totalPages"
+                ]
+            },
+            "PasskeyDelete": {
+                "type": "object",
+                "properties": {
+                    "password": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

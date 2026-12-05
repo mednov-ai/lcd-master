@@ -1,0 +1,34 @@
+package ru.lcdmaster.reviews.controller
+
+import org.springframework.http.CacheControl
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import java.time.Duration
+import ru.lcdmaster.reviews.dto.AdminReview
+import ru.lcdmaster.reviews.dto.AdminReviews
+import ru.lcdmaster.reviews.dto.ReviewVisibility
+import ru.lcdmaster.reviews.dto.ReviewsView
+import ru.lcdmaster.reviews.service.ReviewsService
+
+@RestController
+@RequestMapping("/api/v1/reviews")
+class PublicReviewsController(private val reviews: ReviewsService) {
+    @GetMapping
+    fun list(): ResponseEntity<ReviewsView> =
+        ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(10)).cachePublic()).body(reviews.publicView())
+}
+
+@RestController
+@RequestMapping("/api/v1/admin/reviews")
+class AdminReviewsController(private val reviews: ReviewsService) {
+    @GetMapping
+    fun list(): AdminReviews = reviews.adminView()
+
+    @PatchMapping("/{id}")
+    fun visibility(@PathVariable id: Long, @RequestBody change: ReviewVisibility): AdminReview = reviews.setHidden(id, change)
+}

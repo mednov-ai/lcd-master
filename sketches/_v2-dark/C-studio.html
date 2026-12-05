@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCD-Master — Концепция C: Студия</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--bg2:#0a0a0c;--line:#1b1b20;--text:#f5f5f7;--muted:#86868b;--dim:#4a4a50;--v:#7b6cff;--c:#46c8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Manrope,-apple-system,"SF Pro Display",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.grad{background:linear-gradient(90deg,var(--v),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+header{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(255,255,255,.06)}
+.hd{display:flex;align-items:center;height:52px;gap:36px;font-size:12px}
+.logo{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.hd nav{display:flex;gap:30px;color:#d2d2d7;margin:0 auto}
+.hd nav a:hover{color:#fff}
+.hd .book{background:var(--text);color:#000;padding:6px 14px;border-radius:999px;font-weight:600}
+
+/* hero */
+.hero{min-height:100vh;padding-top:120px;text-align:center;position:relative;overflow:hidden}
+.hero .eyebrow{font-size:17px;color:var(--muted);font-weight:400}
+.hero h1{font-weight:800;font-size:clamp(48px,7.6vw,108px);letter-spacing:-.05em;line-height:1;margin-top:14px}
+.hero h1 span{display:block;font-weight:200}
+.hero .act{display:flex;justify-content:center;gap:28px;margin-top:30px;font-size:19px}
+.hero .act a{color:var(--c)}
+.hero .act a:hover{text-decoration:underline}
+.stage{position:relative;height:560px;margin-top:40px}
+.ring{position:absolute;left:50%;top:40px;width:480px;height:480px;transform:translateX(-50%);border-radius:50%;
+  border:3px solid transparent;background:conic-gradient(from 200deg,var(--v),var(--c),#b9a8ff,var(--v)) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  filter:drop-shadow(0 0 12px var(--v)) drop-shadow(0 0 40px rgba(70,200,255,.6))}
+.halo{position:absolute;left:50%;top:40px;width:480px;height:480px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(123,108,255,.22),transparent 65%)}
+.phone{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:200px;height:420px;border-radius:44px;
+  background:linear-gradient(160deg,#2a2a30,#0d0d10 40%,#050506);
+  box-shadow:inset 0 0 0 2px #3a3a42,inset 0 0 0 8px #000,0 40px 80px rgba(0,0,0,.9),-20px 0 60px -20px rgba(123,108,255,.6),20px 0 60px -20px rgba(70,200,255,.6)}
+.phone::before{content:"";position:absolute;inset:8px;border-radius:36px;background:linear-gradient(200deg,rgba(123,108,255,.35),transparent 40%),linear-gradient(20deg,rgba(70,200,255,.25),transparent 45%),#08080a}
+.phone::after{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:70px;height:20px;border-radius:12px;background:#000}
+.floor{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#000)}
+
+/* statement */
+.statement{padding:160px 0;max-width:980px}
+.statement p{font-size:clamp(28px,3.4vw,48px);font-weight:600;letter-spacing:-.03em;line-height:1.15;color:var(--dim)}
+.statement p b{color:var(--text);font-weight:600}
+
+/* scenes */
+.scene{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;padding:120px 0;border-top:1px solid var(--line)}
+.scene .k{font-size:14px;font-weight:600;letter-spacing:.02em}
+.scene .num{font-weight:200;font-size:clamp(100px,14vw,200px);letter-spacing:-.07em;line-height:.85;margin:18px 0 0}
+.scene .num small{font-size:.24em;font-weight:400;letter-spacing:-.02em;color:var(--muted);margin-left:10px}
+.scene h3{font-size:clamp(30px,3.2vw,44px);font-weight:600;letter-spacing:-.035em;line-height:1.08;margin-bottom:18px}
+.scene p{font-size:19px;color:var(--muted);max-width:460px}
+.scene.flip .vis{order:-1}
+.vis{aspect-ratio:1;border-radius:32px;background:var(--bg2);position:relative;overflow:hidden;border:1px solid var(--line)}
+.vis svg{position:absolute;inset:0;width:100%;height:100%}
+.vis .ph{position:absolute;left:20px;bottom:18px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+
+/* devices */
+.devices{padding:140px 0;text-align:center;border-top:1px solid var(--line)}
+.devices h2{font-size:clamp(40px,5.2vw,72px);font-weight:800;letter-spacing:-.05em;line-height:1}
+.devices .sub{color:var(--muted);font-size:19px;margin-top:16px}
+.dev-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:64px}
+.dev{background:var(--bg2);border-radius:24px;padding:36px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:22px;transition:.3s;border:1px solid transparent}
+.dev:hover{border-color:rgba(123,108,255,.5);box-shadow:0 0 40px -10px rgba(123,108,255,.6)}
+.dev svg{height:76px}
+.dev svg *{stroke:#d2d2d7;fill:none;stroke-width:1.3}
+.dev:hover svg *{stroke:url(#g)}
+.dev b{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.dev span{font-size:13px;color:var(--c)}
+.brand-line{margin-top:48px;font-size:clamp(20px,2.4vw,30px);font-weight:200;letter-spacing:-.02em;color:var(--muted);line-height:1.6}
+.brand-line i{font-style:normal;color:var(--dim);margin:0 .4em}
+
+/* promise grid */
+.promise{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:140px}
+.pc{background:var(--bg2);border-radius:28px;padding:40px 34px;min-height:280px;display:flex;flex-direction:column;justify-content:space-between}
+.pc h4{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.pc p{color:var(--muted);font-size:16px}
+.pc.wide{grid-column:span 2;background:radial-gradient(circle at 85% 30%,rgba(123,108,255,.25),transparent 50%),radial-gradient(circle at 100% 100%,rgba(70,200,255,.2),transparent 50%),var(--bg2)}
+.pc.wide h4{font-size:40px}
+
+/* visit */
+.visit{padding:140px 0;border-top:1px solid var(--line)}
+.visit h2{font-size:clamp(40px,5vw,64px);font-weight:800;letter-spacing:-.05em;text-align:center}
+.visit .sub{color:var(--muted);text-align:center;font-size:19px;margin-top:12px}
+.places{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px}
+.place{background:var(--bg2);border-radius:28px;overflow:hidden}
+.place .img{aspect-ratio:16/10;background:radial-gradient(circle at 70% 20%,rgba(123,108,255,.2),transparent 55%),linear-gradient(180deg,#121216,#08080a);position:relative}
+.place .img span{position:absolute;left:24px;bottom:20px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);border:1px dashed var(--dim);padding:4px 8px}
+.place .t{padding:28px 32px 32px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.place h4{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.place p{color:var(--muted);font-size:15px}
+.place a{color:var(--c);font-size:15px;white-space:nowrap}
+.todo{display:block;text-align:center;margin-top:20px;font-size:12px;color:#ff9b6a}
+
+/* booking */
+.booking{padding:140px 0;text-align:center;position:relative;border-top:1px solid var(--line)}
+.booking::before{content:"";position:absolute;left:50%;top:60px;width:700px;height:300px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(123,108,255,.25),transparent 70%);pointer-events:none}
+.booking h2{font-size:clamp(44px,6vw,84px);font-weight:800;letter-spacing:-.05em;line-height:1;position:relative}
+.booking .sub{color:var(--muted);font-size:19px;margin-top:16px}
+form{max-width:560px;margin:48px auto 0;display:grid;gap:12px;position:relative}
+input{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px 20px;color:var(--text);font:inherit;font-size:17px}
+input:focus{outline:none;border-color:var(--v);box-shadow:0 0 0 4px rgba(123,108,255,.2)}
+.btn{display:block;background:linear-gradient(90deg,var(--v),var(--c));color:#fff;border-radius:14px;padding:18px;font-weight:600;font-size:17px;box-shadow:0 10px 40px -10px rgba(123,108,255,.8)}
+form small{color:var(--dim);font-size:12px}
+
+footer{background:#0d0d0f;padding:40px 0;font-size:12px;color:var(--muted)}
+.ft{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding-bottom:28px;border-bottom:1px solid #222}
+.ft h5{color:var(--text);font-weight:600;margin-bottom:10px;font-size:12px}
+.ft a,.ft p{display:block;margin-bottom:6px}
+.ft a:hover{color:var(--text)}
+.cp{padding-top:20px;display:flex;justify-content:space-between}
+
+.badge{position:fixed;right:16px;bottom:16px;z-index:30;font-size:11px;font-weight:600;background:linear-gradient(90deg,var(--v),var(--c));color:#fff;padding:7px 12px;border-radius:999px}
+@media(max-width:900px){
+  .wrap{padding:0 20px}
+  .hd nav{display:none}.hd{justify-content:space-between}
+  .ring,.halo{width:320px;height:320px}.phone{width:150px;height:310px;border-radius:34px;top:45px}.stage{height:400px}
+  .statement{padding:100px 0}
+  .scene{grid-template-columns:1fr;gap:40px;padding:80px 0}.scene.flip .vis{order:0}
+  .dev-row{grid-template-columns:1fr 1fr}.dev:last-child{grid-column:span 2}
+  .promise{grid-template-columns:1fr}.pc.wide{grid-column:span 1}.pc.wide h4{font-size:30px}.pc{min-height:200px}
+  .places{grid-template-columns:1fr}.place .t{flex-direction:column;align-items:flex-start}
+  .ft{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7b6cff"/><stop offset="1" stop-color="#46c8ff"/></linearGradient></defs></svg>
+<div class="badge">Концепция C · Студия</div>
+
+<header><div class="wrap hd">
+  <a class="logo" href="#">LCD-Master</a>
+  <nav><a href="#">Смартфоны</a><a href="#">Планшеты</a><a href="#">Ноутбуки</a><a href="#">Apple Watch</a><a href="#">Аксессуары</a><a href="#">Гарантия</a><a href="#">Контакты</a></nav>
+  <a class="book" href="#book">Записаться</a>
+</div></header>
+
+<main>
+<section class="hero">
+  <div class="eyebrow">LCD-Master · Химки</div>
+  <h1>Ремонт, после которого<span class="grad">не видно ремонта.</span></h1>
+  <div class="act"><a href="#book">Записаться ›</a><a href="#">Узнать цену по модели ›</a></div>
+  <div class="stage"><div class="halo"></div><div class="ring"></div><div class="phone"></div><div class="floor"></div></div>
+</section>
+
+<div class="wrap">
+  <section class="statement">
+    <p><b>Оригинальные запчасти.</b> Профессиональное оборудование. <b>Замена стекла с сохранением оригинальной матрицы.</b> И четыре проверки, прежде чем устройство вернётся к вам.</p>
+  </section>
+
+  <section class="scene">
+    <div><div class="k grad">Диагностика</div><div class="num">0<small>₽</small></div><h3 style="margin-top:28px">Честно скажем, стоит ли чинить.</h3><p>Проверим устройство бесплатно. Если ремонт нецелесообразен — сообщим вам.</p></div>
+    <div class="vis"><svg viewBox="0 0 400 400" fill="none"><defs><radialGradient id="r1"><stop offset="0" stop-color="#7b6cff" stop-opacity=".5"/><stop offset="1" stop-color="#7b6cff" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="200" r="170" fill="url(#r1)"/><circle cx="200" cy="200" r="120" stroke="url(#g)" stroke-width="2" style="filter:drop-shadow(0 0 8px #7b6cff)"/><circle cx="200" cy="200" r="80" stroke="#2a2a30"/><path d="M200 80v40M200 280v40M80 200h40M280 200h40" stroke="#46c8ff" style="filter:drop-shadow(0 0 4px #46c8ff)"/></svg><span class="ph">Здесь — фото диагностики под микроскопом</span></div>
+  </section>
+
+  <section class="scene flip">
+    <div><div class="k grad">Экспресс-ремонт</div><div class="num">15<small>мин</small></div><h3 style="margin-top:28px">Типовой ремонт — пока вы пьёте кофе.</h3><p>Замена дисплейного модуля или аккумулятора — от 15 минут, цена известна заранее. Стоимость — от 500 ₽.</p></div>
+    <div class="vis"><svg viewBox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="130" stroke="#1f1f24" stroke-width="14"/><circle cx="200" cy="200" r="130" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="204 1000" transform="rotate(-90 200 200)" style="filter:drop-shadow(0 0 10px #7b6cff)"/><text x="200" y="215" text-anchor="middle" fill="#f5f5f7" font-family="Manrope" font-weight="200" font-size="56">15:00</text></svg><span class="ph">Здесь — фото зоны ожидания</span></div>
+  </section>
+
+  <section class="scene">
+    <div><div class="k grad">Контроль</div><div class="num">×4</div><h3 style="margin-top:28px">Четыре проверки. Один чек-лист.</h3><p>Приёмка у менеджера, повторная проверка мастером, аудит после сборки и финальная проверка вместе с вами.</p></div>
+    <div class="vis"><svg viewBox="0 0 400 400" fill="none" font-family="Manrope"><g stroke="#2a2a30"><rect x="70" y="70" width="120" height="120" rx="24"/><rect x="210" y="70" width="120" height="120" rx="24"/><rect x="70" y="210" width="120" height="120" rx="24"/></g><rect x="210" y="210" width="120" height="120" rx="24" stroke="url(#g)" stroke-width="2" style="filter:drop-shadow(0 0 8px #7b6cff)"/><g fill="#86868b" font-size="14"><text x="90" y="170">Приёмка</text><text x="230" y="170">Мастер</text><text x="90" y="310">Аудит</text></g><text x="230" y="310" fill="#f5f5f7" font-size="14">Выдача</text><g fill="#46c8ff" font-size="22" font-weight="600"><text x="90" y="110">✓</text><text x="230" y="110">✓</text><text x="90" y="250">✓</text><text x="230" y="250">✓</text></g></svg></div>
+  </section>
+
+  <section class="scene flip">
+    <div><div class="k grad">Гарантия</div><div class="num">180<small>дней</small></div><h3 style="margin-top:28px">Если что-то пойдёт не так — исправим или вернём деньги.</h3><p>Гарантия до 180 дней на все услуги. При условии, что нет механических повреждений и стороннего вмешательства.</p></div>
+    <div class="vis"><svg viewBox="0 0 400 400" fill="none"><path d="M200 70 L310 110 V200 C310 270 260 315 200 335 C140 315 90 270 90 200 V110 Z" stroke="url(#g)" stroke-width="2" style="filter:drop-shadow(0 0 10px #7b6cff)"/><path d="M155 200 l32 32 l62 -66" stroke="#f5f5f7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+</div>
+
+<section class="devices"><div class="wrap">
+  <h2>Что мы ремонтируем.</h2>
+  <p class="sub">Apple и Android. Другие модели — уточняйте при записи.</p>
+  <div class="dev-row">
+    <a class="dev" href="#"><svg viewBox="0 0 40 76"><rect x="1" y="1" width="38" height="74" rx="8"/><path d="M15 6h10"/></svg><b>Смартфоны</b><span>Выбрать модель ›</span></a>
+    <a class="dev" href="#"><svg viewBox="0 0 60 76"><rect x="1" y="1" width="58" height="74" rx="6"/></svg><b>Планшеты</b><span>Выбрать модель ›</span></a>
+    <a class="dev" href="#"><svg viewBox="0 0 100 76"><rect x="12" y="8" width="76" height="52" rx="4"/><path d="M2 66h96l-4 6H6z"/></svg><b>Ноутбуки</b><span>Выбрать модель ›</span></a>
+    <a class="dev" href="#"><svg viewBox="0 0 44 76"><rect x="2" y="16" width="40" height="44" rx="11"/><path d="M10 16V2h24v14M10 60v14h24V60"/></svg><b>Apple Watch</b><span>Выбрать модель ›</span></a>
+    <a class="dev" href="#"><svg viewBox="0 0 60 76"><path d="M20 30V8a4 4 0 0 1 8 0v22M32 30V8a4 4 0 0 1 8 0v22"/><rect x="14" y="30" width="32" height="20" rx="4"/><path d="M30 50v24"/></svg><b>Аксессуары</b><span>Смотреть ›</span></a>
+  </div>
+  <p class="brand-line">iPhone<i>·</i>Samsung<i>·</i>Xiaomi<i>·</i>Huawei<i>·</i>Honor<i>·</i>Realme<i>·</i>OnePlus<i>·</i>Google Pixel<i>·</i>Vivo</p>
+</div></section>
+
+<div class="wrap">
+  <div class="promise">
+    <div class="pc wide"><h4>Только оригинальные<br>запчасти.</h4><p>И оригинальные аксессуары: защитные стёкла, гидрогелевые плёнки, чехлы, зарядные устройства.</p></div>
+    <div class="pc"><h4>Стекло отдельно от матрицы.</h4><p>Меняем разбитое стекло, сохраняя оригинальный дисплей.</p></div>
+    <div class="pc"><h4>Профессиональное оборудование.</h4><p>Инструмент сервисного уровня для точной работы.</p></div>
+    <div class="pc"><h4>Цена — до начала работ.</h4><p>Для нетипичных поломок согласуем стоимость после диагностики.</p></div>
+    <div class="pc"><h4>Кофе и Wi-Fi.</h4><p>Уютная зона ожидания, пока мастер работает.</p></div>
+  </div>
+</div>
+
+<section class="visit"><div class="wrap">
+  <h2>Два адреса в Химках.</h2>
+  <p class="sub">Левобережный район, улица Совхозная.</p>
+  <div class="places">
+    <div class="place"><div class="img"><span>Фото фасада</span></div><div class="t"><div><h4>Совхозная, 18</h4><p>Левобережный м-н, Химки</p></div><a href="https://yandex.ru/maps/-/CHVZuT6U">Маршрут ›</a></div></div>
+    <div class="place"><div class="img"><span>Фото фасада</span></div><div class="t"><div><h4>Совхозная, 4, стр. 1</h4><p>Химки, Московская область</p></div><a href="https://yandex.ru/maps/-/CHVZuP~2">Маршрут ›</a></div></div>
+  </div>
+  <span class="todo">Часы работы на текущем сайте не указаны — добавить</span>
+</div></section>
+
+<section class="booking" id="book"><div class="wrap">
+  <h2>Запишитесь. <span class="grad">−10%</span></h2>
+  <p class="sub">Скидка на ремонт при заявке через сайт.</p>
+  <form onsubmit="return false"><input placeholder="Имя"><input placeholder="Телефон"><input placeholder="Устройство и что случилось"><a class="btn" href="#">Отправить заявку</a><small>Нажимая кнопку, вы соглашаетесь с обработкой персональных данных</small></form>
+  <p class="sub" style="margin-top:40px;font-size:15px">Или позвоните: <a href="tel:+79636564312" style="color:var(--c)">+7 (963) 656-43-12</a> · <a href="tel:+79686102010" style="color:var(--c)">+7 (968) 610-20-10</a> · <a href="tel:+79253586689" style="color:var(--c)">+7 (925) 358-66-89</a></p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="ft">
+    <div><h5>Ремонт</h5><a href="#">Смартфоны</a><a href="#">Планшеты</a><a href="#">Ноутбуки</a><a href="#">Apple Watch</a></div>
+    <div><h5>Компания</h5><a href="#">Как мы работаем</a><a href="#">Преимущества</a><a href="#">Вакансии</a><a href="#">Статьи</a></div>
+    <div><h5>Адреса</h5><p>ул. Совхозная 18, Химки</p><p>ул. Совхозная 4 с1, Химки</p></div>
+    <div><h5>Связь</h5><a href="#">Telegram</a><a href="#">WhatsApp</a><a href="#">Отзывы</a></div>
+  </div>
+  <div class="cp"><span>© LCD-Master</span><a href="#">Политика конфиденциальности</a></div>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+.lcd { --lcd-red: #D32E36; --lcd-ink: #303136; display: block; overflow: visible; }
+.lcd--on-dark { --lcd-ink: #f4f4f5; }
+
+.lcd__ring path { fill: var(--lcd-red); }
+.lcd__ltr { fill: var(--lcd-ink); }
+
+/* «Наполнение»: L → LC → LCD, затем всё гаснет — как полоска прогресса. Цикл 1,8 с. */
+.lcd--animate .lcd__ltr,
+.lcd--hover:hover .lcd__ltr,
+a:hover > .lcd--hover .lcd__ltr {
+  opacity: .16;
+  animation-duration: 1.8s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+.lcd--animate .lcd__ltr--L, .lcd--hover:hover .lcd__ltr--L, a:hover > .lcd--hover .lcd__ltr--L { animation-name: lcd-fill-L; }
+.lcd--animate .lcd__ltr--C, .lcd--hover:hover .lcd__ltr--C, a:hover > .lcd--hover .lcd__ltr--C { animation-name: lcd-fill-C; }
+.lcd--animate .lcd__ltr--D, .lcd--hover:hover .lcd__ltr--D, a:hover > .lcd--hover .lcd__ltr--D { animation-name: lcd-fill-D; }
+
+@keyframes lcd-fill-L { 0% { opacity: .16; } 8%, 78% { opacity: 1; } 92%, 100% { opacity: .16; } }
+@keyframes lcd-fill-C { 0%, 22% { opacity: .16; } 30%, 78% { opacity: 1; } 92%, 100% { opacity: .16; } }
+@keyframes lcd-fill-D { 0%, 44% { opacity: .16; } 52%, 78% { opacity: 1; } 92%, 100% { opacity: .16; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lcd .lcd__ltr { animation: none !important; opacity: 1 !important; }
+}
+
+.lcd-loader { display: inline-grid; justify-items: center; gap: 14px; }
+.lcd-loader__text { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #71717a; }
+.lcd-loader--fullscreen { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; background: #fff; }
