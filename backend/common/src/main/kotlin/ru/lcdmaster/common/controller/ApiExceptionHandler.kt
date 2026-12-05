@@ -1,6 +1,8 @@
 package ru.lcdmaster.common.controller
 
 import org.slf4j.LoggerFactory
+import org.springframework.dao.DataAccessException
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -54,6 +56,29 @@ class ApiExceptionHandler(private val messages: Messages) {
     @ExceptionHandler(NoResourceFoundException::class)
     fun noResource(e: NoResourceFoundException): ResponseEntity<ApiError> =
         ResponseEntity.status(HttpStatus.NOT_FOUND).body(body(Metadata.Errors.NOT_FOUND))
+
+    /**
+     * Database errors quote the values that broke a constraint (a phone, a name), so only the exception classes
+     * are logged. A broken unique key is a concurrent edit: the client is asked to repeat.
+     */
+    @ExceptionHandler(DataAccessException::class)
+    fun database(e: DataAccessException): ResponseEntity<ApiError> {
+        log.error("Database error: {}", causes(e))
+        if (e is DataIntegrityViolationException) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(body(Metadata.Errors.STALE))
+        }
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body(Metadata.Errors.INTERNAL))
+    }
+
+    private fun causes(e: Throwable): String {
+        val names = mutableListOf<String>()
+        var current: Throwable? = e
+        while (current != null && names.size < Metadata.Logging.MAX_CAUSES) {
+            names.add(current.javaClass.name)
+            current = current.cause
+        }
+        return names.joinToString(" <- ")
+    }
 
     @ExceptionHandler(Exception::class)
     fun unexpected(e: Exception): ResponseEntity<ApiError> {

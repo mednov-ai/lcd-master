@@ -30,6 +30,11 @@ object Metadata {
         const val PASSWORD_CHANGE_REQUIRED = "PASSWORD_CHANGE_REQUIRED"
     }
 
+    object Logging {
+        /** Exception causes named in a database error line. */
+        const val MAX_CAUSES = 5
+    }
+
     /** In-memory rate limiter: above this many keys old ones are cleaned up. */
     object RateLimit {
         const val MAX_KEYS = 10_000
