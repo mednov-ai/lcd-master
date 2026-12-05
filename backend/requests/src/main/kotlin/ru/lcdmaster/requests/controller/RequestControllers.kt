@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import ru.lcdmaster.common.contract.TelegramClient
+import ru.lcdmaster.requests.Metadata
+import ru.lcdmaster.requests.entity.RequestSource
 import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.service.RequestService
 import ru.lcdmaster.common.Metadata as CommonMetadata
@@ -38,4 +42,14 @@ class AdminRequestController(private val requests: RequestService) {
     @PatchMapping("/{id}")
     fun change(@PathVariable id: UUID, @Valid @RequestBody body: StatusChange) =
         requests.changeStatus(id, body.status!!, body.version)
+}
+
+/** Request from the Telegram mini app: marked "Telegram" in the admin, limited per Telegram user. */
+@RestController
+@RequestMapping("/api/v1/tg/requests")
+class TelegramRequestController(private val requests: RequestService) {
+    @PostMapping @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize(CommonMetadata.Access.TG_CLIENT)
+    fun submit(@Valid @RequestBody form: RequestForm, @AuthenticationPrincipal client: TelegramClient) =
+        requests.submit(form, Metadata.Limits.TELEGRAM_KEY_PREFIX + client.userId, RequestSource.TELEGRAM)
 }

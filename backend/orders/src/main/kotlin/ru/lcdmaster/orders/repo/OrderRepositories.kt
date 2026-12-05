@@ -36,6 +36,11 @@ interface RepairOrderRepository : JpaRepository<RepairOrder, UUID>, JpaSpecifica
 
     fun existsByTrackingCode(code: String): Boolean
 
+    /** Orders of a phone for the mini app, newest first. */
+    fun findAllByCustomerPhoneOrderByCreatedAtDesc(phone: String, pageable: Pageable): List<RepairOrder>
+
+    fun findAllByTrackingCodeIn(codes: Collection<String>): List<RepairOrder>
+
     fun existsByNumber(number: String): Boolean
 }
 

@@ -26,3 +26,13 @@ data class TrackView(
     val issuedAt: Instant?,
     val warrantyDays: Int?,
 )
+
+/** Row of "My orders" in the mini app: the code opens the card. */
+data class ClientOrderRow(
+    val code: String,
+    val number: String,
+    val deviceName: String,
+    val status: OrderStatus,
+    val statusChangedAt: Instant,
+    val createdAt: Instant,
+)

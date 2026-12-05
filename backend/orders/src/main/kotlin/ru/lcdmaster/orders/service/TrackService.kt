@@ -30,6 +30,7 @@ class TrackService(
     )
     private val codeFormat = Regex(Metadata.Tracking.CODE_PATTERN)
 
+    /** [address] keys the rate limit: the client address, or the Telegram user for the mini app. */
     @Transactional(readOnly = true)
     fun track(code: String, address: String): TrackView {
         if (!limiter.tryAcquire(address)) tooManyRequests(Metadata.Errors.TRACK_TOO_MANY)
@@ -40,13 +41,14 @@ class TrackService(
     }
 
     /** An issued order stays visible for its warranty and a month more. */
-    private fun expired(order: RepairOrder): Boolean {
+    fun expired(order: RepairOrder): Boolean {
         val issuedAt = order.issuedAt ?: return false
         val days = (order.warrantyDays ?: 0) + Metadata.Tracking.DAYS_AFTER_WARRANTY
         return clock.instant().isAfter(issuedAt.plus(Duration.ofDays(days)))
     }
 
-    private fun view(order: RepairOrder): TrackView {
+    /** What the customer may see: the same for the tracking page and the mini app. */
+    fun view(order: RepairOrder): TrackView {
         val steps = mutableListOf<TrackStep>()
         for (event in events.findAllByOrderIdOrderByCreatedAtAscIdAsc(order.id!!)) {
             val status = event.statusTo ?: continue

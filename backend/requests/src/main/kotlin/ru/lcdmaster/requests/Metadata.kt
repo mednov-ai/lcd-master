@@ -20,6 +20,8 @@ object Metadata {
         /** Requests from one address per window. */
         const val SUBMIT_PER_WINDOW = 5
         const val SUBMIT_WINDOW_MINUTES = 10L
+        /** Rate-limit key prefix of a Telegram user instead of an address. */
+        const val TELEGRAM_KEY_PREFIX = "tg:"
         const val PAGE_SIZE = 20
         const val MAX_PAGE_SIZE = 100
         const val NAME_MAX = 80

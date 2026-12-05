@@ -42,3 +42,18 @@ interface RepairRequests {
     /** Links the order to the request and marks the request done. */
     fun linkOrder(requestId: UUID, orderId: UUID)
 }
+
+/** Customer of the Telegram mini app, proved by signed launch data; the security principal of the mini-app API. */
+data class TelegramClient(val userId: Long)
+
+/** Implemented by the telegram module: what the mini app knows about its user. */
+interface TelegramCustomers {
+    /** Phone that Telegram confirmed for this user (a contact of his own), or null. */
+    fun verifiedPhone(userId: Long): String?
+
+    /** Tracking codes of orders the user opened by a receipt link or QR code, newest first. */
+    fun openedCodes(userId: Long): List<String>
+
+    /** Keeps an order opened by its code in the user's list. */
+    fun rememberCode(userId: Long, code: String)
+}

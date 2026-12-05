@@ -73,8 +73,13 @@ lcd:
     # Warranty offered at issue; the owner confirms the value (AGENTS.md: up to 180 days).
     default-warranty-days: ${LCD_DEFAULT_WARRANTY_DAYS:90}
   telegram:
-    # Bot of the mini app; empty turns the Telegram buttons off.
+    # Bot of the mini app. Without the token the bot, the mini-app API and the Telegram buttons are off.
+    bot-token: ${LCD_TELEGRAM_BOT_TOKEN:}
     bot-username: ${LCD_TELEGRAM_BOT_USERNAME:}
+    # Telegram sends it in X-Telegram-Bot-Api-Secret-Token: 1-256 chars of A-Z a-z 0-9 _ -.
+    webhook-secret: ${LCD_TELEGRAM_WEBHOOK_SECRET:}
+    # Optional outgoing HTTP proxy to api.telegram.org, host:port.
+    proxy: ${LCD_TELEGRAM_PROXY:}
   webauthn:
     rp-id: ${LCD_RP_ID:localhost}
     rp-name: LCD Master

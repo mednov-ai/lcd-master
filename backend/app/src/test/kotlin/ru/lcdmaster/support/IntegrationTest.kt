@@ -73,12 +73,19 @@ class ApiClient(private val base: String, private val mapper: JsonMapper, privat
 
     fun cookie(name: String): String? = cookies.cookieStore.cookies.firstOrNull { it.name == name }?.value
 
-    fun send(method: String, path: String, body: Any?, withCsrf: Boolean = true): ApiResponse {
+    fun send(
+        method: String,
+        path: String,
+        body: Any?,
+        withCsrf: Boolean = true,
+        headers: Map<String, String> = emptyMap(),
+    ): ApiResponse {
         if (withCsrf && method != "GET" && csrf == null) refreshCsrf()
         val builder = HttpRequest.newBuilder(URI.create(base + path))
             .header("Accept", "application/json")
             .header("X-Forwarded-For", forwardedFor)
         if (withCsrf && method != "GET") builder.header("X-XSRF-TOKEN", csrf!!)
+        for ((name, value) in headers) builder.header(name, value)
         val publisher = if (body == null) HttpRequest.BodyPublishers.noBody()
         else {
             builder.header("Content-Type", "application/json")

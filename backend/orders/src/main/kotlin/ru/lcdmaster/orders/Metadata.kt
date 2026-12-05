@@ -53,6 +53,10 @@ object Metadata {
         const val DAYS_AFTER_WARRANTY = 30L
         const val NOINDEX_HEADER = "X-Robots-Tag"
         const val NOINDEX = "noindex, nofollow"
+        /** Orders shown in "My orders" of the mini app. */
+        const val CLIENT_ORDERS_MAX = 50
+        /** Key prefix of the rate limit for a Telegram user instead of an address. */
+        const val CLIENT_KEY_PREFIX = "tg:"
     }
 
     object Limits {

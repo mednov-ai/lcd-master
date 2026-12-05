@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":orders"))
     implementation(project(":identity"))
     implementation(project(":reviews"))
+    implementation(project(":telegram"))
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-liquibase")
     implementation("org.springframework.boot:spring-boot-starter-session-jdbc")

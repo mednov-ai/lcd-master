@@ -16,6 +16,7 @@ import ru.lcdmaster.common.util.SlidingWindowLimiter
 import ru.lcdmaster.common.util.normalizeRussianPhone
 import ru.lcdmaster.requests.entity.RepairRequest
 import ru.lcdmaster.requests.entity.RepairRequestItem
+import ru.lcdmaster.requests.entity.RequestSource
 import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.repo.RepairRequestItemRepository
 import ru.lcdmaster.requests.repo.RepairRequestRepository
@@ -41,11 +42,15 @@ class RequestService(
         clock,
     )
 
+    /**
+     * [limitKey] is the client address for the site and "tg:<user id>" for the mini app:
+     * both sources live under the same limit (specs/telegram-mini-app).
+     */
     @Transactional
-    fun submit(form: RequestForm, address: String): RequestAccepted {
+    fun submit(form: RequestForm, limitKey: String, source: RequestSource = RequestSource.SITE): RequestAccepted {
         // A bot filled the honeypot: answer as usual but save nothing.
         if (!form.website.isNullOrBlank()) return RequestAccepted(null, messages.get(Metadata.Errors.ACCEPTED))
-        if (!limiter.tryAcquire(address)) {
+        if (!limiter.tryAcquire(limitKey)) {
             tooManyRequests(Metadata.Errors.TOO_MANY, Metadata.Shop.PHONE)
         }
         val phone = normalizeRussianPhone(form.phone) ?: fieldError("phone", Metadata.Errors.PHONE_INVALID)
@@ -60,6 +65,7 @@ class RequestService(
             modelName = snapshot?.modelName,
             createdAt = clock.instant(),
         )
+        request.source = source
         if (snapshot != null) {
             for ((index, item) in snapshot.items.withIndex()) {
                 request.items.add(RepairRequestItem(request, item.serviceId, item.serviceName, item.priceRub, index))

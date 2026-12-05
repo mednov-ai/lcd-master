@@ -17,8 +17,13 @@ data class SiteConfig(val yandexMapsKey: String?, val telegramBot: String?, val 
 class SiteConfigController(
     @Value("\${lcd.site.yandex-maps-key:}") private val mapsKey: String,
     @Value("\${lcd.telegram.bot-username:}") private val botUsername: String,
+    @Value("\${lcd.telegram.bot-token:}") private val botToken: String,
     @Value("\${lcd.site.public-url:}") private val publicUrl: String,
 ) {
     @GetMapping
-    fun config() = SiteConfig(mapsKey.ifBlank { null }, botUsername.ifBlank { null }, publicUrl.ifBlank { null })
+    fun config(): SiteConfig {
+        // Without the token the bot does not answer: no button that leads nowhere.
+        val bot = if (botToken.isBlank()) null else botUsername.ifBlank { null }
+        return SiteConfig(mapsKey.ifBlank { null }, bot, publicUrl.ifBlank { null })
+    }
 }
