@@ -64,6 +64,11 @@ object Metadata {
         const val PAST_ORDERS = 10
     }
 
+    object Search {
+        /** A query with fewer digits is not treated as a phone. */
+        const val PHONE_MIN_DIGITS = 4
+    }
+
     object Defaults {
         /** Warranty offered at issue until the owner sets lcd.orders.default-warranty-days. */
         const val WARRANTY_DAYS = 90

@@ -30,6 +30,10 @@ interface RepairOrderRepository : JpaRepository<RepairOrder, UUID>, JpaSpecifica
     @EntityGraph(attributePaths = ["point"])
     fun findAllByCustomerIdOrderByCreatedAtDesc(customerId: UUID, pageable: Pageable): List<RepairOrder>
 
+    /** Second step of the list: the page rows with what the list shows, in one query. */
+    @EntityGraph(attributePaths = ["customer", "point", "items"])
+    fun findAllWithDetailsByIdIn(ids: Collection<UUID>): List<RepairOrder>
+
     fun existsByTrackingCode(code: String): Boolean
 
     fun existsByNumber(number: String): Boolean

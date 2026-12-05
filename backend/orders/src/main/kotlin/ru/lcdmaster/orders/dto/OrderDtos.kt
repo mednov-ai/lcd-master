@@ -100,6 +100,25 @@ data class CommentAdd(
     val text: String,
 )
 
+/** Row of the order list. */
+data class OrderRow(
+    val id: UUID,
+    val number: String,
+    val status: OrderStatus,
+    val statusChangedAt: Instant,
+    val deviceName: String,
+    val customerName: String?,
+    val customerPhone: String,
+    val pointName: String,
+    val masterId: UUID?,
+    val masterName: String?,
+    val totalRub: Int,
+    val dueAt: Instant?,
+    val createdAt: Instant,
+)
+
+data class OrderPage(val items: List<OrderRow>, val page: Int, val totalPages: Int, val total: Long)
+
 data class PhoneQuery(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
     @field:Size(max = CommonMetadata.Phone.INPUT_MAX, message = Metadata.Errors.PHONE_INVALID)

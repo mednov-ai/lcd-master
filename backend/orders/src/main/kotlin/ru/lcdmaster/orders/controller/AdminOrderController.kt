@@ -10,17 +10,36 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import ru.lcdmaster.orders.Metadata
 import ru.lcdmaster.orders.dto.OrderCreate
 import ru.lcdmaster.orders.dto.PhoneQuery
+import ru.lcdmaster.orders.entity.OrderStatus
+import ru.lcdmaster.orders.service.OrderFilter
+import ru.lcdmaster.orders.service.OrderListService
 import ru.lcdmaster.orders.service.OrderService
 import ru.lcdmaster.common.Metadata as CommonMetadata
 
 /** Accepting orders and reading them. */
 @RestController
 @RequestMapping("/api/v1/admin")
-class AdminOrderController(private val orders: OrderService) {
+class AdminOrderController(private val orders: OrderService, private val lists: OrderListService) {
+    /** "Mine" is masterId of the signed-in master; [free] shows orders without a master. */
+    @GetMapping("/orders")
+    @PreAuthorize(CommonMetadata.Access.STAFF)
+    @Suppress("LongParameterList")
+    fun list(
+        @RequestParam(required = false) status: OrderStatus?,
+        @RequestParam(required = false) masterId: UUID?,
+        @RequestParam(defaultValue = "false") free: Boolean,
+        @RequestParam(required = false) pointId: UUID?,
+        @RequestParam(required = false) q: String?,
+        @RequestParam(defaultValue = "0") page: Int,
+        auth: Authentication,
+    ) = lists.list(OrderFilter(status, masterId, free, pointId, q), page, Metadata.Limits.PAGE_SIZE, auth.name)
+
     @GetMapping("/points")
     @PreAuthorize(CommonMetadata.Access.STAFF)
     fun points() = orders.points()

@@ -5,6 +5,7 @@ import ru.lcdmaster.orders.dto.OrderBrief
 import ru.lcdmaster.orders.dto.OrderEventView
 import ru.lcdmaster.orders.dto.OrderItemView
 import ru.lcdmaster.orders.dto.OrderMaster
+import ru.lcdmaster.orders.dto.OrderRow
 import ru.lcdmaster.orders.dto.OrderView
 import ru.lcdmaster.orders.dto.PointView
 import ru.lcdmaster.orders.entity.Customer
@@ -28,6 +29,11 @@ internal fun ShopPoint.view() = PointView(id!!, name, address, phone)
 internal fun Customer.view() = CustomerView(id!!, phone, name)
 
 internal fun RepairOrder.brief() = OrderBrief(id!!, number, status, deviceName, point.name, createdAt)
+
+internal fun RepairOrder.row() = OrderRow(
+    id!!, number, status, statusChangedAt, deviceName, customer.name, customer.phone, point.name,
+    masterId, masterName, total(), dueAt, createdAt,
+)
 
 internal fun RepairOrderItem.view() =
     OrderItemView(id!!, serviceId, serviceName, catalogPriceRub, priceRub, fromCatalog, manualPrice)
