@@ -3,6 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 /** Script URLs the page requested while it loaded. */
 async function scriptsLoaded(page: Page, path: string): Promise<string[]> {
   const urls: string[] = [];
+  // The preview build has no backend of its own: API calls get a quick 404 instead of a local server.
+  await page.route('**/api/**', (route) =>
+    route.fulfill({ status: 404, json: { code: 'error.not-found', message: 'not found', fields: {} } }),
+  );
   page.on('request', (request) => {
     if (request.resourceType() === 'script') urls.push(request.url());
   });

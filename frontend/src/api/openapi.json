@@ -115,6 +115,185 @@
                 }
             }
         },
+        "/api/v1/admin/orders/{id}/master": {
+            "put": {
+                "tags": [
+                    "order-progress-controller"
+                ],
+                "operationId": "master",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MasterChange"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}/items/{itemId}": {
+            "put": {
+                "tags": [
+                    "order-work-controller"
+                ],
+                "operationId": "itemPrice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ItemPrice"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "order-work-controller"
+                ],
+                "operationId": "removeItem",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}/diagnosis": {
+            "put": {
+                "tags": [
+                    "order-work-controller"
+                ],
+                "operationId": "diagnosis",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DiagnosisChange"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/models/{id}": {
             "get": {
                 "tags": [
@@ -732,6 +911,397 @@
                 }
             }
         },
+        "/api/v1/admin/orders": {
+            "get": {
+                "tags": [
+                    "admin-order-controller"
+                ],
+                "operationId": "list_2",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ACCEPTED",
+                                "DIAGNOSTICS",
+                                "AWAITING_APPROVAL",
+                                "AWAITING_PART",
+                                "IN_REPAIR",
+                                "READY",
+                                "ISSUED",
+                                "REFUSED",
+                                "ISSUED_UNREPAIRED"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "masterId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "free",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "pointId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "admin-order-controller"
+                ],
+                "operationId": "create_1",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrderCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}/tracking-code": {
+            "post": {
+                "tags": [
+                    "admin-order-controller"
+                ],
+                "operationId": "reissueCode",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}/take": {
+            "post": {
+                "tags": [
+                    "order-progress-controller"
+                ],
+                "operationId": "take",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrderVersion"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}/status": {
+            "post": {
+                "tags": [
+                    "order-progress-controller"
+                ],
+                "operationId": "status",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StatusChange"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}/items": {
+            "post": {
+                "tags": [
+                    "order-work-controller"
+                ],
+                "operationId": "addItem",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ItemAdd"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}/issue": {
+            "post": {
+                "tags": [
+                    "order-progress-controller"
+                ],
+                "operationId": "issue",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IssueForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}/comments": {
+            "post": {
+                "tags": [
+                    "order-progress-controller"
+                ],
+                "operationId": "comment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CommentAdd"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}/agree": {
+            "post": {
+                "tags": [
+                    "order-work-controller"
+                ],
+                "operationId": "agree",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrderVersion"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/models": {
             "get": {
                 "tags": [
@@ -787,6 +1357,36 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ModelView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/customers/lookup": {
+            "post": {
+                "tags": [
+                    "admin-order-controller"
+                ],
+                "operationId": "lookup",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PhoneQuery"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CustomerLookup"
                                 }
                             }
                         }
@@ -990,6 +1590,36 @@
                 }
             }
         },
+        "/api/v1/track/{code}": {
+            "get": {
+                "tags": [
+                    "track-controller"
+                ],
+                "operationId": "track",
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrackView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/site-config": {
             "get": {
                 "tags": [
@@ -1015,7 +1645,7 @@
                 "tags": [
                     "public-reviews-controller"
                 ],
-                "operationId": "list_2",
+                "operationId": "list_3",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1145,7 +1775,7 @@
                 "tags": [
                     "admin-reviews-controller"
                 ],
-                "operationId": "list_3",
+                "operationId": "list_4",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1165,7 +1795,7 @@
                 "tags": [
                     "admin-request-controller"
                 ],
-                "operationId": "list_4",
+                "operationId": "list_5",
                 "parameters": [
                     {
                         "name": "status",
@@ -1199,6 +1829,83 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/RequestPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/points": {
+            "get": {
+                "tags": [
+                    "admin-order-controller"
+                ],
+                "operationId": "points",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PointView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/{id}": {
+            "get": {
+                "tags": [
+                    "admin-order-controller"
+                ],
+                "operationId": "get",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/masters": {
+            "get": {
+                "tags": [
+                    "order-progress-controller"
+                ],
+                "operationId": "masters",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/OrderMaster"
+                                    }
                                 }
                             }
                         }
@@ -1356,6 +2063,446 @@
                     "version",
                     "visible"
                 ]
+            },
+            "MasterChange": {
+                "type": "object",
+                "properties": {
+                    "masterId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                }
+            },
+            "CustomerView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "phone"
+                ]
+            },
+            "OrderEventView": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "CREATED",
+                            "STATUS",
+                            "MASTER",
+                            "ITEMS",
+                            "DIAGNOSIS",
+                            "AGREED",
+                            "ISSUED",
+                            "COMMENT",
+                            "CODE_REISSUED"
+                        ]
+                    },
+                    "statusFrom": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "ACCEPTED",
+                            "DIAGNOSTICS",
+                            "AWAITING_APPROVAL",
+                            "AWAITING_PART",
+                            "IN_REPAIR",
+                            "READY",
+                            "ISSUED",
+                            "REFUSED",
+                            "ISSUED_UNREPAIRED"
+                        ]
+                    },
+                    "statusTo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "ACCEPTED",
+                            "DIAGNOSTICS",
+                            "AWAITING_APPROVAL",
+                            "AWAITING_PART",
+                            "IN_REPAIR",
+                            "READY",
+                            "ISSUED",
+                            "REFUSED",
+                            "ISSUED_UNREPAIRED"
+                        ]
+                    },
+                    "staffName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "type"
+                ]
+            },
+            "OrderItemView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "serviceId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "serviceName": {
+                        "type": "string"
+                    },
+                    "catalogPriceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "priceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "fromCatalog": {
+                        "type": "boolean"
+                    },
+                    "manualPrice": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "fromCatalog",
+                    "id",
+                    "manualPrice",
+                    "serviceName"
+                ]
+            },
+            "OrderMaster": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "OrderView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "trackingCode": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "DIAGNOSTICS",
+                            "AWAITING_APPROVAL",
+                            "AWAITING_PART",
+                            "IN_REPAIR",
+                            "READY",
+                            "ISSUED",
+                            "REFUSED",
+                            "ISSUED_UNREPAIRED"
+                        ]
+                    },
+                    "statusChangedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "customer": {
+                        "$ref": "#/components/schemas/CustomerView"
+                    },
+                    "point": {
+                        "$ref": "#/components/schemas/PointView"
+                    },
+                    "master": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/OrderMaster"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "modelId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "deviceName": {
+                        "type": "string"
+                    },
+                    "imei": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "appearance": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "kit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "problem": {
+                        "type": "string"
+                    },
+                    "diagnosis": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "dueAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderItemView"
+                        }
+                    },
+                    "totalRub": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "preliminaryRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "agreedRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "agreedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "agreedByName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "issuedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "paidRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "warrantyDays": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "requestId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "createdByName": {
+                        "type": "string"
+                    },
+                    "history": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderEventView"
+                        }
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "createdByName",
+                    "customer",
+                    "deviceName",
+                    "history",
+                    "id",
+                    "items",
+                    "number",
+                    "point",
+                    "problem",
+                    "status",
+                    "statusChangedAt",
+                    "totalRub",
+                    "trackingCode",
+                    "version"
+                ]
+            },
+            "PointView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "address",
+                    "id",
+                    "name"
+                ]
+            },
+            "ItemPrice": {
+                "type": "object",
+                "properties": {
+                    "priceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 0
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                }
+            },
+            "DiagnosisChange": {
+                "type": "object",
+                "properties": {
+                    "diagnosis": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000,
+                        "minLength": 0
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                }
             },
             "ModelInput": {
                 "type": "object",
@@ -1837,10 +2984,10 @@
             "AuthenticationExtensionsClientOutputObject": {
                 "type": "object",
                 "properties": {
-                    "output": {},
                     "extensionId": {
                         "type": "string"
-                    }
+                    },
+                    "output": {}
                 }
             },
             "AuthenticationExtensionsClientOutputs": {
@@ -2272,6 +3419,336 @@
                     }
                 }
             },
+            "OrderCreate": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "maxLength": 32,
+                        "minLength": 0
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80,
+                        "minLength": 0
+                    },
+                    "pointId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "modelId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "deviceName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200,
+                        "minLength": 0
+                    },
+                    "serviceIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 30,
+                        "minItems": 0
+                    },
+                    "problem": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "minLength": 0
+                    },
+                    "imei": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40,
+                        "minLength": 0
+                    },
+                    "appearance": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500,
+                        "minLength": 0
+                    },
+                    "kit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500,
+                        "minLength": 0
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000,
+                        "minLength": 0
+                    },
+                    "dueAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "requestId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "phone",
+                    "pointId",
+                    "problem",
+                    "serviceIds"
+                ]
+            },
+            "OrderVersion": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                }
+            },
+            "StatusChange": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "ACCEPTED",
+                            "DIAGNOSTICS",
+                            "AWAITING_APPROVAL",
+                            "AWAITING_PART",
+                            "IN_REPAIR",
+                            "READY",
+                            "ISSUED",
+                            "REFUSED",
+                            "ISSUED_UNREPAIRED"
+                        ]
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000,
+                        "minLength": 0
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "ItemAdd": {
+                "type": "object",
+                "properties": {
+                    "serviceId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120,
+                        "minLength": 0
+                    },
+                    "priceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 0
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                }
+            },
+            "IssueForm": {
+                "type": "object",
+                "properties": {
+                    "paidRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 0
+                    },
+                    "warrantyDays": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "maximum": 730,
+                        "minimum": 0
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000,
+                        "minLength": 0
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                }
+            },
+            "CommentAdd": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "text"
+                ]
+            },
+            "PhoneQuery": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "maxLength": 32,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "phone"
+                ]
+            },
+            "CustomerLookup": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string"
+                    },
+                    "customer": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/CustomerView"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "orders": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderBrief"
+                        }
+                    }
+                },
+                "required": [
+                    "orders",
+                    "phone"
+                ]
+            },
+            "OrderBrief": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "DIAGNOSTICS",
+                            "AWAITING_APPROVAL",
+                            "AWAITING_PART",
+                            "IN_REPAIR",
+                            "READY",
+                            "ISSUED",
+                            "REFUSED",
+                            "ISSUED_UNREPAIRED"
+                        ]
+                    },
+                    "deviceName": {
+                        "type": "string"
+                    },
+                    "pointName": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "deviceName",
+                    "id",
+                    "number",
+                    "pointName",
+                    "status"
+                ]
+            },
             "PasskeyLabel": {
                 "type": "object",
                 "properties": {
@@ -2353,36 +3830,16 @@
                     "version"
                 ]
             },
-            "StatusChange": {
+            "RequestItemView": {
                 "type": "object",
                 "properties": {
-                    "status": {
+                    "serviceId": {
                         "type": [
                             "string",
                             "null"
                         ],
-                        "enum": [
-                            "NEW",
-                            "IN_PROGRESS",
-                            "DONE",
-                            "CANCELLED"
-                        ]
+                        "format": "uuid"
                     },
-                    "version": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "format": "int64"
-                    }
-                },
-                "required": [
-                    "status"
-                ]
-            },
-            "RequestItemView": {
-                "type": "object",
-                "properties": {
                     "serviceName": {
                         "type": "string"
                     },
@@ -2429,11 +3886,32 @@
                             "null"
                         ]
                     },
+                    "modelId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
                     "modelName": {
                         "type": [
                             "string",
                             "null"
                         ]
+                    },
+                    "source": {
+                        "type": "string",
+                        "enum": [
+                            "SITE",
+                            "TELEGRAM"
+                        ]
+                    },
+                    "orderId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
                     },
                     "items": {
                         "type": "array",
@@ -2461,16 +3939,163 @@
                     "id",
                     "items",
                     "phone",
+                    "source",
                     "status",
                     "statusChangedAt",
                     "totalRub",
                     "version"
                 ]
             },
+            "TrackPoint": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "address",
+                    "name"
+                ]
+            },
+            "TrackStep": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "DIAGNOSTICS",
+                            "AWAITING_APPROVAL",
+                            "AWAITING_PART",
+                            "IN_REPAIR",
+                            "READY",
+                            "ISSUED",
+                            "REFUSED",
+                            "ISSUED_UNREPAIRED"
+                        ]
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "at",
+                    "status"
+                ]
+            },
+            "TrackView": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "deviceName": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "DIAGNOSTICS",
+                            "AWAITING_APPROVAL",
+                            "AWAITING_PART",
+                            "IN_REPAIR",
+                            "READY",
+                            "ISSUED",
+                            "REFUSED",
+                            "ISSUED_UNREPAIRED"
+                        ]
+                    },
+                    "statusChangedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "history": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrackStep"
+                        }
+                    },
+                    "preliminaryRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "agreedRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "dueAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "pickup": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/TrackPoint"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "issuedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "warrantyDays": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "deviceName",
+                    "history",
+                    "number",
+                    "status",
+                    "statusChangedAt"
+                ]
+            },
             "SiteConfig": {
                 "type": "object",
                 "properties": {
                     "yandexMapsKey": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "telegramBot": {
                         "type": [
                             "string",
                             "null"
@@ -2858,6 +4483,119 @@
                     "page",
                     "total",
                     "totalPages"
+                ]
+            },
+            "OrderPage": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderRow"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "items",
+                    "page",
+                    "total",
+                    "totalPages"
+                ]
+            },
+            "OrderRow": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACCEPTED",
+                            "DIAGNOSTICS",
+                            "AWAITING_APPROVAL",
+                            "AWAITING_PART",
+                            "IN_REPAIR",
+                            "READY",
+                            "ISSUED",
+                            "REFUSED",
+                            "ISSUED_UNREPAIRED"
+                        ]
+                    },
+                    "statusChangedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "deviceName": {
+                        "type": "string"
+                    },
+                    "customerName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "customerPhone": {
+                        "type": "string"
+                    },
+                    "pointName": {
+                        "type": "string"
+                    },
+                    "masterId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "masterName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "totalRub": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "dueAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "customerPhone",
+                    "deviceName",
+                    "id",
+                    "number",
+                    "pointName",
+                    "status",
+                    "statusChangedAt",
+                    "totalRub"
                 ]
             },
             "PasskeyDelete": {

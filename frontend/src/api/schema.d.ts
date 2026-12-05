@@ -36,6 +36,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{id}/master": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["master"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["itemPrice"];
+        post?: never;
+        delete: operations["removeItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/diagnosis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["diagnosis"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/models/{id}": {
         parameters: {
             query?: never;
@@ -276,6 +324,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/tracking-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reissueCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["take"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/agree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["agree"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/models": {
         parameters: {
             query?: never;
@@ -286,6 +462,22 @@ export interface paths {
         get: operations["models"];
         put?: never;
         post: operations["createModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/customers/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["lookup"];
         delete?: never;
         options?: never;
         head?: never;
@@ -356,6 +548,22 @@ export interface paths {
         patch: operations["change"];
         trace?: never;
     };
+    "/api/v1/track/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["track"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/site-config": {
         parameters: {
             query?: never;
@@ -379,7 +587,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -475,7 +683,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -491,7 +699,55 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["points"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/masters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["masters"];
         put?: never;
         post?: never;
         delete?: never;
@@ -539,6 +795,114 @@ export interface components {
             visible: boolean;
             /** Format: int64 */
             version: number;
+        };
+        MasterChange: {
+            /** Format: uuid */
+            masterId?: string | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
+        CustomerView: {
+            /** Format: uuid */
+            id: string;
+            phone: string;
+            name?: string | null;
+        };
+        OrderEventView: {
+            /** @enum {string} */
+            type: "CREATED" | "STATUS" | "MASTER" | "ITEMS" | "DIAGNOSIS" | "AGREED" | "ISSUED" | "COMMENT" | "CODE_REISSUED";
+            /** @enum {string|null} */
+            statusFrom?: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED" | null;
+            /** @enum {string|null} */
+            statusTo?: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED" | null;
+            staffName?: string | null;
+            comment?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OrderItemView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            serviceId?: string | null;
+            serviceName: string;
+            /** Format: int32 */
+            catalogPriceRub?: number | null;
+            /** Format: int32 */
+            priceRub?: number | null;
+            fromCatalog: boolean;
+            manualPrice: boolean;
+        };
+        OrderMaster: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        OrderView: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            trackingCode: string;
+            /** @enum {string} */
+            status: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED";
+            /** Format: date-time */
+            statusChangedAt: string;
+            customer: components["schemas"]["CustomerView"];
+            point: components["schemas"]["PointView"];
+            master?: components["schemas"]["OrderMaster"] | null;
+            /** Format: uuid */
+            modelId?: string | null;
+            deviceName: string;
+            imei?: string | null;
+            appearance?: string | null;
+            kit?: string | null;
+            problem: string;
+            diagnosis?: string | null;
+            comment?: string | null;
+            /** Format: date-time */
+            dueAt?: string | null;
+            items: components["schemas"]["OrderItemView"][];
+            /** Format: int32 */
+            totalRub: number;
+            /** Format: int32 */
+            preliminaryRub?: number | null;
+            /** Format: int32 */
+            agreedRub?: number | null;
+            /** Format: date-time */
+            agreedAt?: string | null;
+            agreedByName?: string | null;
+            /** Format: date-time */
+            issuedAt?: string | null;
+            /** Format: int32 */
+            paidRub?: number | null;
+            /** Format: int32 */
+            warrantyDays?: number | null;
+            /** Format: uuid */
+            requestId?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            createdByName: string;
+            history: components["schemas"]["OrderEventView"][];
+            /** Format: int64 */
+            version: number;
+        };
+        PointView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            address: string;
+            phone?: string | null;
+        };
+        ItemPrice: {
+            /** Format: int32 */
+            priceRub?: number | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
+        DiagnosisChange: {
+            diagnosis?: string | null;
+            /** Format: int64 */
+            version?: number | null;
         };
         ModelInput: {
             /** Format: uuid */
@@ -656,8 +1020,8 @@ export interface components {
             mustChangePassword: boolean;
         };
         AuthenticationExtensionsClientOutputObject: {
-            output?: unknown;
             extensionId?: string;
+            output?: unknown;
         };
         AuthenticationExtensionsClientOutputs: {
             outputs?: components["schemas"]["AuthenticationExtensionsClientOutputObject"][];
@@ -787,6 +1151,76 @@ export interface components {
         ResidentKeyRequirement: {
             value?: string;
         };
+        OrderCreate: {
+            phone: string;
+            name?: string | null;
+            /** Format: uuid */
+            pointId: string | null;
+            /** Format: uuid */
+            modelId?: string | null;
+            deviceName?: string | null;
+            serviceIds: string[];
+            problem: string;
+            imei?: string | null;
+            appearance?: string | null;
+            kit?: string | null;
+            comment?: string | null;
+            /** Format: date-time */
+            dueAt?: string | null;
+            /** Format: uuid */
+            requestId?: string | null;
+        };
+        OrderVersion: {
+            /** Format: int64 */
+            version?: number | null;
+        };
+        StatusChange: {
+            /** @enum {string|null} */
+            status: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED" | null;
+            comment?: string | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
+        ItemAdd: {
+            /** Format: uuid */
+            serviceId?: string | null;
+            name?: string | null;
+            /** Format: int32 */
+            priceRub?: number | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
+        IssueForm: {
+            /** Format: int32 */
+            paidRub?: number | null;
+            /** Format: int32 */
+            warrantyDays?: number | null;
+            comment?: string | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
+        CommentAdd: {
+            text: string;
+        };
+        PhoneQuery: {
+            phone: string;
+        };
+        CustomerLookup: {
+            phone: string;
+            customer?: components["schemas"]["CustomerView"] | null;
+            orders: components["schemas"]["OrderBrief"][];
+        };
+        OrderBrief: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED";
+            deviceName: string;
+            pointName: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         PasskeyLabel: {
             label: string;
         };
@@ -809,13 +1243,9 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        StatusChange: {
-            /** @enum {string|null} */
-            status: "NEW" | "IN_PROGRESS" | "DONE" | "CANCELLED" | null;
-            /** Format: int64 */
-            version?: number | null;
-        };
         RequestItemView: {
+            /** Format: uuid */
+            serviceId?: string | null;
             serviceName: string;
             /** Format: int32 */
             priceRub?: number | null;
@@ -828,7 +1258,13 @@ export interface components {
             name?: string | null;
             phone: string;
             comment?: string | null;
+            /** Format: uuid */
+            modelId?: string | null;
             modelName?: string | null;
+            /** @enum {string} */
+            source: "SITE" | "TELEGRAM";
+            /** Format: uuid */
+            orderId?: string | null;
             items: components["schemas"]["RequestItemView"][];
             /** Format: int32 */
             totalRub: number;
@@ -837,8 +1273,42 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        TrackPoint: {
+            name: string;
+            address: string;
+            phone?: string | null;
+        };
+        TrackStep: {
+            /** @enum {string} */
+            status: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED";
+            /** Format: date-time */
+            at: string;
+        };
+        TrackView: {
+            number: string;
+            /** Format: date-time */
+            createdAt: string;
+            deviceName: string;
+            /** @enum {string} */
+            status: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED";
+            /** Format: date-time */
+            statusChangedAt: string;
+            history: components["schemas"]["TrackStep"][];
+            /** Format: int32 */
+            preliminaryRub?: number | null;
+            /** Format: int32 */
+            agreedRub?: number | null;
+            /** Format: date-time */
+            dueAt?: string | null;
+            pickup?: components["schemas"]["TrackPoint"] | null;
+            /** Format: date-time */
+            issuedAt?: string | null;
+            /** Format: int32 */
+            warrantyDays?: number | null;
+        };
         SiteConfig: {
             yandexMapsKey?: string | null;
+            telegramBot?: string | null;
         };
         PublicReview: {
             /** Format: uuid */
@@ -939,6 +1409,37 @@ export interface components {
             /** Format: int64 */
             newCount: number;
         };
+        OrderPage: {
+            items: components["schemas"]["OrderRow"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            totalPages: number;
+            /** Format: int64 */
+            total: number;
+        };
+        OrderRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED";
+            /** Format: date-time */
+            statusChangedAt: string;
+            deviceName: string;
+            customerName?: string | null;
+            customerPhone: string;
+            pointName: string;
+            /** Format: uuid */
+            masterId?: string | null;
+            masterName?: string | null;
+            /** Format: int32 */
+            totalRub: number;
+            /** Format: date-time */
+            dueAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         PasskeyDelete: {
             password?: string | null;
         };
@@ -1020,6 +1521,110 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    master: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    itemPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemPrice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    removeItem: {
+        parameters: {
+            query?: {
+                version?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    diagnosis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiagnosisChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
             };
         };
     };
@@ -1519,6 +2124,235 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: {
+                status?: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED";
+                masterId?: string;
+                free?: boolean;
+                pointId?: string;
+                q?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderPage"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCreate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    reissueCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    take: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    addItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemAdd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentAdd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    agree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderVersion"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
     models: {
         parameters: {
             query: {
@@ -1561,6 +2395,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ModelView"];
+                };
+            };
+        };
+    };
+    lookup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneQuery"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerLookup"];
                 };
             };
         };
@@ -1709,6 +2567,28 @@ export interface operations {
             };
         };
     };
+    track: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrackView"];
+                };
+            };
+        };
+    };
     config: {
         parameters: {
             query?: never;
@@ -1729,7 +2609,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1851,7 +2731,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1871,7 +2751,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 status?: "NEW" | "IN_PROGRESS" | "DONE" | "CANCELLED";
@@ -1890,6 +2770,68 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RequestPage"];
+                };
+            };
+        };
+    };
+    points: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PointView"][];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    masters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderMaster"][];
                 };
             };
         };

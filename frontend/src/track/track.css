@@ -1,0 +1,151 @@
+/* Order tracking page: one column, readable on 375 px, brand shapes only where they mean something. */
+.trk-hd {
+  border-bottom: 1px solid var(--line);
+}
+
+.trk-hd__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+}
+
+.trk-hd__brand,
+.trk-hd__phone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.trk-main {
+  max-width: 640px;
+  padding-top: 28px;
+  padding-bottom: 48px;
+}
+
+.trk {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.trk-number {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.trk-device {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: -14px;
+}
+
+/* Status in plain words with the red slanted bar of the LCD triangle under it. */
+.trk-status {
+  position: relative;
+  font-size: clamp(30px, 8vw, 48px);
+  padding-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+
+.trk-status::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 96px;
+  height: 6px;
+  background: var(--red);
+  transform: skewX(-30deg);
+  transform-origin: left bottom;
+}
+
+.trk-status[data-status='ISSUED']::after,
+.trk-status[data-status='ISSUED_UNREPAIRED']::after {
+  background: var(--ink);
+}
+
+.trk-hint {
+  font-size: 17px;
+  max-width: 44ch;
+}
+
+.trk-facts {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.trk-fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.trk-fact dd {
+  font-weight: 700;
+  text-align: right;
+}
+
+.trk-h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.trk-pickup {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.trk-pickup__name {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.trk-pickup__call {
+  margin-top: 10px;
+}
+
+.trk-history {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.trk-step {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  column-gap: 12px;
+}
+
+/* Marker: the downward triangle of the emblem; the current step is red. */
+.trk-step::before {
+  content: '';
+  grid-row: span 2;
+  width: 12px;
+  height: 10px;
+  margin-top: 7px;
+  background: var(--line);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.trk-step--now::before {
+  background: var(--red);
+}
+
+.trk-step__name {
+  font-weight: 600;
+}
+
+.trk-step--now .trk-step__name {
+  font-weight: 800;
+}
