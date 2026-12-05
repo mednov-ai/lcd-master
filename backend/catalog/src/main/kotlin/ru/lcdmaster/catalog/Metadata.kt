@@ -35,9 +35,4 @@ object Metadata {
         const val PRICE_MIN = 0L
         const val PRICE_MAX = 1_000_000L
     }
-
-    object Validation {
-        const val PRICE_MIN = "validation.price.min"
-        const val PRICE_MAX = "validation.price.max"
-    }
 }

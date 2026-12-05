@@ -1,5 +1,7 @@
 package ru.lcdmaster.orders.dto
 
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
@@ -52,6 +54,32 @@ data class OrderVersion(val version: Long? = null)
 
 /** Master to assign; null removes the master. */
 data class MasterChange(val masterId: UUID? = null, val version: Long? = null)
+
+/** Work to add: a catalog service of the order model (serviceId) or a work typed by hand (name). */
+data class ItemAdd(
+    val serviceId: UUID? = null,
+    @field:Size(max = Metadata.Limits.SERVICE_NAME_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val name: String? = null,
+    /** Price by hand; for a catalog service null keeps the catalog price. */
+    @field:Min(value = Metadata.Limits.PRICE_MIN, message = CommonMetadata.Validation.PRICE_MIN)
+    @field:Max(value = Metadata.Limits.PRICE_MAX, message = CommonMetadata.Validation.PRICE_MAX)
+    val priceRub: Int? = null,
+    val version: Long? = null,
+)
+
+/** New price of a work; null means "price not set yet". */
+data class ItemPrice(
+    @field:Min(value = Metadata.Limits.PRICE_MIN, message = CommonMetadata.Validation.PRICE_MIN)
+    @field:Max(value = Metadata.Limits.PRICE_MAX, message = CommonMetadata.Validation.PRICE_MAX)
+    val priceRub: Int? = null,
+    val version: Long? = null,
+)
+
+data class DiagnosisChange(
+    @field:Size(max = Metadata.Limits.DIAGNOSIS_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val diagnosis: String? = null,
+    val version: Long? = null,
+)
 
 data class PhoneQuery(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)

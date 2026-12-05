@@ -40,6 +40,8 @@ object Metadata {
         const val REQUIRED = "validation.required"
         const val TOO_LONG = "validation.too-long"
         const val TOO_MANY = "validation.too-many"
+        const val PRICE_MIN = "validation.price.min"
+        const val PRICE_MAX = "validation.price.max"
     }
 
     /** Russian phone numbers, stored as +7XXXXXXXXXX (requests, orders). */

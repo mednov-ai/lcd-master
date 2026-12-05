@@ -122,8 +122,8 @@ data class TariffUpdate(
 data class TariffRowInput(
     @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
     val serviceId: UUID?,
-    @field:Min(value = Metadata.Limits.PRICE_MIN, message = Metadata.Validation.PRICE_MIN)
-    @field:Max(value = Metadata.Limits.PRICE_MAX, message = Metadata.Validation.PRICE_MAX)
+    @field:Min(value = Metadata.Limits.PRICE_MIN, message = CommonMetadata.Validation.PRICE_MIN)
+    @field:Max(value = Metadata.Limits.PRICE_MAX, message = CommonMetadata.Validation.PRICE_MAX)
     val priceRub: Int?,
     @field:Size(max = Metadata.Limits.DURATION_MAX, message = CommonMetadata.Validation.TOO_LONG)
     val durationText: String?,

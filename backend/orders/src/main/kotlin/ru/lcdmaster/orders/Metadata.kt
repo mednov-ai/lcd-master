@@ -57,7 +57,8 @@ object Metadata {
         const val COMMENT_MAX = 1000
         const val SERVICE_NAME_MAX = 120
         const val ITEMS_MAX = 30
-        const val PRICE_MAX = 1_000_000
+        const val PRICE_MIN = 0L
+        const val PRICE_MAX = 1_000_000L
         const val WARRANTY_DAYS_MAX = 730
         const val PAST_ORDERS = 10
     }
