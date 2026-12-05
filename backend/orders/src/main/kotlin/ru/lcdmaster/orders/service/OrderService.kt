@@ -9,7 +9,6 @@ import ru.lcdmaster.common.contract.CatalogSnapshots
 import ru.lcdmaster.common.contract.ServiceUsage
 import ru.lcdmaster.common.contract.StaffDirectory
 import ru.lcdmaster.common.error.fieldError
-import ru.lcdmaster.common.error.notFound
 import ru.lcdmaster.common.util.normalizeRussianPhone
 import ru.lcdmaster.dto.PriceSnapshot
 import ru.lcdmaster.orders.Metadata
@@ -36,6 +35,7 @@ class OrderService(
     private val customers: CustomerRepository,
     private val points: ShopPointRepository,
     private val journal: OrderJournal,
+    private val access: OrderAccess,
     private val codes: OrderCodes,
     private val catalog: CatalogSnapshots,
     private val staff: StaffDirectory,
@@ -87,8 +87,8 @@ class OrderService(
     }
 
     @Transactional(readOnly = true)
-    fun get(id: UUID): OrderView {
-        val order = orders.findWithDetailsById(id) ?: notFound(Metadata.Errors.NOT_FOUND)
+    fun get(id: UUID, username: String): OrderView {
+        val order = access.visible(id, access.actor(username))
         return journal.view(order)
     }
 
@@ -109,12 +109,6 @@ class OrderService(
         val existing = customers.findByPhone(phone) ?: return customers.save(Customer(phone, name, clock.instant()))
         if (name != null) existing.name = name
         return existing
-    }
-
-    private fun clean(value: String?): String? {
-        val trimmed = value?.trim()
-        if (trimmed.isNullOrEmpty()) return null
-        return trimmed
     }
 }
 

@@ -13,6 +13,13 @@ import ru.lcdmaster.orders.entity.RepairOrder
 import ru.lcdmaster.orders.entity.RepairOrderItem
 import ru.lcdmaster.orders.entity.ShopPoint
 
+/** Trimmed text, or null for an empty one. */
+internal fun clean(value: String?): String? {
+    val trimmed = value?.trim()
+    if (trimmed.isNullOrEmpty()) return null
+    return trimmed
+}
+
 /** Sum of the order works; a work without a price adds nothing. */
 internal fun RepairOrder.total(): Int = items.sumOf { it.priceRub ?: 0 }
 

@@ -118,4 +118,14 @@ class StaffServiceTest {
         on.fullName = "Here"
         assertEquals("Here", staff.byId(uid(8))!!.name)
     }
+
+    @Test
+    fun `masters to assign are active employees with the master role`() {
+        val ivan = account(uid(1), "ivan", StaffRole.MASTER)
+        val olga = account(uid(2), "olga", StaffRole.SELLER)
+        val anna = account(uid(3), "anna", StaffRole.MASTER, StaffRole.SELLER)
+        val gone = account(uid(4), "gone", StaffRole.MASTER).apply { enabled = false }
+        every { accounts.findAllByOrderByEnabledDescFullNameAsc() } returns listOf(ivan, olga, anna, gone)
+        assertEquals(listOf("ivan", "anna"), staff.withRole(StaffRole.MASTER).map { it.username })
+    }
 }

@@ -28,4 +28,7 @@ interface StaffDirectory {
 
     /** Active employee by id, or null. */
     fun byId(id: UUID): StaffMember?
+
+    /** Active employees with the role, by name: masters to assign to an order. */
+    fun withRole(role: StaffRole): List<StaffMember>
 }

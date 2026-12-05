@@ -47,6 +47,12 @@ data class StatusChange(
     val version: Long? = null,
 )
 
+/** Version of the order the employee saw; a newer order gives a conflict. */
+data class OrderVersion(val version: Long? = null)
+
+/** Master to assign; null removes the master. */
+data class MasterChange(val masterId: UUID? = null, val version: Long? = null)
+
 data class PhoneQuery(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
     @field:Size(max = CommonMetadata.Phone.INPUT_MAX, message = Metadata.Errors.PHONE_INVALID)

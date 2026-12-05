@@ -101,6 +101,16 @@ class StaffService(
         return member(account)
     }
 
+    @Transactional(readOnly = true)
+    override fun withRole(role: StaffRole): List<StaffMember> {
+        val found = mutableListOf<StaffMember>()
+        for (account in accounts.findAllByOrderByEnabledDescFullNameAsc()) {
+            val member = member(account) ?: continue
+            if (role in member.roles) found.add(member)
+        }
+        return found
+    }
+
     private fun member(account: Account): StaffMember? {
         if (!account.enabled) return null
         return StaffMember(account.id!!, account.username, account.fullName, account.roles.toSet())

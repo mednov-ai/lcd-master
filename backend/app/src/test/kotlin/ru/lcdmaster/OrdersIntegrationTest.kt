@@ -136,6 +136,30 @@ class OrdersIntegrationTest : IntegrationTest() {
     }
 
     @Test
+    fun `a master sees free orders and his own, another master gets a refusal`() {
+        val seller = signedIn("order-seller5", "10.30.0.7", StaffRole.SELLER)
+        val form = mapOf("phone" to "89165550005", "pointId" to firstPoint(seller), "deviceName" to "Xiaomi 12",
+            "problem" to "Camera")
+        val id = seller.post("/api/v1/admin/orders", form).json!!["id"].asString()
+        val first = signedIn("order-master5", "10.30.0.8", StaffRole.MASTER)
+        val second = signedIn("order-master6", "10.30.0.9", StaffRole.MASTER)
+        assertEquals(200, second.get("/api/v1/admin/orders/$id").status)
+
+        val taken = first.post("/api/v1/admin/orders/$id/take", mapOf<String, Any>())
+        assertEquals(200, taken.status, taken.body)
+        assertEquals("Name of order-master5", taken.json!!["master"]["name"].asString())
+        assertEquals(403, second.get("/api/v1/admin/orders/$id").status)
+        assertEquals(403, second.post("/api/v1/admin/orders/$id/take", mapOf<String, Any>()).status)
+
+        val masters = seller.get("/api/v1/admin/masters").json!!
+        val secondId = masters.first { it["name"].asString() == "Name of order-master6" }["id"].asString()
+        val moved = seller.put("/api/v1/admin/orders/$id/master", mapOf("masterId" to secondId))
+        assertEquals(200, moved.status, moved.body)
+        assertEquals(200, second.get("/api/v1/admin/orders/$id").status)
+        assertEquals(403, first.get("/api/v1/admin/orders/$id").status)
+    }
+
+    @Test
     fun `every status has a name in messages`() {
         for (status in OrderStatus.entries) {
             assertTrue(messages.has(Metadata.Status.NAME_PREFIX + status.name), status.name)

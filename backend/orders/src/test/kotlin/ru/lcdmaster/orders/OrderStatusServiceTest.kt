@@ -35,6 +35,7 @@ import ru.lcdmaster.orders.entity.RepairOrder
 import ru.lcdmaster.orders.entity.ShopPoint
 import ru.lcdmaster.orders.repo.OrderEventRepository
 import ru.lcdmaster.orders.repo.RepairOrderRepository
+import ru.lcdmaster.orders.service.OrderAccess
 import ru.lcdmaster.orders.service.OrderJournal
 import ru.lcdmaster.orders.service.OrderStatusService
 
@@ -43,7 +44,7 @@ class OrderStatusServiceTest {
     private val orders = mockk<RepairOrderRepository>()
     private val events = mockk<OrderEventRepository>()
     private val staff = mockk<StaffDirectory>()
-    private val service = OrderStatusService(orders, OrderJournal(events), staff, clock)
+    private val service = OrderStatusService(orders, OrderAccess(orders, staff), OrderJournal(events), clock)
 
     private val event = slot<OrderEvent>()
     private val point = ShopPoint("Point", "Address", null, 1).apply { id = uid(1) }
