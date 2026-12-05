@@ -10,7 +10,7 @@ User=lcd
 Group=lcd
 EnvironmentFile=/etc/lcd/lcd.env
 WorkingDirectory=/opt/lcd
-ExecStart=/opt/lcd/jre/bin/java -Xmx256m -XX:+UseSerialGC -XX:MaxMetaspaceSize=128m -Xss512k \
+ExecStart=/opt/lcd/jre/bin/java -Xmx256m -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError -Xss512k \
   -Duser.timezone=Europe/Moscow -jar /opt/lcd/current/lcd.jar
 SuccessExitStatus=143
 Restart=on-failure
