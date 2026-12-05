@@ -1,5 +1,6 @@
 package ru.lcdmaster
 
+import java.util.UUID
 import java.nio.file.Files
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -35,7 +36,7 @@ class RequestsIntegrationTest : IntegrationTest() {
     }
 
     /** Seeded phone services sorted by position: 0 diagnostics, 1 screen, 3 battery. */
-    private fun serviceId(slug: String, row: Int): Long {
+    private fun serviceId(slug: String, row: Int): UUID {
         val id = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(slug)!!.id!!
         return admin.tariffs(id).rows[row].serviceId
     }
@@ -105,10 +106,11 @@ class RequestsIntegrationTest : IntegrationTest() {
         client("10.3.0.6").post("/api/v1/requests", mapOf("phone" to "89165554433", "consent" to true), withCsrf = false)
         val s = staff()
         val item = s.get("/api/v1/admin/requests?status=NEW").json!!["items"].first { it["phone"].asString() == "+79165554433" }
-        val changed = s.patch("/api/v1/admin/requests/${item["id"].asLong()}", mapOf("status" to "IN_PROGRESS", "version" to item["version"].asLong()))
+        val change = mapOf("status" to "IN_PROGRESS", "version" to item["version"].asLong())
+        val changed = s.patch("/api/v1/admin/requests/${item["id"].asString()}", change)
         assertEquals(200, changed.status)
         assertEquals("IN_PROGRESS", changed.json!!["status"].asString())
         val news = s.get("/api/v1/admin/requests?status=NEW").json!!["items"]
-        assertTrue(news.none { it["id"].asLong() == item["id"].asLong() })
+        assertTrue(news.none { it["id"].asString() == item["id"].asString() })
     }
 }

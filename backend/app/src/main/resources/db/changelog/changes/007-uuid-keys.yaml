@@ -1,0 +1,160 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-uuid-keys
+      author: lcd-master
+      context: schema
+      comment: >
+        Integer keys become UUID (AGENTS.md, 05.12.2026). Existing rows get random UUIDs, links are
+        carried over through the old integer ids. New rows get UUID v7 from Hibernate.
+        SQL here is limited to subselects that copy links: agreed exception for data transfer.
+      changes:
+        # 1. New key column in every table, filled for existing rows.
+        - addColumn: { tableName: brand, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: device_model, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: model_alias, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: repair_service, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: model_price, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: favorite_model, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: account, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: auth_attempt, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: review, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: repair_request, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        - addColumn: { tableName: repair_request_item, columns: [ { column: { name: uid, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { nullable: false } } } ] }
+        # 2. Links: new UUID column filled from the parent row with the same integer id.
+        - addColumn: { tableName: device_model, columns: [ { column: { name: brand_id_uid, type: uuid } } ] }
+        - update:
+            tableName: device_model
+            columns:
+              - column: { name: brand_id_uid, valueComputed: "(select p.uid from brand p where p.id = device_model.brand_id)" }
+        - addColumn: { tableName: model_alias, columns: [ { column: { name: model_id_uid, type: uuid } } ] }
+        - update:
+            tableName: model_alias
+            columns:
+              - column: { name: model_id_uid, valueComputed: "(select p.uid from device_model p where p.id = model_alias.model_id)" }
+        - addColumn: { tableName: model_price, columns: [ { column: { name: model_id_uid, type: uuid } } ] }
+        - update:
+            tableName: model_price
+            columns:
+              - column: { name: model_id_uid, valueComputed: "(select p.uid from device_model p where p.id = model_price.model_id)" }
+        - addColumn: { tableName: model_price, columns: [ { column: { name: service_id_uid, type: uuid } } ] }
+        - update:
+            tableName: model_price
+            columns:
+              - column: { name: service_id_uid, valueComputed: "(select p.uid from repair_service p where p.id = model_price.service_id)" }
+        - addColumn: { tableName: favorite_model, columns: [ { column: { name: model_id_uid, type: uuid } } ] }
+        - update:
+            tableName: favorite_model
+            columns:
+              - column: { name: model_id_uid, valueComputed: "(select p.uid from device_model p where p.id = favorite_model.model_id)" }
+        - addColumn: { tableName: repair_request, columns: [ { column: { name: model_id_uid, type: uuid } } ] }
+        - update:
+            tableName: repair_request
+            columns:
+              - column: { name: model_id_uid, valueComputed: "(select p.uid from device_model p where p.id = repair_request.model_id)" }
+        - addColumn: { tableName: repair_request_item, columns: [ { column: { name: service_id_uid, type: uuid } } ] }
+        - update:
+            tableName: repair_request_item
+            columns:
+              - column: { name: service_id_uid, valueComputed: "(select p.uid from repair_service p where p.id = repair_request_item.service_id)" }
+        - addColumn: { tableName: repair_request_item, columns: [ { column: { name: request_id_uid, type: uuid } } ] }
+        - update:
+            tableName: repair_request_item
+            columns:
+              - column: { name: request_id_uid, valueComputed: "(select p.uid from repair_request p where p.id = repair_request_item.request_id)" }
+        - addColumn: { tableName: account_role, columns: [ { column: { name: account_id_uid, type: uuid } } ] }
+        - update:
+            tableName: account_role
+            columns:
+              - column: { name: account_id_uid, valueComputed: "(select p.uid from account p where p.id = account_role.account_id)" }
+        # 3. Old foreign keys go first, then the integer columns (their keys, unique constraints and indexes go with them).
+        - dropForeignKeyConstraint: { baseTableName: device_model, constraintName: fk_model_brand }
+        - dropForeignKeyConstraint: { baseTableName: model_alias, constraintName: fk_alias_model }
+        - dropForeignKeyConstraint: { baseTableName: model_price, constraintName: fk_price_model }
+        - dropForeignKeyConstraint: { baseTableName: model_price, constraintName: fk_price_service }
+        - dropForeignKeyConstraint: { baseTableName: favorite_model, constraintName: fk_favorite_model }
+        - dropForeignKeyConstraint: { baseTableName: repair_request_item, constraintName: fk_item_request }
+        - dropForeignKeyConstraint: { baseTableName: account_role, constraintName: fk_account_role_account }
+        - dropColumn: { tableName: device_model, columnName: brand_id }
+        - renameColumn: { tableName: device_model, oldColumnName: brand_id_uid, newColumnName: brand_id }
+        - dropColumn: { tableName: model_alias, columnName: model_id }
+        - renameColumn: { tableName: model_alias, oldColumnName: model_id_uid, newColumnName: model_id }
+        - dropColumn: { tableName: model_price, columnName: model_id }
+        - renameColumn: { tableName: model_price, oldColumnName: model_id_uid, newColumnName: model_id }
+        - dropColumn: { tableName: model_price, columnName: service_id }
+        - renameColumn: { tableName: model_price, oldColumnName: service_id_uid, newColumnName: service_id }
+        - dropColumn: { tableName: favorite_model, columnName: model_id }
+        - renameColumn: { tableName: favorite_model, oldColumnName: model_id_uid, newColumnName: model_id }
+        - dropColumn: { tableName: repair_request, columnName: model_id }
+        - renameColumn: { tableName: repair_request, oldColumnName: model_id_uid, newColumnName: model_id }
+        - dropColumn: { tableName: repair_request_item, columnName: service_id }
+        - renameColumn: { tableName: repair_request_item, oldColumnName: service_id_uid, newColumnName: service_id }
+        - dropColumn: { tableName: repair_request_item, columnName: request_id }
+        - renameColumn: { tableName: repair_request_item, oldColumnName: request_id_uid, newColumnName: request_id }
+        - dropColumn: { tableName: account_role, columnName: account_id }
+        - renameColumn: { tableName: account_role, oldColumnName: account_id_uid, newColumnName: account_id }
+        - dropColumn: { tableName: brand, columnName: id }
+        - renameColumn: { tableName: brand, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: brand, columnName: id }
+        - addPrimaryKey: { tableName: brand, columnNames: id, constraintName: pk_brand }
+        - dropColumn: { tableName: device_model, columnName: id }
+        - renameColumn: { tableName: device_model, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: device_model, columnName: id }
+        - addPrimaryKey: { tableName: device_model, columnNames: id, constraintName: pk_device_model }
+        - dropColumn: { tableName: model_alias, columnName: id }
+        - renameColumn: { tableName: model_alias, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: model_alias, columnName: id }
+        - addPrimaryKey: { tableName: model_alias, columnNames: id, constraintName: pk_model_alias }
+        - dropColumn: { tableName: repair_service, columnName: id }
+        - renameColumn: { tableName: repair_service, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: repair_service, columnName: id }
+        - addPrimaryKey: { tableName: repair_service, columnNames: id, constraintName: pk_repair_service }
+        - dropColumn: { tableName: model_price, columnName: id }
+        - renameColumn: { tableName: model_price, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: model_price, columnName: id }
+        - addPrimaryKey: { tableName: model_price, columnNames: id, constraintName: pk_model_price }
+        - dropColumn: { tableName: favorite_model, columnName: id }
+        - renameColumn: { tableName: favorite_model, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: favorite_model, columnName: id }
+        - addPrimaryKey: { tableName: favorite_model, columnNames: id, constraintName: pk_favorite_model }
+        - dropColumn: { tableName: account, columnName: id }
+        - renameColumn: { tableName: account, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: account, columnName: id }
+        - addPrimaryKey: { tableName: account, columnNames: id, constraintName: pk_account }
+        - dropColumn: { tableName: auth_attempt, columnName: id }
+        - renameColumn: { tableName: auth_attempt, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: auth_attempt, columnName: id }
+        - addPrimaryKey: { tableName: auth_attempt, columnNames: id, constraintName: pk_auth_attempt }
+        - dropColumn: { tableName: review, columnName: id }
+        - renameColumn: { tableName: review, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: review, columnName: id }
+        - addPrimaryKey: { tableName: review, columnNames: id, constraintName: pk_review }
+        - dropColumn: { tableName: repair_request, columnName: id }
+        - renameColumn: { tableName: repair_request, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: repair_request, columnName: id }
+        - addPrimaryKey: { tableName: repair_request, columnNames: id, constraintName: pk_repair_request }
+        - dropColumn: { tableName: repair_request_item, columnName: id }
+        - renameColumn: { tableName: repair_request_item, oldColumnName: uid, newColumnName: id }
+        - dropDefaultValue: { tableName: repair_request_item, columnName: id }
+        - addPrimaryKey: { tableName: repair_request_item, columnNames: id, constraintName: pk_repair_request_item }
+        # 4. Constraints and indexes that included the dropped columns.
+        - addNotNullConstraint: { tableName: device_model, columnName: brand_id, columnDataType: uuid }
+        - addNotNullConstraint: { tableName: model_alias, columnName: model_id, columnDataType: uuid }
+        - addNotNullConstraint: { tableName: model_price, columnName: model_id, columnDataType: uuid }
+        - addNotNullConstraint: { tableName: model_price, columnName: service_id, columnDataType: uuid }
+        - addNotNullConstraint: { tableName: favorite_model, columnName: model_id, columnDataType: uuid }
+        - addNotNullConstraint: { tableName: repair_request_item, columnName: request_id, columnDataType: uuid }
+        - addNotNullConstraint: { tableName: account_role, columnName: account_id, columnDataType: uuid }
+        - addForeignKeyConstraint: { baseTableName: device_model, baseColumnNames: brand_id, constraintName: fk_model_brand, referencedTableName: brand, referencedColumnNames: id }
+        - addForeignKeyConstraint: { baseTableName: model_alias, baseColumnNames: model_id, constraintName: fk_alias_model, referencedTableName: device_model, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { baseTableName: model_price, baseColumnNames: model_id, constraintName: fk_price_model, referencedTableName: device_model, referencedColumnNames: id }
+        - addForeignKeyConstraint: { baseTableName: model_price, baseColumnNames: service_id, constraintName: fk_price_service, referencedTableName: repair_service, referencedColumnNames: id }
+        - addForeignKeyConstraint: { baseTableName: favorite_model, baseColumnNames: model_id, constraintName: fk_favorite_model, referencedTableName: device_model, referencedColumnNames: id }
+        - addForeignKeyConstraint: { baseTableName: repair_request_item, baseColumnNames: request_id, constraintName: fk_item_request, referencedTableName: repair_request, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { baseTableName: account_role, baseColumnNames: account_id, constraintName: fk_account_role_account, referencedTableName: account, referencedColumnNames: id, onDelete: CASCADE }
+        - addUniqueConstraint: { tableName: device_model, columnNames: "brand_id, name", constraintName: uq_model_brand_name }
+        - addUniqueConstraint: { tableName: model_alias, columnNames: "model_id, alias", constraintName: uq_alias_model_alias }
+        - addUniqueConstraint: { tableName: model_price, columnNames: "model_id, service_id", constraintName: uq_price_model_service }
+        - addUniqueConstraint: { tableName: favorite_model, columnNames: model_id, constraintName: uq_favorite_model }
+        - addPrimaryKey: { tableName: account_role, columnNames: "account_id, role", constraintName: pk_account_role }
+        - createIndex: { tableName: model_price, indexName: ix_price_service, columns: [ { column: { name: service_id } } ] }
+        - createIndex: { tableName: repair_request_item, indexName: ix_item_service, columns: [ { column: { name: service_id } } ] }

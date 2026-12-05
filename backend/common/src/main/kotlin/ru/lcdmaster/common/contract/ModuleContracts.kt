@@ -2,20 +2,21 @@ package ru.lcdmaster.common.contract
 
 import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.dto.PriceSnapshot
+import java.util.UUID
 
 /** Implemented by the catalog module, used by the requests module. */
 interface CatalogSnapshots {
     /** Visible model by slug and the selected visible services with current prices. */
-    fun snapshot(modelSlug: String, serviceIds: List<Long>): PriceSnapshot
+    fun snapshot(modelSlug: String, serviceIds: List<UUID>): PriceSnapshot
 }
 
 /** Implemented by modules that reference repair services; a used service cannot be deleted. */
 fun interface ServiceUsage {
-    fun isServiceUsed(serviceId: Long): Boolean
+    fun isServiceUsed(serviceId: UUID): Boolean
 }
 
 /** Employee as other modules see it: for history records and the master of an order. */
-data class StaffMember(val id: Long, val username: String, val name: String, val roles: Set<StaffRole>)
+data class StaffMember(val id: UUID, val username: String, val name: String, val roles: Set<StaffRole>)
 
 /** Implemented by the identity module. */
 interface StaffDirectory {
@@ -23,5 +24,5 @@ interface StaffDirectory {
     fun byUsername(username: String): StaffMember?
 
     /** Active employee by id, or null. */
-    fun byId(id: Long): StaffMember?
+    fun byId(id: UUID): StaffMember?
 }

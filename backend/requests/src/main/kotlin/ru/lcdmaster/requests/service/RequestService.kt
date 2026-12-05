@@ -26,6 +26,7 @@ import ru.lcdmaster.requests.dto.RequestPage
 import ru.lcdmaster.requests.dto.RequestView
 import ru.lcdmaster.requests.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
+import java.util.UUID
 
 @Service
 class RequestService(
@@ -81,7 +82,7 @@ class RequestService(
     }
 
     @Transactional
-    fun changeStatus(id: Long, status: RequestStatus, version: Long?): RequestView {
+    fun changeStatus(id: UUID, status: RequestStatus, version: Long?): RequestView {
         val request = requests.findById(id).orElse(null) ?: notFound(Metadata.Errors.NOT_FOUND)
         if (version != null && version != request.version)
             conflict(CommonMetadata.Errors.STALE)
@@ -111,5 +112,5 @@ class RequestService(
 @Service
 class RequestServiceUsage(private val items: RepairRequestItemRepository) : ServiceUsage {
     @Transactional(readOnly = true)
-    override fun isServiceUsed(serviceId: Long) = items.existsByServiceId(serviceId)
+    override fun isServiceUsed(serviceId: UUID) = items.existsByServiceId(serviceId)
 }

@@ -5,6 +5,7 @@ import ru.lcdmaster.common.Metadata as CommonMetadata
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 data class SourceView(
     val orgId: String,
@@ -17,7 +18,7 @@ data class SourceView(
 )
 
 data class PublicReview(
-    val id: Long,
+    val id: UUID,
     val orgId: String,
     val author: String,
     val date: LocalDate,
@@ -28,7 +29,7 @@ data class PublicReview(
 data class ReviewsView(val sources: List<SourceView>, val reviews: List<PublicReview>)
 
 data class AdminReview(
-    val id: Long,
+    val id: UUID,
     val orgId: String,
     val author: String,
     val date: LocalDate,

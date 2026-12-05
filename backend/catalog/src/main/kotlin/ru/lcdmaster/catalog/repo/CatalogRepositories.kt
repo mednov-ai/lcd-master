@@ -9,8 +9,9 @@ import ru.lcdmaster.catalog.entity.FavoriteModel
 import ru.lcdmaster.catalog.entity.ModelPrice
 import ru.lcdmaster.catalog.entity.RepairService
 import ru.lcdmaster.common.entity.DeviceType
+import java.util.UUID
 
-interface BrandRepository : JpaRepository<Brand, Long> {
+interface BrandRepository : JpaRepository<Brand, UUID> {
     fun findAllByOrderBySortAscNameAsc(): List<Brand>
 
     fun findAllByVisibleTrueOrderBySortAscNameAsc(): List<Brand>
@@ -18,30 +19,30 @@ interface BrandRepository : JpaRepository<Brand, Long> {
     fun findByNameIgnoreCase(name: String): Brand?
 }
 
-interface DeviceModelRepository : JpaRepository<DeviceModel, Long> {
+interface DeviceModelRepository : JpaRepository<DeviceModel, UUID> {
     @EntityGraph(attributePaths = ["brand", "aliases"])
     fun findAllByVisibleTrueAndBrandVisibleTrueOrderBySortAscNameAsc(): List<DeviceModel>
 
     @EntityGraph(attributePaths = ["brand", "aliases"])
-    fun findAllByBrandIdOrderBySortAscNameAsc(brandId: Long): List<DeviceModel>
+    fun findAllByBrandIdOrderBySortAscNameAsc(brandId: UUID): List<DeviceModel>
 
     @EntityGraph(attributePaths = ["brand", "aliases"])
-    fun findWithAliasesById(id: Long): DeviceModel?
+    fun findWithAliasesById(id: UUID): DeviceModel?
 
     @EntityGraph(attributePaths = ["brand"])
     fun findBySlugAndVisibleTrueAndBrandVisibleTrue(slug: String): DeviceModel?
 
     @EntityGraph(attributePaths = ["brand"])
-    fun findAllByIdIn(ids: Collection<Long>): List<DeviceModel>
+    fun findAllByIdIn(ids: Collection<UUID>): List<DeviceModel>
 
-    fun existsByBrandId(brandId: Long): Boolean
+    fun existsByBrandId(brandId: UUID): Boolean
 
-    fun findByBrandIdAndNameIgnoreCase(brandId: Long, name: String): DeviceModel?
+    fun findByBrandIdAndNameIgnoreCase(brandId: UUID, name: String): DeviceModel?
 
     fun existsBySlug(slug: String): Boolean
 }
 
-interface RepairServiceRepository : JpaRepository<RepairService, Long> {
+interface RepairServiceRepository : JpaRepository<RepairService, UUID> {
     fun findAllByDeviceTypeOrderBySortAscNameAsc(type: DeviceType): List<RepairService>
 
     fun findAllByDeviceTypeAndVisibleTrueOrderBySortAscNameAsc(type: DeviceType): List<RepairService>
@@ -49,11 +50,11 @@ interface RepairServiceRepository : JpaRepository<RepairService, Long> {
     fun findByDeviceTypeAndNameIgnoreCase(type: DeviceType, name: String): RepairService?
 }
 
-interface ModelPriceRepository : JpaRepository<ModelPrice, Long> {
+interface ModelPriceRepository : JpaRepository<ModelPrice, UUID> {
     @EntityGraph(attributePaths = ["service"])
-    fun findAllByModelId(modelId: Long): List<ModelPrice>
+    fun findAllByModelId(modelId: UUID): List<ModelPrice>
 
-    fun existsByServiceId(serviceId: Long): Boolean
+    fun existsByServiceId(serviceId: UUID): Boolean
 
     fun countByDemoTrue(): Long
 
@@ -62,7 +63,7 @@ interface ModelPriceRepository : JpaRepository<ModelPrice, Long> {
     fun countShownDemoPrices(): Long
 }
 
-interface FavoriteModelRepository : JpaRepository<FavoriteModel, Long> {
+interface FavoriteModelRepository : JpaRepository<FavoriteModel, UUID> {
     @EntityGraph(attributePaths = ["model", "model.brand"])
     fun findAllByOrderByPositionAsc(): List<FavoriteModel>
 }

@@ -1,5 +1,6 @@
 package ru.lcdmaster
 
+import java.util.UUID
 import java.time.Instant
 import java.util.concurrent.Callable
 import java.util.concurrent.CyclicBarrier
@@ -30,7 +31,7 @@ class StaffIntegrationTest : IntegrationTest() {
     private val password = "Correct-horse-42"
     private var address = 0
 
-    private val paused = mutableListOf<Long>()
+    private val paused = mutableListOf<UUID>()
 
     /** Every test builds its own set of administrators; accounts of other test classes are paused meanwhile. */
     @BeforeEach
@@ -114,7 +115,8 @@ class StaffIntegrationTest : IntegrationTest() {
 
         assertEquals(200, seller.get("/api/v1/admin/brands").status)
         assertEquals(200, master.get("/api/v1/admin/brands").status)
-        val sheet = seller.get("/api/v1/admin/models?brandId=1").json!![0]["id"].asLong()
+        val brand = seller.get("/api/v1/admin/brands").json!![0]["id"].asString()
+        val sheet = seller.get("/api/v1/admin/models?brandId=$brand").json!![0]["id"].asString()
         val save = seller.put("/api/v1/admin/models/$sheet/tariffs", mapOf("rows" to emptyList<Any>()))
         assertEquals(403, save.status)
         assertEquals("error.access-denied", save.json!!["code"].asString())

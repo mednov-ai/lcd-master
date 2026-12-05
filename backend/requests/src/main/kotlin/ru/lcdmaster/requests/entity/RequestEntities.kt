@@ -7,7 +7,6 @@ import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
@@ -16,6 +15,8 @@ import jakarta.persistence.OrderBy
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import java.time.Instant
+import org.hibernate.annotations.UuidGenerator
+import java.util.UUID
 
 enum class RequestStatus { NEW, IN_PROGRESS, DONE, CANCELLED }
 
@@ -25,11 +26,11 @@ class RepairRequest(
     @Column(name = "phone", nullable = false) var phone: String,
     @Column(name = "customer_name") var customerName: String?,
     @Column(name = "comment") var comment: String?,
-    @Column(name = "model_id") var modelId: Long?,
+    @Column(name = "model_id") var modelId: UUID?,
     @Column(name = "model_name") var modelName: String?,
     @Column(name = "created_at", nullable = false) var createdAt: Instant,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0
 
     @Enumerated(EnumType.STRING) @Column(nullable = false) var status: RequestStatus = RequestStatus.NEW
@@ -46,10 +47,10 @@ class RepairRequest(
 @Table(name = "repair_request_item")
 class RepairRequestItem(
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "request_id") var request: RepairRequest,
-    @Column(name = "service_id") var serviceId: Long?,
+    @Column(name = "service_id") var serviceId: UUID?,
     @Column(name = "service_name", nullable = false) var serviceName: String,
     @Column(name = "price_rub") var priceRub: Int?,
     @Column(nullable = false) var position: Int,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
 }

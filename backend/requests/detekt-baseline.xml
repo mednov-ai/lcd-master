@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>MaxLineLength:RequestDtos.kt:RequestPage</ID>
-    <ID>MaxLineLength:RequestServiceTest.kt:RequestServiceTest$service.submit(RequestForm(phone = "89161234567", modelSlug = "apple-iphone-13", serviceIds = listOf(2), consent = true), "1.1.1.1")</ID>
     <ID>WildcardImport:RequestControllers.kt:import ru.lcdmaster.requests.dto.*</ID>
   </CurrentIssues>
 </SmellBaseline>

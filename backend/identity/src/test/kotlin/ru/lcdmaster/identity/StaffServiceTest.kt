@@ -8,6 +8,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Optional
+import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -32,11 +33,11 @@ class StaffServiceTest {
 
     init {
         every { encoder.encode(any()) } answers { "HASH:" + firstArg<String>() }
-        every { accounts.save(any<Account>()) } answers { firstArg<Account>().also { it.id = it.id ?: 7 } }
+        every { accounts.save(any<Account>()) } answers { firstArg<Account>().also { it.id = it.id ?: uid(7) } }
         every { accounts.saveAndFlush(any<Account>()) } answers { firstArg() }
     }
 
-    private fun account(id: Long, username: String, vararg roles: StaffRole): Account {
+    private fun account(id: UUID, username: String, vararg roles: StaffRole): Account {
         val account = Account(username, "HASH", clock.instant(), clock.instant())
         account.id = id
         account.roles = roles.toMutableSet()
@@ -48,7 +49,7 @@ class StaffServiceTest {
     fun `new employee gets roles and must change the temporary password`() {
         every { accounts.existsByUsernameIgnoreCase("olga") } returns false
         val saved = slot<Account>()
-        every { accounts.save(capture(saved)) } answers { saved.captured.also { it.id = 3 } }
+        every { accounts.save(capture(saved)) } answers { saved.captured.also { it.id = uid(3) } }
         val view = staff.create(StaffCreate(" olga ", "Olga", setOf(StaffRole.SELLER, StaffRole.MASTER), "Temp-pass-1"))
         assertEquals("olga", saved.captured.username)
         assertEquals("HASH:Temp-pass-1", saved.captured.passwordHash)
@@ -67,40 +68,42 @@ class StaffServiceTest {
 
     @Test
     fun `role change ends the employee sessions, a name change does not`() {
-        val seller = account(5, "sveta", StaffRole.SELLER)
-        staff.update(5, StaffUpdate("Svetlana", setOf(StaffRole.SELLER), true))
+        val seller = account(uid(5), "sveta", StaffRole.SELLER)
+        staff.update(uid(5), StaffUpdate("Svetlana", setOf(StaffRole.SELLER), true))
         verify(exactly = 0) { sessions.revoke(any(), any()) }
-        staff.update(5, StaffUpdate("Svetlana", setOf(StaffRole.SELLER, StaffRole.MASTER), true))
+        staff.update(uid(5), StaffUpdate("Svetlana", setOf(StaffRole.SELLER, StaffRole.MASTER), true))
         verify(exactly = 1) { sessions.revoke("sveta", null) }
         assertEquals(setOf(StaffRole.SELLER, StaffRole.MASTER), seller.roles)
     }
 
     @Test
     fun `the last active administrator keeps the role and stays enabled`() {
-        val admin = account(1, "boss", StaffRole.ADMIN)
+        val admin = account(uid(1), "boss", StaffRole.ADMIN)
         every { accounts.lockActiveWithRole(StaffRole.ADMIN) } returns listOf(admin)
         val dropRole = assertThrows<ApiException> {
-            staff.update(1, StaffUpdate("Boss", setOf(StaffRole.SELLER), true))
+            staff.update(uid(1), StaffUpdate("Boss", setOf(StaffRole.SELLER), true))
         }
         assertEquals(Metadata.Errors.STAFF_LAST_ADMIN, dropRole.fields["roles"])
-        val disable = assertThrows<ApiException> { staff.update(1, StaffUpdate("Boss", setOf(StaffRole.ADMIN), false)) }
+        val disable = assertThrows<ApiException> {
+            staff.update(uid(1), StaffUpdate("Boss", setOf(StaffRole.ADMIN), false))
+        }
         assertEquals(Metadata.Errors.STAFF_LAST_ADMIN, disable.fields["enabled"])
         assertEquals(setOf(StaffRole.ADMIN), admin.roles)
     }
 
     @Test
     fun `an administrator may step down when another one remains`() {
-        val first = account(1, "boss", StaffRole.ADMIN)
-        val second = account(2, "deputy", StaffRole.ADMIN)
+        val first = account(uid(1), "boss", StaffRole.ADMIN)
+        val second = account(uid(2), "deputy", StaffRole.ADMIN)
         every { accounts.lockActiveWithRole(StaffRole.ADMIN) } returns listOf(first, second)
-        staff.update(1, StaffUpdate("Boss", setOf(StaffRole.MASTER), true))
+        staff.update(uid(1), StaffUpdate("Boss", setOf(StaffRole.MASTER), true))
         assertEquals(setOf(StaffRole.MASTER), first.roles)
     }
 
     @Test
     fun `password reset makes it temporary and ends all sessions`() {
-        val master = account(4, "ivan", StaffRole.MASTER)
-        staff.resetPassword(4, "Temp-pass-2")
+        val master = account(uid(4), "ivan", StaffRole.MASTER)
+        staff.resetPassword(uid(4), "Temp-pass-2")
         assertEquals("HASH:Temp-pass-2", master.passwordHash)
         assertTrue(master.mustChangePassword)
         verify { sessions.revoke("ivan", null) }
@@ -108,11 +111,11 @@ class StaffServiceTest {
 
     @Test
     fun `directory hides disabled employees`() {
-        val off = account(9, "gone", StaffRole.SELLER)
+        val off = account(uid(9), "gone", StaffRole.SELLER)
         off.enabled = false
-        assertNull(staff.byId(9))
-        val on = account(8, "here", StaffRole.SELLER)
+        assertNull(staff.byId(uid(9)))
+        val on = account(uid(8), "here", StaffRole.SELLER)
         on.fullName = "Here"
-        assertEquals("Here", staff.byId(8)!!.name)
+        assertEquals("Here", staff.byId(uid(8))!!.name)
     }
 }

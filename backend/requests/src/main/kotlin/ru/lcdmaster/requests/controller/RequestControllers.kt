@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController
 import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.service.RequestService
 import ru.lcdmaster.common.Metadata as CommonMetadata
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/requests")
@@ -35,6 +36,6 @@ class AdminRequestController(private val requests: RequestService) {
         requests.list(status, page)
 
     @PatchMapping("/{id}")
-    fun change(@PathVariable id: Long, @Valid @RequestBody body: StatusChange) =
+    fun change(@PathVariable id: UUID, @Valid @RequestBody body: StatusChange) =
         requests.changeStatus(id, body.status!!, body.version)
 }

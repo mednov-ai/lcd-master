@@ -18,6 +18,7 @@ import ru.lcdmaster.reviews.entity.Review
 import ru.lcdmaster.reviews.repo.ReviewRepository
 import ru.lcdmaster.reviews.repo.ReviewSourceRepository
 import ru.lcdmaster.reviews.Metadata
+import java.util.UUID
 
 @Service
 @Transactional(readOnly = true)
@@ -48,7 +49,7 @@ class ReviewsService(
     }
 
     @Transactional
-    fun setHidden(id: Long, change: ReviewVisibility): AdminReview {
+    fun setHidden(id: UUID, change: ReviewVisibility): AdminReview {
         val review = reviews.findById(id).orElseGet { notFound(Metadata.Errors.NOT_FOUND) }
         if (review.version != change.version) stale()
         review.hidden = change.hidden!!

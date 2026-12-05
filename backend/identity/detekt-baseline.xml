@@ -4,7 +4,6 @@
   <CurrentIssues>
     <ID>MaxLineLength:AuthControllers.kt:SecurityController$@PostMapping("/passkeys/options") fun options</ID>
     <ID>MaxLineLength:AuthService.kt:AuthService$fun</ID>
-    <ID>MaxLineLength:AuthService.kt:AuthService$val options = relying.createCredentialRequestOptions(ImmutablePublicKeyCredentialRequestOptionsRequest(token(username)))</ID>
     <ID>MaxLineLength:BootstrapAdmin.kt:AdminBootstrapper$*</ID>
     <ID>MaxLineLength:IdentityServicesTest.kt:IdentityServicesTest$val row = WebAuthnCredentialRow("c1", "other", "public-key", byteArrayOf(1), 0, true, false, false, null, null, null, "x", clock.instant(), clock.instant())</ID>
     <ID>MaxLineLength:IdentityServicesTest.kt:IdentityServicesTest$val row = WebAuthnCredentialRow("c1", "u1", "public-key", byteArrayOf(1), 0, true, false, false, null, null, null, "Phone", clock.instant(), clock.instant())</ID>

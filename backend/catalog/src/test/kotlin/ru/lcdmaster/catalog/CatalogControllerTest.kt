@@ -34,7 +34,7 @@ class CatalogControllerTest(@Autowired val mvc: MockMvc) {
     fun `prices return null for price on request`() {
         every { catalog.prices("apple-iphone-13") } returns ModelPricesView(
             "apple-iphone-13", "iPhone 13", "Apple", false,
-            listOf(PublicPrice(1, "Screen", null, null, false)),
+            listOf(PublicPrice(uid(1), "Screen", null, null, false)),
         )
         mvc.get("/api/v1/models/apple-iphone-13/prices").andExpect {
             status { isOk() }

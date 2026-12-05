@@ -3,13 +3,14 @@ package ru.lcdmaster.reviews.entity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import org.hibernate.annotations.UuidGenerator
+import java.util.UUID
 
 /** One Yandex Maps organization (shop point) and its latest rating figures. */
 @Entity
@@ -38,7 +39,7 @@ class Review(
     @Column(name = "stars", nullable = false, precision = 2, scale = 1) var stars: BigDecimal,
     @Column(name = "fetched_at", nullable = false) var fetchedAt: Instant,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Column(name = "hidden", nullable = false) var hidden: Boolean = false
     @Version var version: Long = 0
 }

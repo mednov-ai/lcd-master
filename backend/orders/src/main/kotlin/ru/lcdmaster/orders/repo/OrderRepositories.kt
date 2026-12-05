@@ -35,7 +35,7 @@ interface RepairOrderRepository : JpaRepository<RepairOrder, UUID>, JpaSpecifica
 }
 
 interface RepairOrderItemRepository : JpaRepository<RepairOrderItem, UUID> {
-    fun existsByServiceId(serviceId: Long): Boolean
+    fun existsByServiceId(serviceId: UUID): Boolean
 }
 
 interface OrderEventRepository : JpaRepository<OrderEvent, UUID> {

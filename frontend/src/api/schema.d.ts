@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/admin/staff/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/services/{id}": {
         parameters: {
             query?: never;
@@ -164,6 +180,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/services": {
         parameters: {
             query?: never;
@@ -203,7 +251,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post: operations["register"];
         delete?: never;
@@ -331,7 +379,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -427,7 +475,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -443,7 +491,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -456,6 +504,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        StaffUpdate: {
+            name: string;
+            roles: ("ADMIN" | "MASTER" | "SELLER")[] | null;
+            enabled: boolean | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
+        StaffView: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            name: string;
+            roles: ("ADMIN" | "MASTER" | "SELLER")[];
+            enabled: boolean;
+            mustChangePassword: boolean;
+            /** Format: int64 */
+            version: number;
+        };
         ServiceInput: {
             name: string;
             /** Format: int32 */
@@ -465,8 +531,8 @@ export interface components {
             version?: number | null;
         };
         ServiceView: {
-            /** Format: int64 */
-            id: number;
+            /** Format: uuid */
+            id: string;
             name: string;
             /** Format: int32 */
             sort: number;
@@ -475,8 +541,8 @@ export interface components {
             version: number;
         };
         ModelInput: {
-            /** Format: int64 */
-            brandId: number;
+            /** Format: uuid */
+            brandId: string | null;
             name: string;
             /** Format: int32 */
             sort: number;
@@ -486,10 +552,10 @@ export interface components {
             version?: number | null;
         };
         ModelView: {
-            /** Format: int64 */
-            id: number;
-            /** Format: int64 */
-            brandId: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            brandId: string;
             brandName: string;
             name: string;
             slug: string;
@@ -501,8 +567,8 @@ export interface components {
             version: number;
         };
         TariffRowInput: {
-            /** Format: int64 */
-            serviceId: number;
+            /** Format: uuid */
+            serviceId: string | null;
             /** Format: int32 */
             priceRub?: number | null;
             durationText?: string | null;
@@ -511,11 +577,11 @@ export interface components {
             version?: number | null;
         };
         TariffUpdate: {
-            rows: components["schemas"]["TariffRowInput"][];
+            rows: components["schemas"]["TariffRowInput"][] | null;
         };
         TariffRow: {
-            /** Format: int64 */
-            serviceId: number;
+            /** Format: uuid */
+            serviceId: string;
             serviceName: string;
             serviceVisible: boolean;
             /** Format: int32 */
@@ -526,19 +592,19 @@ export interface components {
             version?: number | null;
         };
         TariffSheet: {
-            /** Format: int64 */
-            modelId: number;
+            /** Format: uuid */
+            modelId: string;
             modelName: string;
             brandName: string;
             slug: string;
             rows: components["schemas"]["TariffRow"][];
         };
         FavoritesInput: {
-            modelIds: number[];
+            modelIds: string[] | null;
         };
         FavoriteView: {
-            /** Format: int64 */
-            modelId: number;
+            /** Format: uuid */
+            modelId: string;
             slug: string;
             name: string;
             brandName: string;
@@ -552,8 +618,8 @@ export interface components {
             version?: number | null;
         };
         BrandView: {
-            /** Format: int64 */
-            id: number;
+            /** Format: uuid */
+            id: string;
             name: string;
             /** Format: int32 */
             sort: number;
@@ -565,14 +631,14 @@ export interface components {
             name?: string | null;
             phone: string;
             modelSlug?: string | null;
-            serviceIds: number[];
+            serviceIds: string[];
             comment?: string | null;
             consent: boolean;
             website?: string | null;
         };
         RequestAccepted: {
-            /** Format: int64 */
-            id?: number | null;
+            /** Format: uuid */
+            id?: string | null;
             message: string;
         };
         PasswordLogin: {
@@ -585,10 +651,13 @@ export interface components {
             username?: string | null;
             /** Format: int32 */
             passkeys: number;
+            name?: string | null;
+            roles: ("ADMIN" | "MASTER" | "SELLER")[];
+            mustChangePassword: boolean;
         };
         AuthenticationExtensionsClientOutputObject: {
-            extensionId?: string;
             output?: unknown;
+            extensionId?: string;
         };
         AuthenticationExtensionsClientOutputs: {
             outputs?: components["schemas"]["AuthenticationExtensionsClientOutputObject"][];
@@ -608,7 +677,7 @@ export interface components {
             bytes?: string;
         };
         PasskeyLogin: {
-            credential: components["schemas"]["PublicKeyCredentialAuthenticatorAssertionResponse"];
+            credential: components["schemas"]["PublicKeyCredentialAuthenticatorAssertionResponse"] | null;
         };
         PublicKeyCredentialAuthenticatorAssertionResponse: {
             id?: string;
@@ -648,6 +717,15 @@ export interface components {
         UserVerificationRequirement: {
             value?: string;
         };
+        StaffCreate: {
+            username: string;
+            name: string;
+            roles: ("ADMIN" | "MASTER" | "SELLER")[] | null;
+            temporaryPassword: string;
+        };
+        StaffPasswordReset: {
+            temporaryPassword: string;
+        };
         PasswordChange: {
             current: string;
             next: string;
@@ -658,7 +736,7 @@ export interface components {
             transports?: components["schemas"]["AuthenticatorTransport"][];
         };
         PasskeyRegistration: {
-            credential: components["schemas"]["PublicKeyCredentialAuthenticatorAttestationResponse"];
+            credential: components["schemas"]["PublicKeyCredentialAuthenticatorAttestationResponse"] | null;
             label: string;
         };
         PublicKeyCredentialAuthenticatorAttestationResponse: {
@@ -713,13 +791,13 @@ export interface components {
             label: string;
         };
         ReviewVisibility: {
-            hidden: boolean;
+            hidden: boolean | null;
             /** Format: int64 */
-            version: number;
+            version: number | null;
         };
         AdminReview: {
-            /** Format: int64 */
-            id: number;
+            /** Format: uuid */
+            id: string;
             orgId: string;
             author: string;
             /** Format: date */
@@ -732,8 +810,8 @@ export interface components {
             version: number;
         };
         StatusChange: {
-            /** @enum {string} */
-            status: "NEW" | "IN_PROGRESS" | "DONE" | "CANCELLED";
+            /** @enum {string|null} */
+            status: "NEW" | "IN_PROGRESS" | "DONE" | "CANCELLED" | null;
             /** Format: int64 */
             version?: number | null;
         };
@@ -743,8 +821,8 @@ export interface components {
             priceRub?: number | null;
         };
         RequestView: {
-            /** Format: int64 */
-            id: number;
+            /** Format: uuid */
+            id: string;
             /** @enum {string} */
             status: "NEW" | "IN_PROGRESS" | "DONE" | "CANCELLED";
             name?: string | null;
@@ -763,8 +841,8 @@ export interface components {
             yandexMapsKey?: string | null;
         };
         PublicReview: {
-            /** Format: int64 */
-            id: number;
+            /** Format: uuid */
+            id: string;
             orgId: string;
             author: string;
             /** Format: date */
@@ -794,8 +872,8 @@ export interface components {
             services: components["schemas"]["PublicPrice"][];
         };
         PublicPrice: {
-            /** Format: int64 */
-            serviceId: number;
+            /** Format: uuid */
+            serviceId: string;
             name: string;
             /** Format: int32 */
             priceRub?: number | null;
@@ -808,15 +886,15 @@ export interface components {
             favorites: string[];
         };
         PublicBrand: {
-            /** Format: int64 */
-            id: number;
+            /** Format: uuid */
+            id: string;
             name: string;
         };
         PublicModel: {
             slug: string;
             name: string;
-            /** Format: int64 */
-            brandId: number;
+            /** Format: uuid */
+            brandId: string;
             aliases: string[];
         };
         CsrfView: {
@@ -873,12 +951,38 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffView"];
+                };
+            };
+        };
+    };
     updateService: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -904,7 +1008,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -924,7 +1028,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -946,7 +1050,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -972,7 +1076,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -994,7 +1098,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1064,7 +1168,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1090,7 +1194,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1215,6 +1319,76 @@ export interface operations {
             };
         };
     };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffView"][];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffCreate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffView"];
+                };
+            };
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPasswordReset"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffView"];
+                };
+            };
+        };
+    };
     services: {
         parameters: {
             query?: never;
@@ -1272,16 +1446,18 @@ export interface operations {
             };
         };
         responses: {
-            /** @description No Content */
-            204: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["AuthState"];
+                };
             };
         };
     };
-    list: {
+    list_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1346,7 +1522,7 @@ export interface operations {
     models: {
         parameters: {
             query: {
-                brandId: number;
+                brandId: string;
             };
             header?: never;
             path?: never;
@@ -1486,7 +1662,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1512,7 +1688,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1553,7 +1729,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -1675,7 +1851,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1695,7 +1871,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 status?: "NEW" | "IN_PROGRESS" | "DONE" | "CANCELLED";

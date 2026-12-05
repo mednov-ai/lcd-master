@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import ru.lcdmaster.catalog.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
+import java.util.UUID
 
 // Validation messages are message codes resolved by ApiExceptionHandler.
 // Required non-text fields are nullable with @NotNull: a missing value gets a field error, not a parse error.
@@ -21,9 +22,9 @@ data class CatalogView(
     val favorites: List<String>,
 )
 
-data class PublicBrand(val id: Long, val name: String)
+data class PublicBrand(val id: UUID, val name: String)
 
-data class PublicModel(val slug: String, val name: String, val brandId: Long, val aliases: List<String>)
+data class PublicModel(val slug: String, val name: String, val brandId: UUID, val aliases: List<String>)
 
 data class ModelPricesView(
     val slug: String,
@@ -35,7 +36,7 @@ data class ModelPricesView(
 )
 
 data class PublicPrice(
-    val serviceId: Long,
+    val serviceId: UUID,
     val name: String,
     /** null means "price on request". */
     val priceRub: Int?,
@@ -45,7 +46,7 @@ data class PublicPrice(
 
 // --- Admin ---
 
-data class BrandView(val id: Long, val name: String, val sort: Int, val visible: Boolean, val version: Long)
+data class BrandView(val id: UUID, val name: String, val sort: Int, val visible: Boolean, val version: Long)
 
 data class BrandInput(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
@@ -57,8 +58,8 @@ data class BrandInput(
 )
 
 data class ModelView(
-    val id: Long,
-    val brandId: Long,
+    val id: UUID,
+    val brandId: UUID,
     val brandName: String,
     val name: String,
     val slug: String,
@@ -70,7 +71,7 @@ data class ModelView(
 
 data class ModelInput(
     @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
-    val brandId: Long?,
+    val brandId: UUID?,
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
     @field:Size(max = Metadata.Limits.MODEL_NAME_MAX, message = CommonMetadata.Validation.TOO_LONG)
     val name: String,
@@ -82,7 +83,7 @@ data class ModelInput(
     val version: Long? = null,
 )
 
-data class ServiceView(val id: Long, val name: String, val sort: Int, val visible: Boolean, val version: Long)
+data class ServiceView(val id: UUID, val name: String, val sort: Int, val visible: Boolean, val version: Long)
 
 data class ServiceInput(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
@@ -94,7 +95,7 @@ data class ServiceInput(
 )
 
 data class TariffSheet(
-    val modelId: Long,
+    val modelId: UUID,
     val modelName: String,
     val brandName: String,
     val slug: String,
@@ -102,7 +103,7 @@ data class TariffSheet(
 )
 
 data class TariffRow(
-    val serviceId: Long,
+    val serviceId: UUID,
     val serviceName: String,
     val serviceVisible: Boolean,
     val priceRub: Int?,
@@ -120,7 +121,7 @@ data class TariffUpdate(
 
 data class TariffRowInput(
     @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
-    val serviceId: Long?,
+    val serviceId: UUID?,
     @field:Min(value = Metadata.Limits.PRICE_MIN, message = Metadata.Validation.PRICE_MIN)
     @field:Max(value = Metadata.Limits.PRICE_MAX, message = Metadata.Validation.PRICE_MAX)
     val priceRub: Int?,
@@ -131,8 +132,8 @@ data class TariffRowInput(
     val version: Long?,
 )
 
-data class FavoriteView(val modelId: Long, val slug: String, val name: String, val brandName: String)
+data class FavoriteView(val modelId: UUID, val slug: String, val name: String, val brandName: String)
 
-data class FavoritesInput(@field:NotNull(message = CommonMetadata.Validation.REQUIRED) val modelIds: List<Long>?)
+data class FavoritesInput(@field:NotNull(message = CommonMetadata.Validation.REQUIRED) val modelIds: List<UUID>?)
 
 data class CatalogStats(val demoPrices: Long)

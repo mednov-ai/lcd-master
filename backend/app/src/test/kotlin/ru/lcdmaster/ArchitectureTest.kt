@@ -43,6 +43,27 @@ class ArchitectureTest {
     }
 
     @Test
+    fun `keys are uuid, not integers`() {
+        val bad = violations(
+            listOf(Regex("""@Id[^\n]*var \w+: (Long|Int)\b"""), Regex("""GenerationType\.(IDENTITY|SEQUENCE)""")),
+            modules.flatMap { sources(it) },
+        )
+        assertTrue(bad.isEmpty(), "Entity keys must be UUID (AGENTS.md): $bad")
+    }
+
+    @Test
+    fun `new migrations have no integer keys`() {
+        val changes = backend.resolve("app/src/main/resources/db/changelog/changes")
+        val newer = mutableListOf<Path>()
+        for (file in walk(changes, setOf("yaml"))) {
+            val number = file.fileName.toString().take(3).toIntOrNull() ?: 0
+            if (number > LAST_INTEGER_KEYS) newer.add(file)
+        }
+        val bad = violations(listOf(Regex("autoIncrement"), Regex("createSequence")), newer)
+        assertTrue(bad.isEmpty(), "Keys of new tables are UUID (AGENTS.md): $bad")
+    }
+
+    @Test
     fun `domain modules do not import each other`() {
         val domains = listOf("catalog", "requests", "orders", "identity", "reviews")
         val rules = mapOf(
@@ -110,5 +131,7 @@ class ArchitectureTest {
 
     private companion object {
         const val METADATA = "Metadata.kt"
+        /** Changelog 007 turned integer keys into UUIDs; older files keep autoIncrement in history. */
+        const val LAST_INTEGER_KEYS = 6
     }
 }

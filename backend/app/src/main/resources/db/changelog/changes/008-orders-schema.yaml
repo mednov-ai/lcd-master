@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 007-orders
+      id: 008-orders
       author: lcd-master
       context: schema
       comment: Repair orders, customers, shop points, order history. Keys are UUID (AGENTS.md).
@@ -45,9 +45,9 @@ databaseChangeLog:
               - column: { name: point_id, type: uuid, constraints: { nullable: false, foreignKeyName: fk_order_point, references: shop_point(id) } }
               - column: { name: status, type: varchar(24), constraints: { nullable: false } }
               - column: { name: status_changed_at, type: timestamp with time zone, constraints: { nullable: false } }
-              - column: { name: master_id, type: bigint, constraints: { foreignKeyName: fk_order_master, references: account(id) } }
+              - column: { name: master_id, type: uuid, constraints: { foreignKeyName: fk_order_master, references: account(id) } }
               - column: { name: master_name, type: varchar(120) }
-              - column: { name: model_id, type: bigint }
+              - column: { name: model_id, type: uuid }
               - column: { name: device_name, type: varchar(200), constraints: { nullable: false } }
               - column: { name: imei, type: varchar(40) }
               - column: { name: appearance, type: varchar(500) }
@@ -63,7 +63,7 @@ databaseChangeLog:
               - column: { name: issued_at, type: timestamp with time zone }
               - column: { name: paid_rub, type: int }
               - column: { name: warranty_days, type: int }
-              - column: { name: request_id, type: bigint }
+              - column: { name: request_id, type: uuid }
               - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
               - column: { name: created_by_name, type: varchar(120), constraints: { nullable: false } }
               - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
@@ -77,7 +77,7 @@ databaseChangeLog:
             columns:
               - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
               - column: { name: order_id, type: uuid, constraints: { nullable: false, foreignKeyName: fk_order_item_order, references: repair_order(id), deleteCascade: true } }
-              - column: { name: service_id, type: bigint }
+              - column: { name: service_id, type: uuid }
               - column: { name: service_name, type: varchar(120), constraints: { nullable: false } }
               - column: { name: catalog_price_rub, type: int }
               - column: { name: price_rub, type: int }
@@ -92,7 +92,7 @@ databaseChangeLog:
               - column: { name: type, type: varchar(24), constraints: { nullable: false } }
               - column: { name: status_from, type: varchar(24) }
               - column: { name: status_to, type: varchar(24) }
-              - column: { name: staff_id, type: bigint }
+              - column: { name: staff_id, type: uuid }
               - column: { name: staff_name, type: varchar(120) }
               - column: { name: comment, type: varchar(1000) }
               - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }

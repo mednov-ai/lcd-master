@@ -53,12 +53,15 @@ class RequestServiceTest {
 
     @Test
     fun `request stores snapshot of model and prices`() {
-        every { catalog.snapshot("apple-iphone-13", listOf(2L)) } returns
-            PriceSnapshot(7, "Apple iPhone 13", listOf(SnapshotItem(2, "Screen", 4990)))
+        every { catalog.snapshot("apple-iphone-13", listOf(uid(2))) } returns
+            PriceSnapshot(uid(7), "Apple iPhone 13", listOf(SnapshotItem(uid(2), "Screen", 4990)))
         val saved = slot<RepairRequest>()
-        every { repo.save(capture(saved)) } answers { saved.captured.apply { id = 1 } }
+        every { repo.save(capture(saved)) } answers { saved.captured.apply { id = uid(1) } }
 
-        service.submit(RequestForm(phone = "89161234567", modelSlug = "apple-iphone-13", serviceIds = listOf(2), consent = true), "1.1.1.1")
+        val form = RequestForm(
+            phone = "89161234567", modelSlug = "apple-iphone-13", serviceIds = listOf(uid(2)), consent = true,
+        )
+        service.submit(form, "1.1.1.1")
 
         assertEquals("+79161234567", saved.captured.phone)
         assertEquals("Apple iPhone 13", saved.captured.modelName)
@@ -68,7 +71,7 @@ class RequestServiceTest {
     @Test
     fun `services without model are rejected`() {
         val e = assertThrows<ApiException> {
-            service.submit(RequestForm(phone = "89161234567", serviceIds = listOf(2), consent = true), "1.1.1.2")
+            service.submit(RequestForm(phone = "89161234567", serviceIds = listOf(uid(2)), consent = true), "1.1.1.2")
         }
         assertEquals("modelSlug", e.fields.keys.single())
     }
@@ -91,7 +94,7 @@ class PublicRequestControllerTest(@Autowired val mvc: MockMvc) {
 
     @Test
     fun `valid form returns 201`() {
-        every { requests.submit(any(), any()) } returns RequestAccepted(1, "accepted")
+        every { requests.submit(any(), any()) } returns RequestAccepted(uid(1), "accepted")
         mvc.post("/api/v1/requests") {
             contentType = MediaType.APPLICATION_JSON
             content = """{"phone":"89161234567","consent":true}"""

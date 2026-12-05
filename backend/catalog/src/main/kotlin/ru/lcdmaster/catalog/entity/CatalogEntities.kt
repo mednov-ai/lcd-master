@@ -7,7 +7,6 @@ import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
@@ -16,6 +15,8 @@ import jakarta.persistence.OneToOne
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import ru.lcdmaster.common.entity.DeviceType
+import org.hibernate.annotations.UuidGenerator
+import java.util.UUID
 
 @Entity
 @Table(name = "brand")
@@ -24,7 +25,7 @@ class Brand(
     @Column(nullable = false) var sort: Int = 0,
     @Column(nullable = false) var visible: Boolean = true,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0
 }
 
@@ -38,7 +39,7 @@ class DeviceModel(
     @Column(nullable = false) var sort: Int = 0,
     @Column(nullable = false) var visible: Boolean = true,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0
 
     @OneToMany(mappedBy = "model", cascade = [CascadeType.ALL], orphanRemoval = true)
@@ -72,7 +73,7 @@ class ModelAlias(
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "model_id") var model: DeviceModel,
     @Column(nullable = false) var alias: String,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
 }
 
 @Entity
@@ -83,7 +84,7 @@ class RepairService(
     @Column(nullable = false) var sort: Int = 0,
     @Column(nullable = false) var visible: Boolean = true,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0
 }
 
@@ -96,7 +97,7 @@ class ModelPrice(
     @Column(name = "duration_text") var durationText: String? = null,
     @Column(nullable = false) var demo: Boolean = false,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0
 }
 
@@ -106,5 +107,5 @@ class FavoriteModel(
     @OneToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "model_id") var model: DeviceModel,
     @Column(nullable = false) var position: Int,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
 }

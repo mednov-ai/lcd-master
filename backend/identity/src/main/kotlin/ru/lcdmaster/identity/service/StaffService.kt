@@ -16,6 +16,7 @@ import ru.lcdmaster.identity.dto.StaffUpdate
 import ru.lcdmaster.identity.dto.StaffView
 import ru.lcdmaster.identity.entity.Account
 import ru.lcdmaster.identity.repo.AccountRepository
+import java.util.UUID
 
 /**
  * Employees and their roles, managed by an administrator (specs/staff-roles).
@@ -47,7 +48,7 @@ class StaffService(
         return accounts.save(account).view()
     }
 
-    fun update(id: Long, input: StaffUpdate): StaffView {
+    fun update(id: UUID, input: StaffUpdate): StaffView {
         val account = account(id)
         if (input.version != null && input.version != account.version) stale()
         val roles = input.roles!!
@@ -63,7 +64,7 @@ class StaffService(
     }
 
     /** Sets a temporary password: the employee must change it at the next sign-in. */
-    fun resetPassword(id: Long, temporaryPassword: String): StaffView {
+    fun resetPassword(id: UUID, temporaryPassword: String): StaffView {
         val account = account(id)
         account.passwordHash = encoder.encode(temporaryPassword)!!
         account.passwordChangedAt = clock.instant()
@@ -85,7 +86,7 @@ class StaffService(
         fieldError(field, Metadata.Errors.STAFF_LAST_ADMIN)
     }
 
-    private fun account(id: Long): Account =
+    private fun account(id: UUID): Account =
         accounts.findById(id).orElse(null) ?: notFound(Metadata.Errors.STAFF_NOT_FOUND)
 
     @Transactional(readOnly = true)
@@ -95,7 +96,7 @@ class StaffService(
     }
 
     @Transactional(readOnly = true)
-    override fun byId(id: Long): StaffMember? {
+    override fun byId(id: UUID): StaffMember? {
         val account = accounts.findById(id).orElse(null) ?: return null
         return member(account)
     }

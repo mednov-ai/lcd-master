@@ -11,8 +11,9 @@ import ru.lcdmaster.identity.entity.Account
 import ru.lcdmaster.identity.entity.AuthAttempt
 import ru.lcdmaster.identity.entity.WebAuthnCredentialRow
 import ru.lcdmaster.identity.entity.WebAuthnUserRow
+import java.util.UUID
 
-interface AccountRepository : JpaRepository<Account, Long> {
+interface AccountRepository : JpaRepository<Account, UUID> {
     fun findByUsernameIgnoreCase(username: String): Account?
 
     fun existsByUsernameIgnoreCase(username: String): Boolean
@@ -35,7 +36,7 @@ interface WebAuthnCredentialRowRepository : JpaRepository<WebAuthnCredentialRow,
     fun countByUserEntityUserId(userId: String): Long
 }
 
-interface AuthAttemptRepository : JpaRepository<AuthAttempt, Long> {
+interface AuthAttemptRepository : JpaRepository<AuthAttempt, UUID> {
     fun countByKeyAndAttemptedAtAfter(key: String, after: Instant): Long
 
     @Modifying

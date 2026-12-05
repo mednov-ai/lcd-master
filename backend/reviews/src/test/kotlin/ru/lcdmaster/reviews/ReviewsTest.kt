@@ -178,7 +178,8 @@ class ReviewsTest {
         private val service = ReviewsService(props, sources, reviews)
 
         private fun review(id: Long, stars: String) =
-            Review("111", "k$id", "A$id", LocalDate.of(2026, 1, id.toInt()), "t", BigDecimal(stars), Instant.EPOCH).apply { this.id = id }
+            Review("111", "k$id", "A$id", LocalDate.of(2026, 1, id.toInt()), "t", BigDecimal(stars), Instant.EPOCH)
+                .apply { this.id = uid(id.toInt()) }
 
         @Test
         fun `public view asks for five stars and keeps configured order of points`() {
@@ -191,30 +192,30 @@ class ReviewsTest {
             assertEquals(listOf("111", "222"), view.sources.map { it.orgId })
             assertNull(view.sources[0].rating)
             assertTrue(view.sources[1].url.contains("222"))
-            assertEquals(listOf(2L), view.reviews.map { it.id })
+            assertEquals(listOf(uid(2)), view.reviews.map { it.id })
         }
 
         @Test
         fun `hiding checks version`() {
-            every { reviews.findById(1) } returns Optional.of(review(1, "5.0").apply { version = 3 })
-            val e = assertThrows<ApiException> { service.setHidden(1, ReviewVisibility(true, 2)) }
+            every { reviews.findById(uid(1)) } returns Optional.of(review(1, "5.0").apply { version = 3 })
+            val e = assertThrows<ApiException> { service.setHidden(uid(1), ReviewVisibility(true, 2)) }
             assertEquals(Metadata.Errors.STALE, e.code)
         }
 
         @Test
         fun `hidden review is not shown on site`() {
             val r = review(1, "5.0").apply { version = 3 }
-            every { reviews.findById(1) } returns Optional.of(r)
+            every { reviews.findById(uid(1)) } returns Optional.of(r)
             every { reviews.saveAndFlush(r) } returns r
-            val view = service.setHidden(1, ReviewVisibility(true, 3))
+            val view = service.setHidden(uid(1), ReviewVisibility(true, 3))
             assertTrue(view.hidden)
             assertFalse(view.shownOnSite)
         }
 
         @Test
         fun `unknown review is not found`() {
-            every { reviews.findById(9) } returns Optional.empty()
-            val e = assertThrows<ApiException> { service.setHidden(9, ReviewVisibility(true, 0)) }
+            every { reviews.findById(uid(9)) } returns Optional.empty()
+            val e = assertThrows<ApiException> { service.setHidden(uid(9), ReviewVisibility(true, 0)) }
             assertEquals("review.not-found", e.code)
         }
     }
@@ -233,7 +234,7 @@ class PublicReviewsControllerTest(@Autowired val mvc: MockMvc) {
     fun `reviews are public and cached for a while`() {
         every { reviews.publicView() } returns ReviewsView(
             listOf(SourceView("111", BigDecimal("5.0"), 349, 389, "https://example.test/111", null)),
-            listOf(PublicReview(1, "111", "A", LocalDate.of(2026, 9, 2), "Text")),
+            listOf(PublicReview(uid(1), "111", "A", LocalDate.of(2026, 9, 2), "Text")),
         )
         mvc.get("/api/v1/reviews").andExpect {
             status { isOk() }

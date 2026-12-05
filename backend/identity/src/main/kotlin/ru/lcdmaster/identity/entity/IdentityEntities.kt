@@ -8,13 +8,14 @@ import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import java.time.Instant
 import ru.lcdmaster.common.entity.StaffRole
+import org.hibernate.annotations.UuidGenerator
+import java.util.UUID
 
 @Entity
 @Table(name = "account")
@@ -28,7 +29,7 @@ class Account(
     /** Set by an administrator: the employee must change the password before anything else. */
     @Column(name = "must_change_password", nullable = false) var mustChangePassword: Boolean = false,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0
 
     /** Roles are few and needed on every sign-in, so they load together with the account. */
@@ -73,5 +74,5 @@ class AuthAttempt(
     @Column(name = "attempt_key", nullable = false) var key: String,
     @Column(name = "attempted_at", nullable = false) var attemptedAt: Instant,
 ) {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null
+    @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
 }

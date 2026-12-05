@@ -50,7 +50,7 @@ class RepairOrder(
     @Column(name = "tracking_code", nullable = false, unique = true) var trackingCode: String,
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "customer_id") var customer: Customer,
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "point_id") var point: ShopPoint,
-    @Column(name = "model_id") var modelId: Long?,
+    @Column(name = "model_id") var modelId: UUID?,
     @Column(name = "device_name", nullable = false) var deviceName: String,
     @Column(nullable = false) var problem: String,
     @Column(name = "created_at", nullable = false) var createdAt: Instant,
@@ -63,7 +63,7 @@ class RepairOrder(
 
     @Column(name = "status_changed_at", nullable = false) var statusChangedAt: Instant = createdAt
 
-    @Column(name = "master_id") var masterId: Long? = null
+    @Column(name = "master_id") var masterId: UUID? = null
     @Column(name = "master_name") var masterName: String? = null
 
     @Column var imei: String? = null
@@ -83,7 +83,7 @@ class RepairOrder(
     @Column(name = "paid_rub") var paidRub: Int? = null
     @Column(name = "warranty_days") var warrantyDays: Int? = null
 
-    @Column(name = "request_id") var requestId: Long? = null
+    @Column(name = "request_id") var requestId: UUID? = null
 
     @OneToMany(mappedBy = "order", cascade = [CascadeType.ALL], orphanRemoval = true)
     @OrderBy("position")
@@ -95,7 +95,7 @@ class RepairOrder(
 @Table(name = "repair_order_item")
 class RepairOrderItem(
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "order_id") var order: RepairOrder,
-    @Column(name = "service_id") var serviceId: Long?,
+    @Column(name = "service_id") var serviceId: UUID?,
     @Column(name = "service_name", nullable = false) var serviceName: String,
     @Column(name = "catalog_price_rub") var catalogPriceRub: Int?,
     @Column(name = "price_rub") var priceRub: Int?,
@@ -113,7 +113,7 @@ class RepairOrderItem(
 class OrderEvent(
     @Column(name = "order_id", nullable = false) var orderId: UUID,
     @Enumerated(EnumType.STRING) @Column(nullable = false) var type: OrderEventType,
-    @Column(name = "staff_id") var staffId: Long?,
+    @Column(name = "staff_id") var staffId: UUID?,
     @Column(name = "staff_name") var staffName: String?,
     @Column(name = "created_at", nullable = false) var createdAt: Instant,
 ) {

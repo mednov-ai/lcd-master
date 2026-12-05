@@ -22,6 +22,7 @@ import ru.lcdmaster.identity.service.AuthService
 import ru.lcdmaster.identity.service.PasskeyService
 import ru.lcdmaster.identity.service.StaffService
 import ru.lcdmaster.common.Metadata as CommonMetadata
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -93,9 +94,9 @@ class StaffController(private val staff: StaffService) {
     fun create(@Valid @RequestBody body: StaffCreate) = staff.create(body)
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @Valid @RequestBody body: StaffUpdate) = staff.update(id, body)
+    fun update(@PathVariable id: UUID, @Valid @RequestBody body: StaffUpdate) = staff.update(id, body)
 
     @PostMapping("/{id}/password")
-    fun resetPassword(@PathVariable id: Long, @Valid @RequestBody body: StaffPasswordReset) =
+    fun resetPassword(@PathVariable id: UUID, @Valid @RequestBody body: StaffPasswordReset) =
         staff.resetPassword(id, body.temporaryPassword)
 }

@@ -18,6 +18,7 @@ import ru.lcdmaster.reviews.dto.ReviewsView
 import ru.lcdmaster.reviews.service.ReviewsService
 import ru.lcdmaster.reviews.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/reviews")
@@ -37,5 +38,5 @@ class AdminReviewsController(private val reviews: ReviewsService) {
     fun list(): AdminReviews = reviews.adminView()
 
     @PatchMapping("/{id}")
-    fun visibility(@PathVariable id: Long, @Valid @RequestBody change: ReviewVisibility): AdminReview = reviews.setHidden(id, change)
+    fun visibility(@PathVariable id: UUID, @Valid @RequestBody change: ReviewVisibility): AdminReview = reviews.setHidden(id, change)
 }

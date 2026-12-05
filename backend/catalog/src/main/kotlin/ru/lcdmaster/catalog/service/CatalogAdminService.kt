@@ -33,6 +33,7 @@ import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.error.notFound
 import ru.lcdmaster.common.util.slugify
 import ru.lcdmaster.catalog.Metadata
+import java.util.UUID
 
 private fun checkVersion(expected: Long?, actual: Long) {
     if (expected != null && expected != actual) stale()
@@ -59,7 +60,7 @@ class CatalogAdminService(
         return brands.save(Brand(name, input.sort, input.visible)).view()
     }
 
-    fun updateBrand(id: Long, input: BrandInput): BrandView {
+    fun updateBrand(id: UUID, input: BrandInput): BrandView {
         val brand = brands.findById(id).orElse(null) ?: notFound(Metadata.Errors.BRAND_NOT_FOUND)
         checkVersion(input.version, brand.version)
         val name = input.name.trim()
@@ -79,7 +80,7 @@ class CatalogAdminService(
         return brands.saveAndFlush(brand).view()
     }
 
-    fun deleteBrand(id: Long) {
+    fun deleteBrand(id: UUID) {
         val brand = brands.findById(id).orElse(null) ?: notFound(Metadata.Errors.BRAND_NOT_FOUND)
         if (models.existsByBrandId(id))
             conflict(Metadata.Errors.BRAND_IN_USE)
@@ -89,10 +90,10 @@ class CatalogAdminService(
     // --- Models ---
 
     @Transactional(readOnly = true)
-    fun models(brandId: Long): List<ModelView> = models.findAllByBrandIdOrderBySortAscNameAsc(brandId).map { it.view() }
+    fun models(brandId: UUID): List<ModelView> = models.findAllByBrandIdOrderBySortAscNameAsc(brandId).map { it.view() }
 
     @Transactional(readOnly = true)
-    fun model(id: Long): ModelView = (models.findWithAliasesById(id) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)).view()
+    fun model(id: UUID): ModelView = (models.findWithAliasesById(id) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)).view()
 
     fun createModel(input: ModelInput): ModelView {
         val brand = brands.findById(input.brandId!!).orElse(null)
@@ -106,7 +107,7 @@ class CatalogAdminService(
         return models.save(model).view()
     }
 
-    fun updateModel(id: Long, input: ModelInput): ModelView {
+    fun updateModel(id: UUID, input: ModelInput): ModelView {
         val model = models.findWithAliasesById(id) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         checkVersion(input.version, model.version)
         val brand = brands.findById(input.brandId!!).orElse(null)
@@ -146,7 +147,7 @@ class CatalogAdminService(
         return services.save(RepairService(DeviceType.PHONE, name, input.sort, input.visible)).view()
     }
 
-    fun updateService(id: Long, input: ServiceInput): ServiceView {
+    fun updateService(id: UUID, input: ServiceInput): ServiceView {
         val service = services.findById(id).orElse(null) ?: notFound(Metadata.Errors.SERVICE_NOT_FOUND)
         checkVersion(input.version, service.version)
         val name = input.name.trim()
@@ -160,7 +161,7 @@ class CatalogAdminService(
         return services.saveAndFlush(service).view()
     }
 
-    fun deleteService(id: Long) {
+    fun deleteService(id: UUID) {
         val service = services.findById(id).orElse(null) ?: notFound(Metadata.Errors.SERVICE_NOT_FOUND)
         if (prices.existsByServiceId(id) || usages.any { it.isServiceUsed(id) })
             conflict(Metadata.Errors.SERVICE_IN_USE)
@@ -170,7 +171,7 @@ class CatalogAdminService(
     // --- Model tariffs ---
 
     @Transactional(readOnly = true)
-    fun tariffs(modelId: Long): TariffSheet {
+    fun tariffs(modelId: UUID): TariffSheet {
         val model = models.findWithAliasesById(modelId) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         val byService = prices.findAllByModelId(modelId).associateBy { it.service.id }
         val rows = services.findAllByDeviceTypeOrderBySortAscNameAsc(model.deviceType).map { s ->
@@ -180,7 +181,7 @@ class CatalogAdminService(
         return TariffSheet(model.id!!, model.name, model.brand.name, model.slug, rows)
     }
 
-    fun saveTariffs(modelId: Long, update: TariffUpdate): TariffSheet {
+    fun saveTariffs(modelId: UUID, update: TariffUpdate): TariffSheet {
         val model = models.findWithAliasesById(modelId) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         val existing = prices.findAllByModelId(modelId).associateBy { it.service.id!! }
         val allowed = services.findAllByDeviceTypeOrderBySortAscNameAsc(model.deviceType).associateBy { it.id!! }
@@ -226,7 +227,7 @@ class CatalogAdminService(
         FavoriteView(it.model.id!!, it.model.slug, it.model.name, it.model.brand.name)
     }
 
-    fun saveFavorites(modelIds: List<Long>): List<FavoriteView> {
+    fun saveFavorites(modelIds: List<UUID>): List<FavoriteView> {
         if (modelIds.size > Metadata.Favorites.MAX) {
             fieldError("modelIds", Metadata.Errors.FAVORITES_LIMIT, Metadata.Favorites.MAX)
         }

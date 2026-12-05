@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController
 import ru.lcdmaster.catalog.service.CatalogAdminService
 import ru.lcdmaster.catalog.service.PublicCatalogService
 import ru.lcdmaster.common.Metadata as CommonMetadata
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1")
@@ -37,22 +38,22 @@ class CatalogAdminController(private val admin: CatalogAdminService) {
     fun createBrand(@Valid @RequestBody input: BrandInput) = admin.createBrand(input)
 
     @PutMapping("/brands/{id}")
-    fun updateBrand(@PathVariable id: Long, @Valid @RequestBody input: BrandInput) = admin.updateBrand(id, input)
+    fun updateBrand(@PathVariable id: UUID, @Valid @RequestBody input: BrandInput) = admin.updateBrand(id, input)
 
     @DeleteMapping("/brands/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun deleteBrand(@PathVariable id: Long) = admin.deleteBrand(id)
+    fun deleteBrand(@PathVariable id: UUID) = admin.deleteBrand(id)
 
     @PreAuthorize(CommonMetadata.Access.STAFF)
-    @GetMapping("/models") fun models(@RequestParam brandId: Long) = admin.models(brandId)
+    @GetMapping("/models") fun models(@RequestParam brandId: UUID) = admin.models(brandId)
 
     @PreAuthorize(CommonMetadata.Access.STAFF)
-    @GetMapping("/models/{id}") fun model(@PathVariable id: Long) = admin.model(id)
+    @GetMapping("/models/{id}") fun model(@PathVariable id: UUID) = admin.model(id)
 
     @PostMapping("/models") @ResponseStatus(HttpStatus.CREATED)
     fun createModel(@Valid @RequestBody input: ModelInput) = admin.createModel(input)
 
     @PutMapping("/models/{id}")
-    fun updateModel(@PathVariable id: Long, @Valid @RequestBody input: ModelInput) = admin.updateModel(id, input)
+    fun updateModel(@PathVariable id: UUID, @Valid @RequestBody input: ModelInput) = admin.updateModel(id, input)
 
     @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/services") fun services() = admin.services()
@@ -61,16 +62,16 @@ class CatalogAdminController(private val admin: CatalogAdminService) {
     fun createService(@Valid @RequestBody input: ServiceInput) = admin.createService(input)
 
     @PutMapping("/services/{id}")
-    fun updateService(@PathVariable id: Long, @Valid @RequestBody input: ServiceInput) = admin.updateService(id, input)
+    fun updateService(@PathVariable id: UUID, @Valid @RequestBody input: ServiceInput) = admin.updateService(id, input)
 
     @DeleteMapping("/services/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun deleteService(@PathVariable id: Long) = admin.deleteService(id)
+    fun deleteService(@PathVariable id: UUID) = admin.deleteService(id)
 
     @PreAuthorize(CommonMetadata.Access.STAFF)
-    @GetMapping("/models/{id}/tariffs") fun tariffs(@PathVariable id: Long) = admin.tariffs(id)
+    @GetMapping("/models/{id}/tariffs") fun tariffs(@PathVariable id: UUID) = admin.tariffs(id)
 
     @PutMapping("/models/{id}/tariffs")
-    fun saveTariffs(@PathVariable id: Long, @Valid @RequestBody update: TariffUpdate) = admin.saveTariffs(id, update)
+    fun saveTariffs(@PathVariable id: UUID, @Valid @RequestBody update: TariffUpdate) = admin.saveTariffs(id, update)
 
     @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/favorites") fun favorites() = admin.favorites()

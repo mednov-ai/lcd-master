@@ -19,6 +19,7 @@ import ru.lcdmaster.catalog.entity.DeviceModel
 import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.error.notFound
 import ru.lcdmaster.catalog.Metadata
+import java.util.UUID
 
 @Service
 @Transactional(readOnly = true)
@@ -66,7 +67,7 @@ class PublicCatalogService(
         return ModelPricesView(model.slug, model.name, model.brand.name, rows.any { it.demo }, rows)
     }
 
-    override fun snapshot(modelSlug: String, serviceIds: List<Long>): PriceSnapshot {
+    override fun snapshot(modelSlug: String, serviceIds: List<UUID>): PriceSnapshot {
         val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(modelSlug)
             ?: fieldError("modelSlug", Metadata.Errors.SNAPSHOT_MODEL_NOT_FOUND)
         val view = prices(modelSlug)

@@ -1,5 +1,6 @@
 package ru.lcdmaster
 
+import java.util.UUID
 import java.nio.file.Files
 import java.time.Clock
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -54,7 +55,7 @@ class ReviewsIntegrationTest : IntegrationTest() {
         updater().update(org)
 
         val shown = client("10.20.0.3").get("/api/v1/reviews").json!!["reviews"]
-        val ids = (0 until shown.size()).map { shown[it]["id"].asLong() }
+        val ids = (0 until shown.size()).map { UUID.fromString(shown[it]["id"].asString()) }
         assertTrue(target.id!! !in ids)
     }
 

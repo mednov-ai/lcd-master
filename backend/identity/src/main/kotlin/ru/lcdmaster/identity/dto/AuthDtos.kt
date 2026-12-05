@@ -11,6 +11,7 @@ import org.springframework.security.web.webauthn.api.PublicKeyCredential
 import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.identity.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
+import java.util.UUID
 
 enum class AuthStage { ANONYMOUS, PASSKEY_REQUIRED, FULL }
 
@@ -72,7 +73,7 @@ data class CsrfView(val headerName: String, val token: String)
 // --- Staff management (administrators only) ---
 
 data class StaffView(
-    val id: Long,
+    val id: UUID,
     val username: String,
     val name: String,
     val roles: List<StaffRole>,

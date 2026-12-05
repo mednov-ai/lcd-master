@@ -12,12 +12,10 @@
     <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$admin.saveTariffs(modelId, TariffUpdate(listOf(TariffRowInput(screen, (before.priceRub ?: 0) + 1000, null, null, before.version))))</ID>
     <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$assertEquals(201, c.post("/api/v1/requests", mapOf("phone" to "89160000000", "consent" to true), withCsrf = false).status)</ID>
     <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$client("10.3.0.6").post("/api/v1/requests", mapOf("phone" to "89165554433", "consent" to true), withCsrf = false)</ID>
-    <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$val changed = s.patch("/api/v1/admin/requests/${item["id"].asLong()}", mapOf("status" to "IN_PROGRESS", "version" to item["version"].asLong()))</ID>
     <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$val item = s.get("/api/v1/admin/requests?status=NEW").json!!["items"].first { it["phone"].asString() == "+79165554433" }</ID>
     <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$val noConsent = c.post("/api/v1/requests", mapOf("phone" to "89161234567", "consent" to false), withCsrf = false)</ID>
     <ID>MaxLineLength:ReviewsIntegrationTest.kt:ReviewsIntegrationTest$val changed = staff.patch("/api/v1/admin/reviews/${target.id}", mapOf("hidden" to true, "version" to target.version))</ID>
     <ID>MaxLineLength:SecurityConfiguration.kt:SecurityConfiguration$it.requestMatchers(HttpMethod.GET, "/api/v1/catalog", "/api/v1/models/*/prices", "/api/v1/reviews", "/api/v1/site-config").permitAll()</ID>
-    <ID>StringShouldBeRawString:ArchitectureTest.kt:ArchitectureTest$"\"((?:error|catalog|request|auth|validation|review)\\.[a-z0-9.-]+)\""</ID>
     <ID>StringShouldBeRawString:ArchitectureTest.kt:ArchitectureTest$"import ru\\.lcdmaster\\.$it\\."</ID>
   </CurrentIssues>
 </SmellBaseline>
