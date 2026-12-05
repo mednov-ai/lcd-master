@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.format.DateTimeParseException
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.authority.SimpleGrantedAuthority
@@ -26,8 +27,10 @@ import ru.lcdmaster.identity.repo.AccountRepository
 import ru.lcdmaster.identity.dto.AuthStage
 import ru.lcdmaster.identity.dto.AuthState
 import ru.lcdmaster.identity.Metadata
-
-const val ROLE_ADMIN = "ROLE_ADMIN"
+import ru.lcdmaster.identity.Metadata.Account.ROLE_ADMIN
+import ru.lcdmaster.identity.Metadata.Session.PENDING_AT
+import ru.lcdmaster.identity.Metadata.Session.PENDING_USER
+import ru.lcdmaster.identity.Metadata.Session.REQUEST_OPTIONS
 
 /**
  * Two-step sign-in: password, then a passkey (when the employee has passkeys).
@@ -111,7 +114,8 @@ class AuthService(
         }
         if (!user.name.equals(username, ignoreCase = true))
             unauthorized(Metadata.Errors.PASSKEY_FOREIGN)
-        val account = accounts.findByUsernameIgnoreCase(username)?.takeIf { it.enabled } ?: unauthorized()
+        val account = accounts.findByUsernameIgnoreCase(username)
+        if (account == null || !account.enabled) unauthorized()
         establish(account, req, res)
         return AuthState(AuthStage.FULL, account.username, passkeys.count(account.username))
     }
@@ -138,7 +142,9 @@ class AuthService(
         account.passwordHash = encoder.encode(next)!!
         account.passwordChangedAt = clock.instant()
         val currentId = req.getSession(false)?.id
-        sessions.findByPrincipalName(account.username).keys.filter { it != currentId }.forEach { sessions.deleteById(it) }
+        for (sessionId in sessions.findByPrincipalName(account.username).keys) {
+            if (sessionId != currentId) sessions.deleteById(sessionId)
+        }
     }
 
     private fun establish(account: Account, req: HttpServletRequest, res: HttpServletResponse) {
@@ -158,20 +164,25 @@ class AuthService(
     private fun pendingUsername(req: HttpServletRequest): String? {
         val session = req.getSession(false) ?: return null
         val user = session.getAttribute(PENDING_USER) as? String ?: return null
-        val at = (session.getAttribute(PENDING_AT) as? String)?.let { runCatching { Instant.parse(it) }.getOrNull() }
-        if (at == null || at.plus(PENDING_TTL).isBefore(clock.instant())) return null
+        val at = session.getAttribute(PENDING_AT) as? String ?: return null
+        val started = try {
+            Instant.parse(at)
+        } catch (_: DateTimeParseException) {
+            return null
+        }
+        if (started.plus(PENDING_TTL).isBefore(clock.instant())) return null
         return user
     }
 
-    private fun fullUsername(auth: Authentication?): String? =
-        auth?.takeIf { a -> a.isAuthenticated && a.authorities.any { it.authority == ROLE_ADMIN } }?.name
+    private fun fullUsername(auth: Authentication?): String? {
+        if (auth == null || !auth.isAuthenticated) return null
+        val isAdmin = auth.authorities.any { it.authority == ROLE_ADMIN }
+        return if (isAdmin) auth.name else null
+    }
 
     private fun token(username: String) = UsernamePasswordAuthenticationToken.authenticated(username, null, emptyList())
 
-    companion object {
-        const val PENDING_USER = "lcd.pendingUser"
-        const val PENDING_AT = "lcd.pendingAt"
-        const val REQUEST_OPTIONS = "lcd.passkeyRequestOptions"
-        val PENDING_TTL: Duration = Duration.ofMinutes(5)
+    private companion object {
+        val PENDING_TTL: Duration = Duration.ofMinutes(Metadata.Session.PENDING_TTL_MINUTES)
     }
 }

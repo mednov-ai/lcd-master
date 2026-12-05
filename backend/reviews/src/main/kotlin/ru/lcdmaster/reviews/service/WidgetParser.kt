@@ -10,6 +10,7 @@ import java.time.temporal.ChronoField
 import java.util.Locale
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
+import ru.lcdmaster.reviews.Metadata
 
 data class ParsedReview(
     val externalKey: String,
@@ -52,14 +53,17 @@ class WidgetParser(private val today: LocalDate) {
         val text = el.selectFirst(".comment__text")?.wholeText()?.trim().orEmpty()
         if (author.isEmpty() || text.isEmpty()) return null
         val date = date(el.selectFirst(".comment__date")?.text().orEmpty())
-        val stars = el.select(".stars-list__star").sumOf { star ->
-            when {
-                star.hasClass("_empty") -> BigDecimal.ZERO
-                star.hasClass("_half") -> HALF
-                else -> BigDecimal.ONE
-            }
+        var stars = BigDecimal.ZERO
+        for (star in el.select(".stars-list__star")) {
+            stars += starValue(star)
         }
         return ParsedReview(key(orgId, author, date, text), author, date, text, stars.setScale(1))
+    }
+
+    private fun starValue(star: Element): BigDecimal = when {
+        star.hasClass("_empty") -> BigDecimal.ZERO
+        star.hasClass("_half") -> HALF
+        else -> BigDecimal.ONE
     }
 
     /** "18 November 2025" or "2 September" (this year; last year if that would be in the future). */
@@ -93,7 +97,7 @@ class WidgetParser(private val today: LocalDate) {
         fun key(orgId: String, author: String, date: LocalDate, text: String): String {
             val digest = MessageDigest.getInstance("SHA-256")
                 .digest("$orgId\n$author\n$date\n${text.trim()}".toByteArray(Charsets.UTF_8))
-            return digest.joinToString("") { "%02x".format(it) }.take(40)
+            return digest.joinToString("") { "%02x".format(it) }.take(Metadata.Widget.KEY_LENGTH)
         }
     }
 }

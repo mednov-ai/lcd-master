@@ -7,6 +7,7 @@ import java.net.http.HttpResponse
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import org.slf4j.LoggerFactory
 import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
@@ -20,6 +21,7 @@ import ru.lcdmaster.reviews.entity.Review
 import ru.lcdmaster.reviews.entity.ReviewSource
 import ru.lcdmaster.reviews.repo.ReviewRepository
 import ru.lcdmaster.reviews.repo.ReviewSourceRepository
+import ru.lcdmaster.reviews.Metadata
 
 /** Loads the widget HTML of one organization. */
 fun interface WidgetClient {
@@ -41,7 +43,9 @@ class HttpWidgetClient(private val props: ReviewsProperties) : WidgetClient {
             .header("Accept-Language", "ru-RU,ru;q=0.9")
             .GET().build()
         val response = http.send(request, HttpResponse.BodyHandlers.ofString(Charsets.UTF_8))
-        if (response.statusCode() != 200) throw WidgetFormatException("status ${response.statusCode()}")
+        if (response.statusCode() != Metadata.Widget.HTTP_OK) {
+            throw WidgetFormatException("status ${response.statusCode()}")
+        }
         return response.body()
     }
 }
@@ -76,27 +80,44 @@ class ReviewsUpdater(
         val parsed = try {
             WidgetParser(LocalDate.ofInstant(now, MOSCOW)).parse(orgId, client.fetch(orgId))
         } catch (e: Exception) {
-            val reason = (e.message ?: e.javaClass.simpleName).take(200)
+            val reason = (e.message ?: e.javaClass.simpleName).take(Metadata.Widget.ERROR_MAX_LENGTH)
             log.warn("Reviews of {} not updated: {}", orgId, reason)
-            tx.executeWithoutResult { source(orgId).apply { checkedAt = now; lastError = reason } }
+            tx.executeWithoutResult { saveError(orgId, reason, now) }
             return UpdateResult(orgId, 0, reason)
         }
-        val added = tx.execute {
-            source(orgId).apply {
-                rating = parsed.rating
-                reviewsCount = parsed.reviewsCount
-                ratingsCount = parsed.ratingsCount
-                updatedAt = now
-                checkedAt = now
-                lastError = null
-            }
-            val known = reviews.findAllByExternalKeyIn(parsed.reviews.map { it.externalKey }).map { it.externalKey }.toSet()
-            val fresh = parsed.reviews.filter { it.externalKey !in known }.distinctBy { it.externalKey }
-            reviews.saveAll(fresh.map { Review(orgId, it.externalKey, it.author, it.date, it.text, it.stars, now) })
-            fresh.size
-        } ?: 0
+        val added = tx.execute { saveParsed(orgId, parsed, now) } ?: 0
         log.info("Reviews of {} updated: {} new", orgId, added)
         return UpdateResult(orgId, added, null)
+    }
+
+    private fun saveError(orgId: String, reason: String, now: Instant) {
+        val source = source(orgId)
+        source.checkedAt = now
+        source.lastError = reason
+    }
+
+    /** Updates the rating and adds reviews not seen before. Returns how many were added. */
+    private fun saveParsed(orgId: String, parsed: ParsedWidget, now: Instant): Int {
+        val source = source(orgId)
+        source.rating = parsed.rating
+        source.reviewsCount = parsed.reviewsCount
+        source.ratingsCount = parsed.ratingsCount
+        source.updatedAt = now
+        source.checkedAt = now
+        source.lastError = null
+
+        val keys = parsed.reviews.map { it.externalKey }
+        val known = mutableSetOf<String>()
+        for (review in reviews.findAllByExternalKeyIn(keys)) {
+            known.add(review.externalKey)
+        }
+        val fresh = mutableListOf<Review>()
+        for (review in parsed.reviews) {
+            if (!known.add(review.externalKey)) continue
+            fresh.add(Review(orgId, review.externalKey, review.author, review.date, review.text, review.stars, now))
+        }
+        reviews.saveAll(fresh)
+        return fresh.size
     }
 
     private fun source(orgId: String): ReviewSource =
@@ -105,11 +126,15 @@ class ReviewsUpdater(
     /** True when the organization was never checked or the last check is too old. */
     fun isStale(now: Instant = clock.instant()): Boolean {
         val checked = sources.findAllByOrgIdIn(props.organizations).associate { it.orgId to it.checkedAt }
-        return props.organizations.any { id -> checked[id]?.plus(props.maxAge)?.isBefore(now) ?: true }
+        for (id in props.organizations) {
+            val checkedAt = checked[id]
+            if (checkedAt == null || checkedAt.plus(props.maxAge).isBefore(now)) return true
+        }
+        return false
     }
 
-    companion object {
-        val MOSCOW: java.time.ZoneId = java.time.ZoneId.of("Europe/Moscow")
+    private companion object {
+        val MOSCOW: ZoneId = ZoneId.of(Metadata.Reviews.ZONE)
     }
 }
 

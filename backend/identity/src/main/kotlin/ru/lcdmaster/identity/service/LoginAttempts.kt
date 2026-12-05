@@ -16,22 +16,26 @@ class LoginAttempts(private val attempts: AuthAttemptRepository, private val clo
     @Transactional(readOnly = true)
     fun check(username: String, address: String) {
         val after = clock.instant().minus(WINDOW)
-        if (keys(username, address).any { attempts.countByKeyAndAttemptedAtAfter(it, after) >= LIMIT })
-            tooManyRequests(Metadata.Errors.TOO_MANY_ATTEMPTS)
+        for (key in keys(username, address)) {
+            if (attempts.countByKeyAndAttemptedAtAfter(key, after) >= Metadata.Login.FAILED_LIMIT) {
+                tooManyRequests(Metadata.Errors.TOO_MANY_ATTEMPTS)
+            }
+        }
     }
 
     /** Separate transaction: the attempt is stored even though sign-in fails. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     fun failed(username: String, address: String) {
         val now = clock.instant()
-        keys(username, address).forEach { attempts.save(AuthAttempt(it, now)) }
-        attempts.deleteOlderThan(now.minus(Duration.ofDays(1)))
+        for (key in keys(username, address)) {
+            attempts.save(AuthAttempt(key, now))
+        }
+        attempts.deleteOlderThan(now.minus(Duration.ofDays(Metadata.Login.KEEP_DAYS)))
     }
 
     private fun keys(username: String, address: String) = listOf("user:${username.trim().lowercase()}", "ip:$address")
 
-    companion object {
-        const val LIMIT = 10
-        val WINDOW: Duration = Duration.ofMinutes(15)
+    private companion object {
+        val WINDOW: Duration = Duration.ofMinutes(Metadata.Login.WINDOW_MINUTES)
     }
 }

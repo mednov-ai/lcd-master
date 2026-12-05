@@ -48,10 +48,21 @@ class DeviceModel(
     val fullName: String get() = "${brand.name} $name"
 
     fun replaceAliases(values: Collection<String>) {
-        val wanted = values.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
-        aliases.removeIf { a -> wanted.none { it.equals(a.alias, ignoreCase = true) } }
-        wanted.filter { w -> aliases.none { it.alias.equals(w, ignoreCase = true) } }
-            .forEach { aliases.add(ModelAlias(this, it)) }
+        // Lowercase alias -> alias as typed; the first spelling wins.
+        val wanted = linkedMapOf<String, String>()
+        for (value in values) {
+            val alias = value.trim()
+            if (alias.isNotEmpty()) wanted.putIfAbsent(alias.lowercase(), alias)
+        }
+        val iterator = aliases.iterator()
+        while (iterator.hasNext()) {
+            if (iterator.next().alias.lowercase() !in wanted) iterator.remove()
+        }
+        val existing = mutableSetOf<String>()
+        for (alias in aliases) existing.add(alias.alias.lowercase())
+        for ((key, alias) in wanted) {
+            if (key !in existing) aliases.add(ModelAlias(this, alias))
+        }
     }
 }
 

@@ -2,10 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MagicNumber:Phones.kt:10</ID>
-    <ID>MagicNumber:Phones.kt:11</ID>
     <ID>MaxLineLength:RequestControllers.kt:AdminRequestController$fun</ID>
-    <ID>MaxLineLength:RequestDtos.kt:RequestForm$@field:NotBlank(message = "validation.required") @field:Size(max = 32, message = "request.phone.invalid") val phone: String</ID>
     <ID>MaxLineLength:RequestDtos.kt:RequestPage</ID>
     <ID>MaxLineLength:RequestServiceTest.kt:RequestServiceTest$service.submit(RequestForm(phone = "89161234567", modelSlug = "apple-iphone-13", serviceIds = listOf(2), consent = true), "1.1.1.1")</ID>
     <ID>WildcardImport:RequestControllers.kt:import ru.lcdmaster.requests.dto.*</ID>

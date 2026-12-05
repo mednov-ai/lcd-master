@@ -71,7 +71,7 @@ class IdentityServicesTest {
         val r = req()
         val state = auth.passwordLogin("anna", "right", r, MockHttpServletResponse())
         assertEquals(AuthStage.PASSKEY_REQUIRED, state.stage)
-        assertEquals("anna", r.getSession(false)!!.getAttribute(AuthService.PENDING_USER))
+        assertEquals("anna", r.getSession(false)!!.getAttribute(Metadata.Session.PENDING_USER))
         assertEquals(AuthStage.PASSKEY_REQUIRED, auth.state(r, null).stage)
     }
 

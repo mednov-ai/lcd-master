@@ -22,6 +22,7 @@ import ru.lcdmaster.catalog.dto.ModelView
 import ru.lcdmaster.catalog.dto.ServiceInput
 import ru.lcdmaster.catalog.dto.ServiceView
 import ru.lcdmaster.catalog.dto.TariffRow
+import ru.lcdmaster.catalog.dto.TariffRowInput
 import ru.lcdmaster.catalog.dto.TariffSheet
 import ru.lcdmaster.catalog.dto.TariffUpdate
 import ru.lcdmaster.common.entity.DeviceType
@@ -32,8 +33,6 @@ import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.error.notFound
 import ru.lcdmaster.common.util.slugify
 import ru.lcdmaster.catalog.Metadata
-
-const val MAX_FAVORITES = 12
 
 private fun checkVersion(expected: Long?, actual: Long) {
     if (expected != null && expected != actual) stale()
@@ -72,7 +71,11 @@ class CatalogAdminService(
         brand.name = name
         brand.sort = input.sort
         brand.visible = input.visible
-        if (renamed) models.findAllByBrandIdOrderBySortAscNameAsc(id).forEach { it.slug = uniqueSlug(it, brand.name, it.name) }
+        if (renamed) {
+            for (model in models.findAllByBrandIdOrderBySortAscNameAsc(id)) {
+                model.slug = uniqueSlug(model, brand.name, model.name)
+            }
+        }
         return brands.saveAndFlush(brand).view()
     }
 
@@ -109,8 +112,9 @@ class CatalogAdminService(
         val brand = brands.findById(input.brandId).orElse(null)
             ?: fieldError("brandId", Metadata.Errors.BRAND_NOT_FOUND)
         val name = input.name.trim()
-        models.findByBrandIdAndNameIgnoreCase(brand.id!!, name)?.let {
-            if (it.id != id) fieldError("name", Metadata.Errors.MODEL_DUPLICATE, name, brand.name)
+        val sameName = models.findByBrandIdAndNameIgnoreCase(brand.id!!, name)
+        if (sameName != null && sameName.id != id) {
+            fieldError("name", Metadata.Errors.MODEL_DUPLICATE, name, brand.name)
         }
         val renamed = model.name != name || model.brand.id != brand.id
         model.brand = brand
@@ -146,8 +150,9 @@ class CatalogAdminService(
         val service = services.findById(id).orElse(null) ?: notFound(Metadata.Errors.SERVICE_NOT_FOUND)
         checkVersion(input.version, service.version)
         val name = input.name.trim()
-        services.findByDeviceTypeAndNameIgnoreCase(service.deviceType, name)?.let {
-            if (it.id != id) fieldError("name", Metadata.Errors.SERVICE_DUPLICATE, name)
+        val sameName = services.findByDeviceTypeAndNameIgnoreCase(service.deviceType, name)
+        if (sameName != null && sameName.id != id) {
+            fieldError("name", Metadata.Errors.SERVICE_DUPLICATE, name)
         }
         service.name = name
         service.sort = input.sort
@@ -181,26 +186,35 @@ class CatalogAdminService(
         val allowed = services.findAllByDeviceTypeOrderBySortAscNameAsc(model.deviceType).associateBy { it.id!! }
         if (update.rows.map { it.serviceId }.toSet().size != update.rows.size)
             badRequest(Metadata.Errors.TARIFF_DUPLICATE_SERVICE)
-        update.rows.forEach { row ->
+        for (row in update.rows) {
             val service = allowed[row.serviceId] ?: badRequest(Metadata.Errors.SERVICE_NOT_FOUND)
             val duration = row.durationText?.trim()?.ifEmpty { null }
             val current = existing[row.serviceId]
             if (current == null) {
-                if (row.version != null) stale()
-                if (row.priceRub == null && duration == null && row.demo != true) return@forEach
-                prices.save(ModelPrice(model, service, row.priceRub, duration, row.demo ?: false))
+                addPrice(model, service, row, duration)
             } else {
-                if (row.version != current.version) stale()
-                val priceChanged = current.priceRub != row.priceRub
-                if (!priceChanged && current.durationText == duration && (row.demo == null || row.demo == current.demo))
-                    return@forEach
-                current.demo = row.demo ?: (current.demo && !priceChanged)
-                current.priceRub = row.priceRub
-                current.durationText = duration
+                updatePrice(current, row, duration)
             }
         }
         prices.flush()
         return tariffs(modelId)
+    }
+
+    private fun addPrice(model: DeviceModel, service: RepairService, row: TariffRowInput, duration: String?) {
+        if (row.version != null) stale()
+        val demo = row.demo ?: false
+        if (row.priceRub == null && duration == null && !demo) return
+        prices.save(ModelPrice(model, service, row.priceRub, duration, demo))
+    }
+
+    private fun updatePrice(current: ModelPrice, row: TariffRowInput, duration: String?) {
+        if (row.version != current.version) stale()
+        val priceChanged = current.priceRub != row.priceRub
+        val demoChanged = row.demo != null && row.demo != current.demo
+        if (!priceChanged && current.durationText == duration && !demoChanged) return
+        current.demo = row.demo ?: (current.demo && !priceChanged)
+        current.priceRub = row.priceRub
+        current.durationText = duration
     }
 
     // --- Most repaired (favorites) ---
@@ -211,17 +225,24 @@ class CatalogAdminService(
     }
 
     fun saveFavorites(modelIds: List<Long>): List<FavoriteView> {
-        if (modelIds.size > MAX_FAVORITES)
-            fieldError("modelIds", Metadata.Errors.FAVORITES_LIMIT, MAX_FAVORITES)
+        if (modelIds.size > Metadata.Favorites.MAX) {
+            fieldError("modelIds", Metadata.Errors.FAVORITES_LIMIT, Metadata.Favorites.MAX)
+        }
         if (modelIds.toSet().size != modelIds.size) fieldError("modelIds", Metadata.Errors.FAVORITES_DUPLICATE)
         val found = models.findAllByIdIn(modelIds).associateBy { it.id!! }
         if (found.size != modelIds.size) fieldError("modelIds", Metadata.Errors.FAVORITES_MODEL_NOT_FOUND)
         val current = favorites.findAllByOrderByPositionAsc().associateBy { it.model.id!! }
-        current.values.filter { it.model.id !in found }.forEach { favorites.delete(it) }
+        for (favorite in current.values) {
+            if (favorite.model.id !in found) favorites.delete(favorite)
+        }
         favorites.flush()
-        modelIds.forEachIndexed { index, id ->
-            val fav = current[id]
-            if (fav == null) favorites.save(FavoriteModel(found.getValue(id), index)) else fav.position = index
+        for ((index, id) in modelIds.withIndex()) {
+            val favorite = current[id]
+            if (favorite == null) {
+                favorites.save(FavoriteModel(found.getValue(id), index))
+            } else {
+                favorite.position = index
+            }
         }
         favorites.flush()
         return favorites()

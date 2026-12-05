@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionTemplate
 import ru.lcdmaster.identity.entity.Account
 import ru.lcdmaster.identity.repo.AccountRepository
+import ru.lcdmaster.identity.Metadata
 
 /** Result of creating the first administrator. */
 enum class BootstrapResult { CREATED, ALREADY_EXISTS }
@@ -31,17 +32,21 @@ class AdminBootstrapper(
     private val tx: TransactionTemplate,
 ) {
     fun bootstrap(username: String, passwordFile: Path): BootstrapResult {
-        require(username.matches(Regex("[A-Za-z0-9._-]{3,60}"))) { "Login: 3-60 chars, latin letters, digits, . _ -" }
+        require(username.matches(Regex(Metadata.Account.USERNAME_PATTERN))) {
+            "Login: 3-${Metadata.Account.USERNAME_MAX} chars, latin letters, digits, . _ -"
+        }
         val password = Files.readString(passwordFile).trimEnd('\n', '\r')
-        require(password.length in 8..128) { "Password in the file must be 8-128 chars" }
-        return tx.execute {
-            if (accounts.existsByUsernameIgnoreCase(username)) BootstrapResult.ALREADY_EXISTS
-            else {
-                val now = clock.instant()
-                accounts.save(Account(username, encoder.encode(password)!!, now, now))
-                BootstrapResult.CREATED
-            }
-        }!!
+        require(password.length in Metadata.Account.PASSWORD_MIN..Metadata.Account.PASSWORD_MAX) {
+            "Password in the file must be ${Metadata.Account.PASSWORD_MIN}-${Metadata.Account.PASSWORD_MAX} chars"
+        }
+        return tx.execute { create(username, password) }!!
+    }
+
+    private fun create(username: String, password: String): BootstrapResult {
+        if (accounts.existsByUsernameIgnoreCase(username)) return BootstrapResult.ALREADY_EXISTS
+        val now = clock.instant()
+        accounts.save(Account(username, encoder.encode(password)!!, now, now))
+        return BootstrapResult.CREATED
     }
 }
 

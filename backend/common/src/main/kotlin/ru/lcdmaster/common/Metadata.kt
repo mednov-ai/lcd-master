@@ -13,6 +13,11 @@ object Metadata {
         const val ACCESS_DENIED = "error.access-denied"
     }
 
+    /** In-memory rate limiter: above this many keys old ones are cleaned up. */
+    object RateLimit {
+        const val MAX_KEYS = 10_000
+    }
+
     /** Form field codes used in validation annotations of several modules. */
     object Validation {
         const val REQUIRED = "validation.required"

@@ -29,21 +29,15 @@ class IdentityConfiguration {
         users: PublicKeyCredentialUserEntityRepository,
         credentials: UserCredentialRepository,
         props: WebAuthnProperties,
-    ): WebAuthnRelyingPartyOperations =
-        Webauthn4JRelyingPartyOperations(
-            users,
-            credentials,
-            PublicKeyCredentialRpEntity.builder().id(props.rpId).name(props.rpName).build(),
-            setOf(props.origin),
-        ).apply {
-            setCustomizeCreationOptions {
-                it.authenticatorSelection(
-                    AuthenticatorSelectionCriteria.builder()
-                        .residentKey(ResidentKeyRequirement.PREFERRED)
-                        .userVerification(UserVerificationRequirement.REQUIRED)
-                        .build()
-                )
-            }
-            setCustomizeRequestOptions { it.userVerification(UserVerificationRequirement.REQUIRED) }
-        }
+    ): WebAuthnRelyingPartyOperations {
+        val relyingParty = PublicKeyCredentialRpEntity.builder().id(props.rpId).name(props.rpName).build()
+        val operations = Webauthn4JRelyingPartyOperations(users, credentials, relyingParty, setOf(props.origin))
+        val selection = AuthenticatorSelectionCriteria.builder()
+            .residentKey(ResidentKeyRequirement.PREFERRED)
+            .userVerification(UserVerificationRequirement.REQUIRED)
+            .build()
+        operations.setCustomizeCreationOptions { it.authenticatorSelection(selection) }
+        operations.setCustomizeRequestOptions { it.userVerification(UserVerificationRequirement.REQUIRED) }
+        return operations
+    }
 }

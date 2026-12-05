@@ -18,6 +18,8 @@ import ru.lcdmaster.identity.repo.WebAuthnCredentialRowRepository
 import ru.lcdmaster.identity.repo.WebAuthnUserRowRepository
 import ru.lcdmaster.identity.dto.PasskeyView
 import ru.lcdmaster.identity.Metadata
+import ru.lcdmaster.identity.Metadata.Session.CREATION_OPTIONS
+import ru.lcdmaster.identity.entity.WebAuthnCredentialRow
 
 @Service
 class PasskeyService(
@@ -26,8 +28,10 @@ class PasskeyService(
     private val relying: WebAuthnRelyingPartyOperations,
 ) {
     @Transactional(readOnly = true)
-    fun count(username: String): Int =
-        users.findByName(username)?.let { credentials.countByUserEntityUserId(it.id).toInt() } ?: 0
+    fun count(username: String): Int {
+        val user = users.findByName(username) ?: return 0
+        return credentials.countByUserEntityUserId(user.id).toInt()
+    }
 
     @Transactional(readOnly = true)
     fun list(username: String): List<PasskeyView> {
@@ -71,12 +75,10 @@ class PasskeyService(
         credentials.delete(row)
     }
 
-    private fun own(username: String, id: String) =
-        credentials.findById(id).orElse(null)
-            ?.takeIf { row -> users.findByName(username)?.id == row.userEntityUserId }
-            ?: notFound(Metadata.Errors.PASSKEY_NOT_FOUND)
-
-    companion object {
-        const val CREATION_OPTIONS = "lcd.passkeyCreationOptions"
+    private fun own(username: String, id: String): WebAuthnCredentialRow {
+        val row = credentials.findById(id).orElse(null) ?: notFound(Metadata.Errors.PASSKEY_NOT_FOUND)
+        val user = users.findByName(username)
+        if (user == null || user.id != row.userEntityUserId) notFound(Metadata.Errors.PASSKEY_NOT_FOUND)
+        return row
     }
 }

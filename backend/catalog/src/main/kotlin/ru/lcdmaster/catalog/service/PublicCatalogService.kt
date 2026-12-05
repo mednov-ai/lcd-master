@@ -15,6 +15,7 @@ import ru.lcdmaster.catalog.dto.ModelPricesView
 import ru.lcdmaster.catalog.dto.PublicBrand
 import ru.lcdmaster.catalog.dto.PublicModel
 import ru.lcdmaster.catalog.dto.PublicPrice
+import ru.lcdmaster.catalog.entity.DeviceModel
 import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.error.notFound
 import ru.lcdmaster.catalog.Metadata
@@ -38,11 +39,14 @@ class PublicCatalogService(
             .map { it.slug }
         return CatalogView(
             brands = visibleBrands.map { PublicBrand(it.id!!, it.name) },
-            models = visibleModels.map { m ->
-                PublicModel(m.slug, m.name, m.brand.id!!, m.aliases.map { it.alias }.sorted())
-            },
+            models = visibleModels.map { publicModel(it) },
             favorites = favoriteSlugs,
         )
+    }
+
+    private fun publicModel(model: DeviceModel): PublicModel {
+        val aliases = model.aliases.map { it.alias }.sorted()
+        return PublicModel(model.slug, model.name, model.brand.id!!, aliases)
     }
 
     fun prices(slug: String): ModelPricesView {

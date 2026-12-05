@@ -5,7 +5,6 @@
     <ID>MaxLineLength:ArchitectureTest.kt:ArchitectureTest$Files.newBufferedReader(backend.resolve("app/src/main/resources/messages.properties"), Charsets.UTF_8).use { load(it) }</ID>
     <ID>MaxLineLength:ArchitectureTest.kt:ArchitectureTest$listOf(Regex("nativeQuery\\s*=\\s*true"), Regex("createNativeQuery"), Regex("JdbcTemplate"), Regex("@NativeQuery"))</ID>
     <ID>MaxLineLength:ArchitectureTest.kt:ArchitectureTest$val pkg = Regex("^package\\s+([\\w.]+)", RegexOption.MULTILINE).find(f.readText())?.groupValues?.get(1) ?: ""</ID>
-    <ID>MaxLineLength:ArchitectureTest.kt:ArchitectureTest$val used = modules.flatMap { sources(it) }.flatMap { f -&gt; code.findAll(f.readText()).map { it.groupValues[1] } }.toSet()</ID>
     <ID>MaxLineLength:AuthIntegrationTest.kt:AuthIntegrationTest$assertEquals(204, c.delete("/api/v1/admin/security/passkeys/Y3JlZC1pbHlh", mapOf("password" to password)).status)</ID>
     <ID>MaxLineLength:AuthIntegrationTest.kt:AuthIntegrationTest$val blocked = client("10.2.1.1").post("/api/v1/auth/password", mapOf("username" to "vera", "password" to password))</ID>
     <ID>MaxLineLength:AuthIntegrationTest.kt:AuthIntegrationTest$val change = first.post("/api/v1/admin/security/password", mapOf("current" to password, "next" to "Brand-new-pass-7"))</ID>

@@ -4,3 +4,8 @@
 complexity:
   LargeClass:
     allowedLines: 400
+
+style:
+  ReturnCount:
+    # Early returns at the start of a function (Java style guards) do not count.
+    excludeGuardClauses: true

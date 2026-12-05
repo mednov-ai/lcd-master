@@ -26,8 +26,6 @@ import ru.lcdmaster.requests.dto.RequestView
 import ru.lcdmaster.requests.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
 
-const val SHOP_PHONE = "+7 (963) 656-43-12"
-
 @Service
 class RequestService(
     private val requests: RepairRequestRepository,
@@ -35,19 +33,23 @@ class RequestService(
     private val clock: Clock,
     private val messages: Messages,
 ) {
-    private val limiter = SlidingWindowLimiter(5, Duration.ofMinutes(10), clock)
+    private val limiter = SlidingWindowLimiter(
+        Metadata.Limits.SUBMIT_PER_WINDOW,
+        Duration.ofMinutes(Metadata.Limits.SUBMIT_WINDOW_MINUTES),
+        clock,
+    )
 
     @Transactional
     fun submit(form: RequestForm, address: String): RequestAccepted {
         // A bot filled the honeypot: answer as usual but save nothing.
         if (!form.website.isNullOrBlank()) return RequestAccepted(null, messages.get(Metadata.Errors.ACCEPTED))
-        if (!limiter.tryAcquire(address))
-            tooManyRequests(Metadata.Errors.TOO_MANY, SHOP_PHONE)
-        if (!form.consent) fieldError("consent", Metadata.Errors.CONSENT_REQUIRED)
+        if (!limiter.tryAcquire(address)) {
+            tooManyRequests(Metadata.Errors.TOO_MANY, Metadata.Shop.PHONE)
+        }
         val phone = normalizeRussianPhone(form.phone) ?: fieldError("phone", Metadata.Errors.PHONE_INVALID)
         val slug = form.modelSlug?.trim()?.ifEmpty { null }
         if (slug == null && form.serviceIds.isNotEmpty()) fieldError("modelSlug", Metadata.Errors.MODEL_REQUIRED)
-        val snapshot = slug?.let { catalog.snapshot(it, form.serviceIds) }
+        val snapshot = if (slug == null) null else catalog.snapshot(slug, form.serviceIds)
         val request = RepairRequest(
             phone = phone,
             customerName = form.name?.trim()?.ifEmpty { null },
@@ -56,15 +58,17 @@ class RequestService(
             modelName = snapshot?.modelName,
             createdAt = clock.instant(),
         )
-        snapshot?.items?.forEachIndexed { i, item ->
-            request.items.add(RepairRequestItem(request, item.serviceId, item.serviceName, item.priceRub, i))
+        if (snapshot != null) {
+            for ((index, item) in snapshot.items.withIndex()) {
+                request.items.add(RepairRequestItem(request, item.serviceId, item.serviceName, item.priceRub, index))
+            }
         }
         return RequestAccepted(requests.save(request).id, messages.get(Metadata.Errors.ACCEPTED))
     }
 
     @Transactional(readOnly = true)
-    fun list(status: RequestStatus?, page: Int, size: Int = 20): RequestPage {
-        val pageable = PageRequest.of(page.coerceAtLeast(0), size.coerceIn(1, 100))
+    fun list(status: RequestStatus?, page: Int, size: Int = Metadata.Limits.PAGE_SIZE): RequestPage {
+        val pageable = PageRequest.of(page.coerceAtLeast(0), size.coerceIn(1, Metadata.Limits.MAX_PAGE_SIZE))
         val found = if (status == null) requests.findAllByOrderByCreatedAtDesc(pageable)
         else requests.findAllByStatusOrderByCreatedAtDesc(status, pageable)
         val ids = found.content.map { it.id!! }

@@ -19,6 +19,11 @@ object Metadata {
         const val SNAPSHOT_SERVICE_UNAVAILABLE = "request.service.unavailable"
     }
 
+    object Favorites {
+        /** Most models in the "most repaired" list. */
+        const val MAX = 12
+    }
+
     object Validation {
         const val PRICE_MIN = "validation.price.min"
         const val PRICE_MAX = "validation.price.max"

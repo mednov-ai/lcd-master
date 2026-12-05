@@ -4,6 +4,7 @@ import java.time.Clock
 import java.time.Duration
 import java.util.ArrayDeque
 import java.util.concurrent.ConcurrentHashMap
+import ru.lcdmaster.common.Metadata
 
 /**
  * In-memory rate limit: at most [limit] events per [window] for a key.
@@ -26,15 +27,16 @@ class SlidingWindowLimiter(
             if (queue.size >= limit) return false
             queue.addLast(now)
         }
-        if (events.size > MAX_KEYS) cleanup(border)
+        if (events.size > Metadata.RateLimit.MAX_KEYS) cleanup(border)
         return true
     }
 
     private fun cleanup(border: Long) {
-        events.entries.removeIf { (_, q) -> synchronized(q) { q.isEmpty() || q.peekLast() <= border } }
-    }
-
-    private companion object {
-        const val MAX_KEYS = 10_000
+        val iterator = events.values.iterator()
+        while (iterator.hasNext()) {
+            val queue = iterator.next()
+            val expired = synchronized(queue) { queue.isEmpty() || queue.peekLast() <= border }
+            if (expired) iterator.remove()
+        }
     }
 }

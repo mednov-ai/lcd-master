@@ -39,9 +39,11 @@ class ReviewsService(
     }
 
     fun adminView(): AdminReviews {
-        val list = sources.findAllByOrgIdIn(props.organizations).sortedBy { props.organizations.indexOf(it.orgId) }
+        val list = sources.findAllByOrgIdIn(props.organizations)
+            .sortedBy { props.organizations.indexOf(it.orgId) }
             .map { AdminSource(it.orgId, it.rating, it.reviewsCount, it.ratingsCount, it.updatedAt, it.checkedAt, it.lastError) }
-        val all = reviews.findAllByOrderByReviewDateDescIdDesc(PageRequest.of(0, ADMIN_LIMIT)).map { admin(it) }
+        val page = PageRequest.of(0, Metadata.Reviews.ADMIN_LIMIT)
+        val all = reviews.findAllByOrderByReviewDateDescIdDesc(page).map { admin(it) }
         return AdminReviews(list, all)
     }
 
@@ -58,8 +60,7 @@ class ReviewsService(
         shownOnSite = !r.hidden && r.stars >= FIVE, version = r.version,
     )
 
-    companion object {
-        val FIVE = BigDecimal("5.0")
-        const val ADMIN_LIMIT = 200
+    private companion object {
+        val FIVE = BigDecimal(Metadata.Reviews.SHOWN_STARS)
     }
 }

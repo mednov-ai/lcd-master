@@ -14,13 +14,16 @@ import ru.lcdmaster.reviews.dto.AdminReviews
 import ru.lcdmaster.reviews.dto.ReviewVisibility
 import ru.lcdmaster.reviews.dto.ReviewsView
 import ru.lcdmaster.reviews.service.ReviewsService
+import ru.lcdmaster.reviews.Metadata
 
 @RestController
 @RequestMapping("/api/v1/reviews")
 class PublicReviewsController(private val reviews: ReviewsService) {
     @GetMapping
-    fun list(): ResponseEntity<ReviewsView> =
-        ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(10)).cachePublic()).body(reviews.publicView())
+    fun list(): ResponseEntity<ReviewsView> {
+        val cache = CacheControl.maxAge(Duration.ofMinutes(Metadata.Reviews.PUBLIC_CACHE_MINUTES)).cachePublic()
+        return ResponseEntity.ok().cacheControl(cache).body(reviews.publicView())
+    }
 }
 
 @RestController

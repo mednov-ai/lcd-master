@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import ru.lcdmaster.identity.entity.WebAuthnCredentialRow
 import ru.lcdmaster.identity.entity.WebAuthnUserRow
+import ru.lcdmaster.identity.Metadata
 
 /** JPA store of WebAuthn users (instead of the JDBC implementation of Spring Security). */
 @Component
@@ -62,7 +63,7 @@ class JpaUserCredentialRepository(private val rows: WebAuthnCredentialRowReposit
                     transports = record.transports.joinToString(",") { it.value }.ifEmpty { null },
                     attestationObject = record.attestationObject?.bytes,
                     attestationClientDataJson = record.attestationClientDataJSON?.bytes,
-                    label = record.label.take(80),
+                    label = record.label.take(Metadata.Account.PASSKEY_LABEL_MAX),
                     created = record.created,
                     lastUsed = record.lastUsed,
                 )
@@ -71,7 +72,7 @@ class JpaUserCredentialRepository(private val rows: WebAuthnCredentialRowReposit
             row.signatureCount = record.signatureCount
             row.uvInitialized = record.isUvInitialized
             row.backupState = record.isBackupState
-            row.label = record.label.take(80)
+            row.label = record.label.take(Metadata.Account.PASSKEY_LABEL_MAX)
             row.lastUsed = record.lastUsed
         }
     }
@@ -94,11 +95,22 @@ class JpaUserCredentialRepository(private val rows: WebAuthnCredentialRowReposit
             .uvInitialized(uvInitialized)
             .backupEligible(backupEligible)
             .backupState(backupState)
-            .transports(transports?.split(",")?.filter { it.isNotBlank() }?.map { AuthenticatorTransport.valueOf(it) }?.toSet() ?: emptySet())
-            .attestationObject(attestationObject?.let { Bytes(it) })
-            .attestationClientDataJSON(attestationClientDataJson?.let { Bytes(it) })
+            .transports(parseTransports(transports))
+            .attestationObject(toBytes(attestationObject))
+            .attestationClientDataJSON(toBytes(attestationClientDataJson))
             .label(label)
             .created(created)
             .lastUsed(lastUsed)
             .build()
+
+    private fun parseTransports(value: String?): Set<AuthenticatorTransport> {
+        val result = mutableSetOf<AuthenticatorTransport>()
+        if (value == null) return result
+        for (name in value.split(",")) {
+            if (name.isNotBlank()) result.add(AuthenticatorTransport.valueOf(name))
+        }
+        return result
+    }
+
+    private fun toBytes(value: ByteArray?): Bytes? = if (value == null) null else Bytes(value)
 }
