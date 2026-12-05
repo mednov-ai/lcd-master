@@ -38,8 +38,8 @@ class AuthController(private val auth: AuthService) {
     @PostMapping("/passkey/options") fun passkeyOptions(req: HttpServletRequest) = auth.passkeyOptions(req)
 
     @PostMapping("/passkey")
-    fun passkey(@RequestBody body: PasskeyLogin, req: HttpServletRequest, res: HttpServletResponse) =
-        auth.passkeyLogin(body.credential, req, res)
+    fun passkey(@Valid @RequestBody body: PasskeyLogin, req: HttpServletRequest, res: HttpServletResponse) =
+        auth.passkeyLogin(body.credential!!, req, res)
 
     @PostMapping("/logout") @ResponseStatus(HttpStatus.NO_CONTENT)
     fun logout(req: HttpServletRequest) = auth.logout(req)
@@ -55,7 +55,7 @@ class SecurityController(private val auth: AuthService, private val passkeys: Pa
 
     @PostMapping("/passkeys") @ResponseStatus(HttpStatus.CREATED)
     fun register(@Valid @RequestBody body: PasskeyRegistration, req: HttpServletRequest, a: Authentication) {
-        passkeys.register(req, a, body.credential, body.label)
+        passkeys.register(req, a, body.credential!!, body.label)
     }
 
     @PatchMapping("/passkeys/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)

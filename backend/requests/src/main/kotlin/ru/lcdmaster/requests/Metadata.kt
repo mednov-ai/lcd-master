@@ -21,6 +21,11 @@ object Metadata {
         const val SUBMIT_WINDOW_MINUTES = 10L
         const val PAGE_SIZE = 20
         const val MAX_PAGE_SIZE = 100
+        const val NAME_MAX = 80
+        const val PHONE_MAX = 32
+        const val MODEL_SLUG_MAX = 160
+        const val SERVICES_MAX = 30
+        const val COMMENT_MAX = 1000
     }
 
     /** Russian phone numbers. */

@@ -1,5 +1,7 @@
 package ru.lcdmaster.reviews.dto
 
+import jakarta.validation.constraints.NotNull
+import ru.lcdmaster.common.Metadata as CommonMetadata
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -49,4 +51,9 @@ data class AdminSource(
 
 data class AdminReviews(val sources: List<AdminSource>, val reviews: List<AdminReview>)
 
-data class ReviewVisibility(val hidden: Boolean, val version: Long)
+data class ReviewVisibility(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val hidden: Boolean?,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val version: Long?,
+)

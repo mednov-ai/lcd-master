@@ -66,7 +66,7 @@ class CatalogAdminController(private val admin: CatalogAdminService) {
 
     @GetMapping("/favorites") fun favorites() = admin.favorites()
 
-    @PutMapping("/favorites") fun saveFavorites(@RequestBody input: FavoritesInput) = admin.saveFavorites(input.modelIds)
+    @PutMapping("/favorites") fun saveFavorites(@Valid @RequestBody input: FavoritesInput) = admin.saveFavorites(input.modelIds!!)
 
     @GetMapping("/stats") fun stats() = admin.stats()
 }

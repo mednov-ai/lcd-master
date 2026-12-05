@@ -95,7 +95,7 @@ class CatalogAdminService(
     fun model(id: Long): ModelView = (models.findWithAliasesById(id) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)).view()
 
     fun createModel(input: ModelInput): ModelView {
-        val brand = brands.findById(input.brandId).orElse(null)
+        val brand = brands.findById(input.brandId!!).orElse(null)
             ?: fieldError("brandId", Metadata.Errors.BRAND_NOT_FOUND)
         val name = input.name.trim()
         if (models.findByBrandIdAndNameIgnoreCase(brand.id!!, name) != null)
@@ -109,7 +109,7 @@ class CatalogAdminService(
     fun updateModel(id: Long, input: ModelInput): ModelView {
         val model = models.findWithAliasesById(id) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         checkVersion(input.version, model.version)
-        val brand = brands.findById(input.brandId).orElse(null)
+        val brand = brands.findById(input.brandId!!).orElse(null)
             ?: fieldError("brandId", Metadata.Errors.BRAND_NOT_FOUND)
         val name = input.name.trim()
         val sameName = models.findByBrandIdAndNameIgnoreCase(brand.id!!, name)
@@ -184,12 +184,14 @@ class CatalogAdminService(
         val model = models.findWithAliasesById(modelId) ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         val existing = prices.findAllByModelId(modelId).associateBy { it.service.id!! }
         val allowed = services.findAllByDeviceTypeOrderBySortAscNameAsc(model.deviceType).associateBy { it.id!! }
-        if (update.rows.map { it.serviceId }.toSet().size != update.rows.size)
+        val rows = update.rows!!
+        if (rows.map { it.serviceId }.toSet().size != rows.size)
             badRequest(Metadata.Errors.TARIFF_DUPLICATE_SERVICE)
-        for (row in update.rows) {
-            val service = allowed[row.serviceId] ?: badRequest(Metadata.Errors.SERVICE_NOT_FOUND)
+        for (row in rows) {
+            val serviceId = row.serviceId!!
+            val service = allowed[serviceId] ?: badRequest(Metadata.Errors.SERVICE_NOT_FOUND)
             val duration = row.durationText?.trim()?.ifEmpty { null }
-            val current = existing[row.serviceId]
+            val current = existing[serviceId]
             if (current == null) {
                 addPrice(model, service, row, duration)
             } else {

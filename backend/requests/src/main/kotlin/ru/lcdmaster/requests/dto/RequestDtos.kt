@@ -2,19 +2,24 @@ package ru.lcdmaster.requests.dto
 
 import jakarta.validation.constraints.AssertTrue
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
 
 data class RequestForm(
-    @field:Size(max = 80, message = CommonMetadata.Validation.TOO_LONG) val name: String? = null,
+    @field:Size(max = Metadata.Limits.NAME_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val name: String? = null,
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
-    @field:Size(max = 32, message = Metadata.Errors.PHONE_INVALID)
+    @field:Size(max = Metadata.Limits.PHONE_MAX, message = Metadata.Errors.PHONE_INVALID)
     val phone: String,
-    @field:Size(max = 160, message = CommonMetadata.Validation.TOO_LONG) val modelSlug: String? = null,
-    @field:Size(max = 30, message = CommonMetadata.Validation.TOO_MANY) val serviceIds: List<Long> = emptyList(),
-    @field:Size(max = 1000, message = CommonMetadata.Validation.TOO_LONG) val comment: String? = null,
+    @field:Size(max = Metadata.Limits.MODEL_SLUG_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val modelSlug: String? = null,
+    @field:Size(max = Metadata.Limits.SERVICES_MAX, message = CommonMetadata.Validation.TOO_MANY)
+    val serviceIds: List<Long> = emptyList(),
+    @field:Size(max = Metadata.Limits.COMMENT_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val comment: String? = null,
     @field:AssertTrue(message = Metadata.Errors.CONSENT_REQUIRED)
     val consent: Boolean = false,
     /** Honeypot field: hidden from people, filled in only by bots. */
@@ -41,4 +46,8 @@ data class RequestView(
 
 data class RequestPage(val items: List<RequestView>, val page: Int, val totalPages: Int, val total: Long, val newCount: Long)
 
-data class StatusChange(val status: RequestStatus, val version: Long? = null)
+data class StatusChange(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val status: RequestStatus?,
+    val version: Long? = null,
+)

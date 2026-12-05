@@ -24,6 +24,18 @@ object Metadata {
         const val MAX = 12
     }
 
+    /** Field limits of admin forms. */
+    object Limits {
+        const val BRAND_NAME_MAX = 80
+        const val MODEL_NAME_MAX = 120
+        const val ALIASES_MAX = 20
+        const val ALIAS_MAX = 120
+        const val SERVICE_NAME_MAX = 120
+        const val DURATION_MAX = 60
+        const val PRICE_MIN = 0L
+        const val PRICE_MAX = 1_000_000L
+    }
+
     object Validation {
         const val PRICE_MIN = "validation.price.min"
         const val PRICE_MAX = "validation.price.max"

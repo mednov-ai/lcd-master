@@ -1,5 +1,6 @@
 package ru.lcdmaster.reviews.controller
 
+import jakarta.validation.Valid
 import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -33,5 +34,5 @@ class AdminReviewsController(private val reviews: ReviewsService) {
     fun list(): AdminReviews = reviews.adminView()
 
     @PatchMapping("/{id}")
-    fun visibility(@PathVariable id: Long, @RequestBody change: ReviewVisibility): AdminReview = reviews.setHidden(id, change)
+    fun visibility(@PathVariable id: Long, @Valid @RequestBody change: ReviewVisibility): AdminReview = reviews.setHidden(id, change)
 }

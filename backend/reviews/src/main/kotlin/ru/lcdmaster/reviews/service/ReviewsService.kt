@@ -51,7 +51,7 @@ class ReviewsService(
     fun setHidden(id: Long, change: ReviewVisibility): AdminReview {
         val review = reviews.findById(id).orElseGet { notFound(Metadata.Errors.NOT_FOUND) }
         if (review.version != change.version) stale()
-        review.hidden = change.hidden
+        review.hidden = change.hidden!!
         return admin(reviews.saveAndFlush(review))
     }
 

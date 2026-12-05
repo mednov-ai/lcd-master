@@ -4,11 +4,13 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import ru.lcdmaster.catalog.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
 
 // Validation messages are message codes resolved by ApiExceptionHandler.
+// Required non-text fields are nullable with @NotNull: a missing value gets a field error, not a parse error.
 
 // --- Public responses ---
 
@@ -47,7 +49,7 @@ data class BrandView(val id: Long, val name: String, val sort: Int, val visible:
 
 data class BrandInput(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
-    @field:Size(max = 80, message = CommonMetadata.Validation.TOO_LONG)
+    @field:Size(max = Metadata.Limits.BRAND_NAME_MAX, message = CommonMetadata.Validation.TOO_LONG)
     val name: String,
     val sort: Int = 0,
     val visible: Boolean = true,
@@ -67,14 +69,16 @@ data class ModelView(
 )
 
 data class ModelInput(
-    val brandId: Long,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val brandId: Long?,
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
-    @field:Size(max = 120, message = CommonMetadata.Validation.TOO_LONG)
+    @field:Size(max = Metadata.Limits.MODEL_NAME_MAX, message = CommonMetadata.Validation.TOO_LONG)
     val name: String,
     val sort: Int = 0,
     val visible: Boolean = true,
-    @field:Size(max = 20, message = CommonMetadata.Validation.TOO_MANY)
-    val aliases: List<@Size(max = 120, message = CommonMetadata.Validation.TOO_LONG) String> = emptyList(),
+    @field:Size(max = Metadata.Limits.ALIASES_MAX, message = CommonMetadata.Validation.TOO_MANY)
+    val aliases: List<@Size(max = Metadata.Limits.ALIAS_MAX, message = CommonMetadata.Validation.TOO_LONG) String> =
+        emptyList(),
     val version: Long? = null,
 )
 
@@ -82,7 +86,7 @@ data class ServiceView(val id: Long, val name: String, val sort: Int, val visibl
 
 data class ServiceInput(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
-    @field:Size(max = 120, message = CommonMetadata.Validation.TOO_LONG)
+    @field:Size(max = Metadata.Limits.SERVICE_NAME_MAX, message = CommonMetadata.Validation.TOO_LONG)
     val name: String,
     val sort: Int = 0,
     val visible: Boolean = true,
@@ -108,14 +112,20 @@ data class TariffRow(
     val version: Long?,
 )
 
-data class TariffUpdate(@field:Valid val rows: List<TariffRowInput>)
+data class TariffUpdate(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    @field:Valid
+    val rows: List<TariffRowInput>?,
+)
 
 data class TariffRowInput(
-    val serviceId: Long,
-    @field:Min(value = 0, message = Metadata.Validation.PRICE_MIN)
-    @field:Max(value = 1_000_000, message = Metadata.Validation.PRICE_MAX)
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val serviceId: Long?,
+    @field:Min(value = Metadata.Limits.PRICE_MIN, message = Metadata.Validation.PRICE_MIN)
+    @field:Max(value = Metadata.Limits.PRICE_MAX, message = Metadata.Validation.PRICE_MAX)
     val priceRub: Int?,
-    @field:Size(max = 60, message = CommonMetadata.Validation.TOO_LONG) val durationText: String?,
+    @field:Size(max = Metadata.Limits.DURATION_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val durationText: String?,
     /** null lets the server decide: the demo flag is cleared when the price changes. */
     val demo: Boolean? = null,
     val version: Long?,
@@ -123,6 +133,6 @@ data class TariffRowInput(
 
 data class FavoriteView(val modelId: Long, val slug: String, val name: String, val brandName: String)
 
-data class FavoritesInput(val modelIds: List<Long>)
+data class FavoritesInput(@field:NotNull(message = CommonMetadata.Validation.REQUIRED) val modelIds: List<Long>?)
 
 data class CatalogStats(val demoPrices: Long)

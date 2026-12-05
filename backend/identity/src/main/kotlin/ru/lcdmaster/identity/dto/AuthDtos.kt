@@ -1,6 +1,7 @@
 package ru.lcdmaster.identity.dto
 
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import org.springframework.security.web.webauthn.api.AuthenticatorAssertionResponse
 import org.springframework.security.web.webauthn.api.AuthenticatorAttestationResponse
@@ -21,10 +22,14 @@ data class PasswordLogin(
     val password: String,
 )
 
-data class PasskeyLogin(val credential: PublicKeyCredential<AuthenticatorAssertionResponse>)
+data class PasskeyLogin(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val credential: PublicKeyCredential<AuthenticatorAssertionResponse>?,
+)
 
 data class PasskeyRegistration(
-    val credential: PublicKeyCredential<AuthenticatorAttestationResponse>,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val credential: PublicKeyCredential<AuthenticatorAttestationResponse>?,
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
     @field:Size(max = Metadata.Account.PASSKEY_LABEL_MAX, message = CommonMetadata.Validation.TOO_LONG)
     val label: String,

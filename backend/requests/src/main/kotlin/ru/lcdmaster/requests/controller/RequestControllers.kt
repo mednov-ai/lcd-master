@@ -32,5 +32,6 @@ class AdminRequestController(private val requests: RequestService) {
         requests.list(status, page)
 
     @PatchMapping("/{id}")
-    fun change(@PathVariable id: Long, @RequestBody body: StatusChange) = requests.changeStatus(id, body.status, body.version)
+    fun change(@PathVariable id: Long, @Valid @RequestBody body: StatusChange) =
+        requests.changeStatus(id, body.status!!, body.version)
 }
