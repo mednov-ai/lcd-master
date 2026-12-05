@@ -8,6 +8,9 @@ import java.util.UUID
 interface CatalogSnapshots {
     /** Visible model by slug and the selected visible services with current prices. */
     fun snapshot(modelSlug: String, serviceIds: List<UUID>): PriceSnapshot
+
+    /** Model by id, hidden ones included (staff accept any device), and the selected visible services. */
+    fun snapshotById(modelId: UUID, serviceIds: List<UUID>): PriceSnapshot
 }
 
 /** Implemented by modules that reference repair services; a used service cannot be deleted. */

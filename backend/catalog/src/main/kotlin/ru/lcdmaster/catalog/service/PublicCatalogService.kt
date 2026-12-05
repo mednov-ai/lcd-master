@@ -53,6 +53,11 @@ class PublicCatalogService(
     fun prices(slug: String): ModelPricesView {
         val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(slug)
             ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
+        val rows = priceRows(model)
+        return ModelPricesView(model.slug, model.name, model.brand.name, rows.any { it.demo }, rows)
+    }
+
+    private fun priceRows(model: DeviceModel): List<PublicPrice> {
         val byService = prices.findAllByModelId(model.id!!).associateBy { it.service.id }
         val rows = services.findAllByDeviceTypeAndVisibleTrueOrderBySortAscNameAsc(model.deviceType).map { s ->
             val p = byService[s.id]
@@ -64,14 +69,23 @@ class PublicCatalogService(
                 demo = p?.priceRub != null && p.demo,
             )
         }
-        return ModelPricesView(model.slug, model.name, model.brand.name, rows.any { it.demo }, rows)
+        return rows
     }
 
     override fun snapshot(modelSlug: String, serviceIds: List<UUID>): PriceSnapshot {
         val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(modelSlug)
             ?: fieldError("modelSlug", Metadata.Errors.SNAPSHOT_MODEL_NOT_FOUND)
-        val view = prices(modelSlug)
-        val byId = view.services.associateBy { it.serviceId }
+        return snapshotOf(model, serviceIds)
+    }
+
+    override fun snapshotById(modelId: UUID, serviceIds: List<UUID>): PriceSnapshot {
+        val model = models.findById(modelId).orElse(null)
+            ?: fieldError("modelId", Metadata.Errors.SNAPSHOT_MODEL_NOT_FOUND)
+        return snapshotOf(model, serviceIds)
+    }
+
+    private fun snapshotOf(model: DeviceModel, serviceIds: List<UUID>): PriceSnapshot {
+        val byId = priceRows(model).associateBy { it.serviceId }
         val items = serviceIds.distinct().map { id ->
             val row = byId[id] ?: fieldError("serviceIds", Metadata.Errors.SNAPSHOT_SERVICE_UNAVAILABLE)
             SnapshotItem(row.serviceId, row.name, row.priceRub)

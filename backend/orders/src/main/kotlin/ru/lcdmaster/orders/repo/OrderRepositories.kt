@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import ru.lcdmaster.orders.entity.Customer
 import ru.lcdmaster.orders.entity.OrderEvent
+import ru.lcdmaster.orders.entity.OrderWord
 import ru.lcdmaster.orders.entity.RepairOrder
 import ru.lcdmaster.orders.entity.RepairOrderItem
 import ru.lcdmaster.orders.entity.ShopPoint
@@ -41,3 +42,5 @@ interface RepairOrderItemRepository : JpaRepository<RepairOrderItem, UUID> {
 interface OrderEventRepository : JpaRepository<OrderEvent, UUID> {
     fun findAllByOrderIdOrderByCreatedAtAscIdAsc(orderId: UUID): List<OrderEvent>
 }
+
+interface OrderWordRepository : JpaRepository<OrderWord, String>

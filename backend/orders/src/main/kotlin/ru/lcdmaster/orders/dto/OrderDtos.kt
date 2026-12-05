@@ -1,0 +1,116 @@
+package ru.lcdmaster.orders.dto
+
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
+import java.time.Instant
+import java.util.UUID
+import ru.lcdmaster.orders.Metadata
+import ru.lcdmaster.orders.entity.OrderEventType
+import ru.lcdmaster.orders.entity.OrderStatus
+import ru.lcdmaster.common.Metadata as CommonMetadata
+
+/** Order accepted at a shop point. Device is a catalog model (modelId) or a name typed by hand (deviceName). */
+data class OrderCreate(
+    @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
+    @field:Size(max = CommonMetadata.Phone.INPUT_MAX, message = Metadata.Errors.PHONE_INVALID)
+    val phone: String,
+    @field:Size(max = Metadata.Limits.NAME_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val name: String? = null,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val pointId: UUID? = null,
+    val modelId: UUID? = null,
+    @field:Size(max = Metadata.Limits.DEVICE_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val deviceName: String? = null,
+    @field:Size(max = Metadata.Limits.ITEMS_MAX, message = CommonMetadata.Validation.TOO_MANY)
+    val serviceIds: List<UUID> = emptyList(),
+    @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
+    @field:Size(max = Metadata.Limits.PROBLEM_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val problem: String,
+    @field:Size(max = Metadata.Limits.IMEI_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val imei: String? = null,
+    @field:Size(max = Metadata.Limits.APPEARANCE_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val appearance: String? = null,
+    @field:Size(max = Metadata.Limits.KIT_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val kit: String? = null,
+    @field:Size(max = Metadata.Limits.COMMENT_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val comment: String? = null,
+    val dueAt: Instant? = null,
+)
+
+data class PhoneQuery(
+    @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
+    @field:Size(max = CommonMetadata.Phone.INPUT_MAX, message = Metadata.Errors.PHONE_INVALID)
+    val phone: String,
+)
+
+data class PointView(val id: UUID, val name: String, val address: String, val phone: String?)
+
+data class CustomerView(val id: UUID, val phone: String, val name: String?)
+
+data class OrderBrief(
+    val id: UUID,
+    val number: String,
+    val status: OrderStatus,
+    val deviceName: String,
+    val pointName: String,
+    val createdAt: Instant,
+)
+
+/** Answer to "who is this phone": the customer, if known, and the latest orders. */
+data class CustomerLookup(val phone: String, val customer: CustomerView?, val orders: List<OrderBrief>)
+
+data class OrderItemView(
+    val id: UUID,
+    val serviceId: UUID?,
+    val serviceName: String,
+    val catalogPriceRub: Int?,
+    val priceRub: Int?,
+    val fromCatalog: Boolean,
+    val manualPrice: Boolean,
+)
+
+data class OrderEventView(
+    val type: OrderEventType,
+    val statusFrom: OrderStatus?,
+    val statusTo: OrderStatus?,
+    val staffName: String?,
+    val comment: String?,
+    val createdAt: Instant,
+)
+
+data class OrderMaster(val id: UUID, val name: String)
+
+data class OrderView(
+    val id: UUID,
+    val number: String,
+    val trackingCode: String,
+    val status: OrderStatus,
+    val statusChangedAt: Instant,
+    val customer: CustomerView,
+    val point: PointView,
+    val master: OrderMaster?,
+    val modelId: UUID?,
+    val deviceName: String,
+    val imei: String?,
+    val appearance: String?,
+    val kit: String?,
+    val problem: String,
+    val diagnosis: String?,
+    val comment: String?,
+    val dueAt: Instant?,
+    val items: List<OrderItemView>,
+    val totalRub: Int,
+    val preliminaryRub: Int?,
+    val agreedRub: Int?,
+    val agreedAt: Instant?,
+    val agreedByName: String?,
+    val issuedAt: Instant?,
+    val paidRub: Int?,
+    val warrantyDays: Int?,
+    val requestId: UUID?,
+    val createdAt: Instant,
+    val createdByName: String,
+    val history: List<OrderEventView>,
+    val version: Long,
+)

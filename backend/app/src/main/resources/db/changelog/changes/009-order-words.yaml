@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-order-words
+      author: lcd-master
+      context: schema
+      comment: >
+        Words for order numbers like Z-WORD-07 (AGENTS.md). Common nouns of 4-8 letters, no letter yo,
+        no words that differ by one letter. The word itself is the key.
+      changes:
+        - createTable:
+            tableName: order_word
+            columns:
+              - column: { name: word, type: varchar(8), constraints: { primaryKey: true, primaryKeyName: pk_order_word, nullable: false } }
+        - loadData:
+            tableName: order_word
+            file: db/changelog/data/order-words.csv
+            relativeToChangelogFile: false
+            encoding: UTF-8
+            columns:
+              - column: { name: word, type: STRING }

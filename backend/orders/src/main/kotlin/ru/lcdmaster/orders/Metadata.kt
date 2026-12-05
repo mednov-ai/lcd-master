@@ -7,6 +7,7 @@ object Metadata {
         const val POINT_NOT_FOUND = "order.point.not-found"
         const val PHONE_INVALID = "order.phone.invalid"
         const val DEVICE_REQUIRED = "order.device.required"
+        const val SERVICES_NEED_MODEL = "order.services.model-required"
         const val STATUS_TRANSITION = "order.status.transition"
         const val STATUS_MASTER = "order.status.master"
         const val NOT_YOUR_ORDER = "order.master.not-yours"
@@ -16,6 +17,7 @@ object Metadata {
         const val ISSUE_STATUS = "order.issue.status"
         const val ITEM_NOT_FOUND = "order.item.not-found"
         const val NOTHING_TO_AGREE = "order.agree.nothing"
+        const val NUMBER_EXHAUSTED = "order.number.exhausted"
     }
 
     /** Number for people: letter, random word from table order_word and two random digits (AGENTS.md). */
@@ -26,6 +28,8 @@ object Metadata {
         const val SEPARATOR = "-"
         /** New number tries before giving up; a repeat is rare with a large dictionary. */
         const val ATTEMPTS = 10
+        /** The letter before the word lives in messages.properties: no Cyrillic in code. */
+        const val PREFIX = "order.number.prefix"
     }
 
     /** Secret code of the tracking link: random bytes in base64url without padding. */
