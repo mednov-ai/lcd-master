@@ -492,29 +492,6 @@
 }
 
 /* Motion only in answer to the visitor's action (AGENTS.md "Motion"). */
-.btn {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn__shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -40%;
-  width: 30%;
-  background: rgba(255, 255, 255, 0.35);
-  transform: skewX(-30deg);
-  animation: shine 0.55s ease-out both;
-  pointer-events: none;
-}
-
-@keyframes shine {
-  to {
-    left: 120%;
-  }
-}
-
 .panel__head {
   animation: rise 0.28s ease-out both;
 }
@@ -582,7 +559,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn__shine,
   .panel__head,
   .panel__model::after,
   .svc,

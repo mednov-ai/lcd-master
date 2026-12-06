@@ -82,12 +82,12 @@ test.describe('booking', () => {
     await expect(form(page).getByRole('heading', { name: site.form.doneTitle })).toHaveCount(0);
   });
 
-  test('after a service is ticked the book button shines once', async ({ page }) => {
+  test('after a service is ticked the book button glints once', async ({ page }) => {
     await stubSite(page);
     await page.goto('./?model=apple-iphone-13');
-    await expect(page.locator('.btn__shine')).toHaveCount(0);
+    await expect(page.locator('.btn--glint')).toHaveCount(0);
     await page.getByRole('checkbox', { name: /^Screen,/ }).click();
-    expect(await page.locator('.btn__shine').count()).toBeGreaterThan(0);
+    expect(await page.locator('.btn--glint').count()).toBeGreaterThan(0);
   });
 });
 

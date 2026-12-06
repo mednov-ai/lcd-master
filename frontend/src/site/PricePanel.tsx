@@ -19,7 +19,7 @@ interface PricePanelProps {
   picked: string[];
   onToggle: (serviceId: string) => void;
   onOtherModel: () => void;
-  /** Grows each time a service is ticked: the "Book" buttons shine once (the next step is there). */
+  /** Grows each time a service is ticked: the "Book" buttons glint once (the next step is there). */
   nudge: number;
 }
 
@@ -29,11 +29,13 @@ export interface BookLinkProps {
   text: string;
 }
 
-/** "Book" link with a one-time shine after a service is ticked; the key restarts the animation. */
+/** "Book" link with a one-time glint after a service is ticked; the key restarts the animation. */
 export function BookLink({ nudge, className, text }: BookLinkProps) {
+  const classes = ['btn', 'cut'];
+  if (nudge > 0) classes.push('btn--glint');
+  if (className) classes.push(className);
   return (
-    <a className={className ? `btn cut ${className}` : 'btn cut'} href={`#${ANCHORS.book}`}>
-      {nudge > 0 && <span key={nudge} className="btn__shine" aria-hidden="true" />}
+    <a key={nudge} className={classes.join(' ')} href={`#${ANCHORS.book}`}>
       {text}
     </a>
   );
