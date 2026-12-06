@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" aria-labelledby="lcd-master-full-gloss-title" width="1364" height="280" viewBox="0 0 1364 280" role="img" id="lcd-master-full-gloss-logo">
+  <title id="lcd-master-full-gloss-title">LCD Master</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #lcd-master-full-gloss-logo .reflection { transition: transform 650ms cubic-bezier(.36,.02,.28,1); }
+      #lcd-master-full-gloss-logo:has(#lcd-master-full-gloss-surface:hover) .reflection,
+      #lcd-master-full-gloss-logo:has(#lcd-master-full-gloss-surface:active) .reflection { transform: translateX(var(--travel)); }
+    }
+  </style>
+  <defs>
+    <linearGradient id="lcd-master-full-gloss-red-face" gradientUnits="userSpaceOnUse" x1="0" y1="110" x2="730" y2="-32">
+      <stop stop-color="#61171A" />
+      <stop offset=".19" stop-color="#712323" />
+      <stop offset=".33" stop-color="#7B3434" />
+      <stop offset=".51" stop-color="#661E1E" />
+      <stop offset=".75" stop-color="#65191C" />
+      <stop offset="1" stop-color="#793639" />
+    </linearGradient>
+    <linearGradient id="lcd-master-full-gloss-red-arc" x2=".28" y2="1">
+      <stop stop-color="#7B2325" />
+      <stop offset=".46" stop-color="#611213" />
+      <stop offset="1" stop-color="#500E14" />
+    </linearGradient>
+    <linearGradient id="lcd-master-full-gloss-ink" x1=".1" y1="0" x2=".65" y2="1">
+      <stop stop-color="#201B20" />
+      <stop offset=".52" stop-color="#171317" />
+      <stop offset="1" stop-color="#100F12" />
+    </linearGradient>
+    <filter id="lcd-master-full-gloss-depth" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.7" result="soft" />
+      <feOffset in="soft" dx="-1.1" dy="-2.6" result="inside" />
+      <feComposite in="SourceAlpha" in2="inside" operator="out" result="edge" />
+      <feFlood flood-color="#260809" flood-opacity=".69" />
+      <feComposite in2="edge" operator="in" />
+    </filter>
+    <filter id="lcd-master-full-gloss-lacquer" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1" result="rounded" />
+      <feSpecularLighting in="rounded" surfaceScale="6.8" specularConstant="1.23" specularExponent="26" lighting-color="#FFF8F4" result="wide">
+        <feDistantLight azimuth="235" elevation="43" />
+      </feSpecularLighting>
+      <feGaussianBlur in="SourceAlpha" stdDeviation=".85" result="lip" />
+      <feSpecularLighting in="lip" surfaceScale="2.7" specularConstant=".88" specularExponent="22" lighting-color="#FFFFFF" result="fine">
+        <feDistantLight azimuth="278" elevation="39" />
+      </feSpecularLighting>
+      <feBlend in="wide" in2="fine" mode="screen" result="gloss" />
+      <feMorphology in="SourceAlpha" operator="erode" radius="2.8" result="inset" />
+      <feOffset in="inset" dx="1.1" dy="1.45" result="shifted" />
+      <feComposite in="inset" in2="shifted" operator="out" result="lip-edge" />
+      <feFlood flood-color="#FFFAF5" flood-opacity=".95" />
+      <feComposite in2="lip-edge" operator="in" result="catchlight" />
+      <feBlend in="catchlight" in2="gloss" mode="screen" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <linearGradient id="lcd-master-full-gloss-emblem-window" gradientUnits="userSpaceOnUse" x1="-214" y1="64" x2="279" y2="158">
+      <stop stop-color="#FFFFFF" stop-opacity=".18" />
+      <stop offset=".24" stop-color="#FFFFFF" stop-opacity=".28" />
+      <stop offset=".35" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity=".12" />
+      <stop offset=".602" stop-color="#FFFFFF" stop-opacity=".72" />
+      <stop offset=".672" stop-color="#FFFFFF" />
+      <stop offset=".71" stop-color="#FFFFFF" stop-opacity=".94" />
+      <stop offset=".79" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".89" stop-color="#FFFFFF" stop-opacity=".06" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".33" />
+    </linearGradient>
+    <radialGradient id="lcd-master-full-gloss-emblem-softbox" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(64 -6 2 17 102 122)">
+      <stop stop-color="#FFF8F4" stop-opacity=".48" />
+      <stop offset=".25" stop-color="#FFF8F4" stop-opacity=".40" />
+      <stop offset=".44" stop-color="#FFF8F4" stop-opacity=".11" />
+      <stop offset="1" stop-color="#FFF8F4" stop-opacity="0" />
+    </radialGradient>
+    <mask id="lcd-master-full-gloss-emblem-face" maskUnits="userSpaceOnUse" x="0" y="0" width="294" height="316" style="mask-type:alpha">
+      <use xlink:href="#lcd-master-full-gloss-emblem-art" />
+    </mask>
+    <mask id="lcd-master-full-gloss-emblem-reflections" maskUnits="userSpaceOnUse" x="0" y="0" width="294" height="316" style="mask-type:alpha">
+      <rect x="-294" width="882" height="316" fill="url(#lcd-master-full-gloss-emblem-window)" class="reflection" style="--travel:107px" />
+    </mask>
+    <linearGradient id="lcd-master-full-gloss-lcd-window" gradientUnits="userSpaceOnUse" x1="-150" y1="-10" x2="250" y2="84">
+      <stop stop-color="#FFFFFF" stop-opacity=".18" />
+      <stop offset=".24" stop-color="#FFFFFF" stop-opacity=".28" />
+      <stop offset=".35" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity=".12" />
+      <stop offset=".602" stop-color="#FFFFFF" stop-opacity=".72" />
+      <stop offset=".672" stop-color="#FFFFFF" />
+      <stop offset=".71" stop-color="#FFFFFF" stop-opacity=".94" />
+      <stop offset=".79" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".89" stop-color="#FFFFFF" stop-opacity=".06" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".33" />
+    </linearGradient>
+    <radialGradient id="lcd-master-full-gloss-lcd-softbox" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(52 -5 2 13 106 48)">
+      <stop stop-color="#FFF8F4" stop-opacity=".48" />
+      <stop offset=".25" stop-color="#FFF8F4" stop-opacity=".40" />
+      <stop offset=".44" stop-color="#FFF8F4" stop-opacity=".11" />
+      <stop offset="1" stop-color="#FFF8F4" stop-opacity="0" />
+    </radialGradient>
+    <mask id="lcd-master-full-gloss-lcd-face" maskUnits="userSpaceOnUse" x="0" y="0" width="324" height="148" style="mask-type:alpha">
+      <use xlink:href="#lcd-master-full-gloss-lcd-art" />
+    </mask>
+    <mask id="lcd-master-full-gloss-lcd-reflections" maskUnits="userSpaceOnUse" x="0" y="0" width="324" height="148" style="mask-type:alpha">
+      <rect x="-324" width="972" height="148" fill="url(#lcd-master-full-gloss-lcd-window)" class="reflection" style="--travel:94px" />
+    </mask>
+    <linearGradient id="lcd-master-full-gloss-master-window" gradientUnits="userSpaceOnUse" x1="-459" y1="15" x2="611" y2="109">
+      <stop stop-color="#FFFFFF" stop-opacity=".18" />
+      <stop offset=".24" stop-color="#FFFFFF" stop-opacity=".28" />
+      <stop offset=".35" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity=".12" />
+      <stop offset=".602" stop-color="#FFFFFF" stop-opacity=".72" />
+      <stop offset=".672" stop-color="#FFFFFF" />
+      <stop offset=".71" stop-color="#FFFFFF" stop-opacity=".94" />
+      <stop offset=".79" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".89" stop-color="#FFFFFF" stop-opacity=".06" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".33" />
+    </linearGradient>
+    <radialGradient id="lcd-master-full-gloss-master-softbox" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(139 -13 2 23 226 73)">
+      <stop stop-color="#FFF8F4" stop-opacity=".48" />
+      <stop offset=".25" stop-color="#FFF8F4" stop-opacity=".40" />
+      <stop offset=".44" stop-color="#FFF8F4" stop-opacity=".11" />
+      <stop offset="1" stop-color="#FFF8F4" stop-opacity="0" />
+    </radialGradient>
+    <mask id="lcd-master-full-gloss-master-face" maskUnits="userSpaceOnUse" x="0" y="0" width="755" height="148" style="mask-type:alpha">
+      <use xlink:href="#lcd-master-full-gloss-master-art" />
+    </mask>
+    <mask id="lcd-master-full-gloss-master-reflections" maskUnits="userSpaceOnUse" x="0" y="0" width="755" height="148" style="mask-type:alpha">
+      <rect x="-755" width="2265" height="148" fill="url(#lcd-master-full-gloss-master-window)" class="reflection" style="--travel:232px" />
+    </mask>
+  </defs>
+  <g id="lcd-master-full-gloss-surface">
+    <rect width="1364" height="280" fill="none" pointer-events="all" />
+    <g inkscape:groupmode="layer" inkscape:label="Эмблема LCD" transform="translate(7 13) scale(.8)">
+      <g id="lcd-master-full-gloss-emblem-art">
+        <g id="lcd-master-full-gloss-emblem" inkscape:groupmode="layer" inkscape:label="Эмблема" transform="translate(15 64)">
+          <g id="lcd-master-full-gloss-ring" inkscape:groupmode="layer" inkscape:label="Кольцо" fill="url(#lcd-master-full-gloss-red-arc) #611213">
+            <path d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" />
+            <path transform="rotate(120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" />
+            <path transform="rotate(-120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" />
+          </g>
+          <g id="lcd-master-full-gloss-L" inkscape:groupmode="layer" inkscape:label="L" fill="url(#lcd-master-full-gloss-ink) #211B1E">
+            <path d="M0 0 H29 L132 188 L160 137 H188 L132 239 Z" />
+          </g>
+          <g id="lcd-master-full-gloss-C" inkscape:groupmode="layer" inkscape:label="C" fill="url(#lcd-master-full-gloss-ink) #211B1E">
+            <path d="M57 0 H113 L127 25 H99 L134 89 H162 L176 114 H120 Z" />
+          </g>
+          <g id="lcd-master-full-gloss-D" inkscape:groupmode="layer" inkscape:label="D" fill="url(#lcd-master-full-gloss-ink) #211B1E">
+            <path d="M141 0 H264 L201 114 L168 53 H195 L201 64 L222 25 H155 Z" />
+          </g>
+        </g>
+      </g>
+      <g aria-hidden="true" pointer-events="none">
+        <g mask="url(#lcd-master-full-gloss-emblem-face)">
+          <rect x="-294" width="882" height="316" fill="url(#lcd-master-full-gloss-emblem-softbox)" class="reflection" style="--travel:107px" />
+        </g>
+        <use filter="url(#lcd-master-full-gloss-depth)" xlink:href="#lcd-master-full-gloss-emblem-art" />
+        <use filter="url(#lcd-master-full-gloss-lacquer)" mask="url(#lcd-master-full-gloss-emblem-reflections)" xlink:href="#lcd-master-full-gloss-emblem-art" />
+      </g>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="LCD" transform="translate(269 66)">
+      <g id="lcd-master-full-gloss-lcd-art">
+        <g id="lcd-master-full-gloss-word-lcd" fill="url(#lcd-master-full-gloss-ink) #211B1E" transform="translate(12 14) scale(1.5)">
+          <g id="lcd-master-full-gloss-letter-L" inkscape:groupmode="layer" inkscape:label="L">
+            <path d="M0 0 H17 V64 H53 V80 H0 Z" />
+          </g>
+          <g id="lcd-master-full-gloss-letter-C" inkscape:groupmode="layer" inkscape:label="C">
+            <path d="M123 25 H106 C105 17 102 15 94 15 H85 C75 15 72 19 72 29 V51 C72 61 75 65 85 65 H94 C102 65 105 63 106 54 H123 C122 73 113 81 95 81 H84 C64 81 55 71 55 52 V28 C55 9 64 -1 84 -1 H95 C113 -1 122 7 123 25 Z" />
+          </g>
+          <g id="lcd-master-full-gloss-letter-D" inkscape:groupmode="layer" inkscape:label="D">
+            <path fill-rule="evenodd" d="M134 0 H166 C188 0 200 11 200 32 V48 C200 69 188 80 166 80 H134 Z M151 16 V64 H165 C177 64 183 59 183 47 V33 C183 21 177 16 165 16 Z" />
+          </g>
+        </g>
+      </g>
+      <g aria-hidden="true" pointer-events="none">
+        <g mask="url(#lcd-master-full-gloss-lcd-face)">
+          <rect x="-324" width="972" height="148" fill="url(#lcd-master-full-gloss-lcd-softbox)" class="reflection" style="--travel:94px" />
+        </g>
+        <use filter="url(#lcd-master-full-gloss-depth)" xlink:href="#lcd-master-full-gloss-lcd-art" />
+        <use filter="url(#lcd-master-full-gloss-lacquer)" mask="url(#lcd-master-full-gloss-lcd-reflections)" xlink:href="#lcd-master-full-gloss-lcd-art" />
+      </g>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Master" transform="translate(607 66)">
+      <g id="lcd-master-full-gloss-master-art">
+        <g id="lcd-master-full-gloss-wordmark" inkscape:groupmode="layer" inkscape:label="Master" fill="url(#lcd-master-full-gloss-red-face) #661E1E" transform="translate(12 14)">
+          <path id="lcd-master-full-gloss-word-M" d="M0 0 H37 L55 38 V54 H37 V120 H0 Z M65 38 L86 0 H120 V120 H84 V54 H65 Z" />
+          <path id="lcd-master-full-gloss-word-a" d="M129 69 L145 53 H242 V120 H207 V74 H178 L164 88 V100 H195 V120 H145 L129 104 Z" />
+          <path id="lcd-master-full-gloss-word-s" d="M253 69 L269 53 H366 V74 H304 L292 86 H253 Z M253 99 H318 L330 87 H366 V104 L350 120 H253 Z" />
+          <path id="lcd-master-full-gloss-word-t" d="M376 23 L395 4 H413 V53 H458 V74 H413 V87 L426 100 H488 V120 H392 L376 104 Z" />
+          <path id="lcd-master-full-gloss-word-e" d="M498 69 L514 53 H609 V73 L591 93 H558 L574 74 H546 L532 88 V100 H595 V120 H514 L498 104 Z" />
+          <path id="lcd-master-full-gloss-word-r" d="M620 69 L636 53 H715 L731 69 V90 H696 V74 H669 L656 87 V120 H636 L620 104 Z" />
+        </g>
+      </g>
+      <g aria-hidden="true" pointer-events="none">
+        <g mask="url(#lcd-master-full-gloss-master-face)">
+          <rect x="-755" width="2265" height="148" fill="url(#lcd-master-full-gloss-master-softbox)" class="reflection" style="--travel:232px" />
+        </g>
+        <use filter="url(#lcd-master-full-gloss-depth)" xlink:href="#lcd-master-full-gloss-master-art" />
+        <use filter="url(#lcd-master-full-gloss-lacquer)" mask="url(#lcd-master-full-gloss-master-reflections)" xlink:href="#lcd-master-full-gloss-master-art" />
+      </g>
+    </g>
+  </g>
+</svg>

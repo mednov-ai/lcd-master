@@ -1,6 +1,6 @@
 .lcd {
-  --lcd-red: var(--red, #d32e36);
-  --lcd-ink: var(--ink, #303136);
+  --lcd-red: var(--red, #701c1f);
+  --lcd-ink: var(--ink, #1d181c);
   display: block;
   overflow: visible;
 }
@@ -107,7 +107,7 @@ a:hover > .lcd--hover .lcd__ltr--D {
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted, #71717a);
+  color: var(--muted, #64656c);
 }
 
 .lcd-loader--fullscreen {

@@ -1,11 +1,14 @@
 /* Brand tokens and base styles, taken from sketches/site-logo-style (AGENTS.md "Site style"). */
 :root {
-  --red: #d32e36;
-  --red-d: #b8232b;
-  --ink: #303136;
+  /* Colors of the gloss logo (sketches/logo/*-gloss.svg): ring and "Master" in burgundy, LCD letters near black. */
+  --red: #701c1f;
+  --red-l: #7b2325;
+  --red-d: #500e14;
+  --ink: #1d181c;
+  --ink-l: #2a2329;
   --soft: #f3f3f4;
   --line: #e3e3e6;
-  --muted: #6f7077;
+  --muted: #64656c;
   --w: #fff;
   --cut: 12px;
   --disp: 'Russo One', 'Arial Black', system-ui, sans-serif;

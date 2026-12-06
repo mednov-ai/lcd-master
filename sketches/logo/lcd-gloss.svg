@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" aria-labelledby="lcd-gloss-title" width="324" height="148" viewBox="0 0 324 148" role="img" id="lcd-gloss-logo">
+  <title id="lcd-gloss-title">LCD</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #lcd-gloss-logo .reflection { transition: transform 650ms cubic-bezier(.36,.02,.28,1); }
+      #lcd-gloss-logo:has(#lcd-gloss-surface:hover) .reflection,
+      #lcd-gloss-logo:has(#lcd-gloss-surface:active) .reflection { transform: translateX(var(--travel)); }
+    }
+  </style>
+  <defs>
+    <linearGradient id="lcd-gloss-ink" x1=".1" y1="0" x2=".65" y2="1">
+      <stop stop-color="#201B20" />
+      <stop offset=".52" stop-color="#171317" />
+      <stop offset="1" stop-color="#100F12" />
+    </linearGradient>
+    <filter id="lcd-gloss-depth" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.7" result="soft" />
+      <feOffset in="soft" dx="-1.1" dy="-2.6" result="inside" />
+      <feComposite in="SourceAlpha" in2="inside" operator="out" result="edge" />
+      <feFlood flood-color="#260809" flood-opacity=".69" />
+      <feComposite in2="edge" operator="in" />
+    </filter>
+    <filter id="lcd-gloss-lacquer" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1" result="rounded" />
+      <feSpecularLighting in="rounded" surfaceScale="6.8" specularConstant="1.23" specularExponent="26" lighting-color="#FFF8F4" result="wide">
+        <feDistantLight azimuth="235" elevation="43" />
+      </feSpecularLighting>
+      <feGaussianBlur in="SourceAlpha" stdDeviation=".85" result="lip" />
+      <feSpecularLighting in="lip" surfaceScale="2.7" specularConstant=".88" specularExponent="22" lighting-color="#FFFFFF" result="fine">
+        <feDistantLight azimuth="278" elevation="39" />
+      </feSpecularLighting>
+      <feBlend in="wide" in2="fine" mode="screen" result="gloss" />
+      <feMorphology in="SourceAlpha" operator="erode" radius="2.8" result="inset" />
+      <feOffset in="inset" dx="1.1" dy="1.45" result="shifted" />
+      <feComposite in="inset" in2="shifted" operator="out" result="lip-edge" />
+      <feFlood flood-color="#FFFAF5" flood-opacity=".95" />
+      <feComposite in2="lip-edge" operator="in" result="catchlight" />
+      <feBlend in="catchlight" in2="gloss" mode="screen" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <linearGradient id="lcd-gloss-lcd-window" gradientUnits="userSpaceOnUse" x1="-150" y1="-10" x2="250" y2="84">
+      <stop stop-color="#FFFFFF" stop-opacity=".18" />
+      <stop offset=".24" stop-color="#FFFFFF" stop-opacity=".28" />
+      <stop offset=".35" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity=".12" />
+      <stop offset=".602" stop-color="#FFFFFF" stop-opacity=".72" />
+      <stop offset=".672" stop-color="#FFFFFF" />
+      <stop offset=".71" stop-color="#FFFFFF" stop-opacity=".94" />
+      <stop offset=".79" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".89" stop-color="#FFFFFF" stop-opacity=".06" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".33" />
+    </linearGradient>
+    <radialGradient id="lcd-gloss-lcd-softbox" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(52 -5 2 13 106 48)">
+      <stop stop-color="#FFF8F4" stop-opacity=".48" />
+      <stop offset=".25" stop-color="#FFF8F4" stop-opacity=".40" />
+      <stop offset=".44" stop-color="#FFF8F4" stop-opacity=".11" />
+      <stop offset="1" stop-color="#FFF8F4" stop-opacity="0" />
+    </radialGradient>
+    <mask id="lcd-gloss-lcd-face" maskUnits="userSpaceOnUse" x="0" y="0" width="324" height="148" style="mask-type:alpha">
+      <use xlink:href="#lcd-gloss-lcd-art" />
+    </mask>
+    <mask id="lcd-gloss-lcd-reflections" maskUnits="userSpaceOnUse" x="0" y="0" width="324" height="148" style="mask-type:alpha">
+      <rect x="-324" width="972" height="148" fill="url(#lcd-gloss-lcd-window)" class="reflection" style="--travel:94px" />
+    </mask>
+  </defs>
+  <g id="lcd-gloss-surface">
+    <rect width="324" height="148" fill="none" pointer-events="all" />
+    <g inkscape:groupmode="layer" inkscape:label="LCD">
+      <g id="lcd-gloss-lcd-art">
+        <g id="lcd-gloss-word-lcd" fill="url(#lcd-gloss-ink) #211B1E" transform="translate(12 14) scale(1.5)">
+          <g id="lcd-gloss-letter-L" inkscape:groupmode="layer" inkscape:label="L">
+            <path d="M0 0 H17 V64 H53 V80 H0 Z" />
+          </g>
+          <g id="lcd-gloss-letter-C" inkscape:groupmode="layer" inkscape:label="C">
+            <path d="M123 25 H106 C105 17 102 15 94 15 H85 C75 15 72 19 72 29 V51 C72 61 75 65 85 65 H94 C102 65 105 63 106 54 H123 C122 73 113 81 95 81 H84 C64 81 55 71 55 52 V28 C55 9 64 -1 84 -1 H95 C113 -1 122 7 123 25 Z" />
+          </g>
+          <g id="lcd-gloss-letter-D" inkscape:groupmode="layer" inkscape:label="D">
+            <path fill-rule="evenodd" d="M134 0 H166 C188 0 200 11 200 32 V48 C200 69 188 80 166 80 H134 Z M151 16 V64 H165 C177 64 183 59 183 47 V33 C183 21 177 16 165 16 Z" />
+          </g>
+        </g>
+      </g>
+      <g aria-hidden="true" pointer-events="none">
+        <g mask="url(#lcd-gloss-lcd-face)">
+          <rect x="-324" width="972" height="148" fill="url(#lcd-gloss-lcd-softbox)" class="reflection" style="--travel:94px" />
+        </g>
+        <use filter="url(#lcd-gloss-depth)" xlink:href="#lcd-gloss-lcd-art" />
+        <use filter="url(#lcd-gloss-lacquer)" mask="url(#lcd-gloss-lcd-reflections)" xlink:href="#lcd-gloss-lcd-art" />
+      </g>
+    </g>
+  </g>
+</svg>

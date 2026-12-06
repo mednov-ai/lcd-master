@@ -1,0 +1,52 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/** Brand tokens of the gloss logo (specs/brand-style): contrast and no leftovers of the old flat logo. */
+const ROOT = join(__dirname, '..', '..');
+const base = readFileSync(join(ROOT, 'src/ui/base.css'), 'utf8');
+
+function token(name: string): string {
+  const found = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(base);
+  if (!found) throw new Error(`no token --${name}`);
+  return found[1];
+}
+
+function luminance(hex: string): number {
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const linear = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function files(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) out.push(...files(path));
+    else if (/\.(css|tsx?|svg|html)$/.test(name) && !name.endsWith('.test.ts')) out.push(path);
+  }
+  return out;
+}
+
+describe('brand tokens', () => {
+  it('keep text readable: 4.5:1 or more', () => {
+    const white = '#ffffff';
+    for (const name of ['ink', 'red', 'red-d', 'muted']) {
+      expect(contrast(token(name), white), name).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token(name), token('soft')), `${name} on soft`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(white, token('red-l')), 'white on the top of a red button').toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('are the colors of the gloss logo, not the old flat one', () => {
+    const old = /#(d32e36|303136|b8232b)\b/i;
+    const sources = [...files(join(ROOT, 'src')), ...files(join(ROOT, 'public')), join(ROOT, 'index.html')];
+    const leftovers = sources.filter((path) => old.test(readFileSync(path, 'utf8')));
+    expect(leftovers).toEqual([]);
+  });
+});

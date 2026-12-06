@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" aria-labelledby="emblem-gloss-title" width="294" height="316" viewBox="0 0 294 316" role="img" id="emblem-gloss-logo">
+  <title id="emblem-gloss-title">Эмблема LCD</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #emblem-gloss-logo .reflection { transition: transform 650ms cubic-bezier(.36,.02,.28,1); }
+      #emblem-gloss-logo:has(#emblem-gloss-surface:hover) .reflection,
+      #emblem-gloss-logo:has(#emblem-gloss-surface:active) .reflection { transform: translateX(var(--travel)); }
+    }
+  </style>
+  <defs>
+    <linearGradient id="emblem-gloss-red-arc" x2=".28" y2="1">
+      <stop stop-color="#7B2325" />
+      <stop offset=".46" stop-color="#611213" />
+      <stop offset="1" stop-color="#500E14" />
+    </linearGradient>
+    <linearGradient id="emblem-gloss-ink" x1=".1" y1="0" x2=".65" y2="1">
+      <stop stop-color="#201B20" />
+      <stop offset=".52" stop-color="#171317" />
+      <stop offset="1" stop-color="#100F12" />
+    </linearGradient>
+    <filter id="emblem-gloss-depth" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.7" result="soft" />
+      <feOffset in="soft" dx="-1.1" dy="-2.6" result="inside" />
+      <feComposite in="SourceAlpha" in2="inside" operator="out" result="edge" />
+      <feFlood flood-color="#260809" flood-opacity=".69" />
+      <feComposite in2="edge" operator="in" />
+    </filter>
+    <filter id="emblem-gloss-lacquer" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1" result="rounded" />
+      <feSpecularLighting in="rounded" surfaceScale="6.8" specularConstant="1.23" specularExponent="26" lighting-color="#FFF8F4" result="wide">
+        <feDistantLight azimuth="235" elevation="43" />
+      </feSpecularLighting>
+      <feGaussianBlur in="SourceAlpha" stdDeviation=".85" result="lip" />
+      <feSpecularLighting in="lip" surfaceScale="2.7" specularConstant=".88" specularExponent="22" lighting-color="#FFFFFF" result="fine">
+        <feDistantLight azimuth="278" elevation="39" />
+      </feSpecularLighting>
+      <feBlend in="wide" in2="fine" mode="screen" result="gloss" />
+      <feMorphology in="SourceAlpha" operator="erode" radius="2.8" result="inset" />
+      <feOffset in="inset" dx="1.1" dy="1.45" result="shifted" />
+      <feComposite in="inset" in2="shifted" operator="out" result="lip-edge" />
+      <feFlood flood-color="#FFFAF5" flood-opacity=".95" />
+      <feComposite in2="lip-edge" operator="in" result="catchlight" />
+      <feBlend in="catchlight" in2="gloss" mode="screen" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <linearGradient id="emblem-gloss-emblem-window" gradientUnits="userSpaceOnUse" x1="-214" y1="64" x2="279" y2="158">
+      <stop stop-color="#FFFFFF" stop-opacity=".18" />
+      <stop offset=".24" stop-color="#FFFFFF" stop-opacity=".28" />
+      <stop offset=".35" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity=".12" />
+      <stop offset=".602" stop-color="#FFFFFF" stop-opacity=".72" />
+      <stop offset=".672" stop-color="#FFFFFF" />
+      <stop offset=".71" stop-color="#FFFFFF" stop-opacity=".94" />
+      <stop offset=".79" stop-color="#FFFFFF" stop-opacity=".10" />
+      <stop offset=".89" stop-color="#FFFFFF" stop-opacity=".06" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".33" />
+    </linearGradient>
+    <radialGradient id="emblem-gloss-emblem-softbox" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(64 -6 2 17 102 122)">
+      <stop stop-color="#FFF8F4" stop-opacity=".48" />
+      <stop offset=".25" stop-color="#FFF8F4" stop-opacity=".40" />
+      <stop offset=".44" stop-color="#FFF8F4" stop-opacity=".11" />
+      <stop offset="1" stop-color="#FFF8F4" stop-opacity="0" />
+    </radialGradient>
+    <mask id="emblem-gloss-emblem-face" maskUnits="userSpaceOnUse" x="0" y="0" width="294" height="316" style="mask-type:alpha">
+      <use xlink:href="#emblem-gloss-emblem-art" />
+    </mask>
+    <mask id="emblem-gloss-emblem-reflections" maskUnits="userSpaceOnUse" x="0" y="0" width="294" height="316" style="mask-type:alpha">
+      <rect x="-294" width="882" height="316" fill="url(#emblem-gloss-emblem-window)" class="reflection" style="--travel:107px" />
+    </mask>
+  </defs>
+  <g id="emblem-gloss-surface">
+    <rect width="294" height="316" fill="none" pointer-events="all" />
+    <g inkscape:groupmode="layer" inkscape:label="Эмблема LCD">
+      <g id="emblem-gloss-emblem-art">
+        <g id="emblem-gloss-emblem" inkscape:groupmode="layer" inkscape:label="Эмблема" transform="translate(15 64)">
+          <g id="emblem-gloss-ring" inkscape:groupmode="layer" inkscape:label="Кольцо" fill="url(#emblem-gloss-red-arc) #611213">
+            <path d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" />
+            <path transform="rotate(120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" />
+            <path transform="rotate(-120 132 82)" d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" />
+          </g>
+          <g id="emblem-gloss-L" inkscape:groupmode="layer" inkscape:label="L" fill="url(#emblem-gloss-ink) #211B1E">
+            <path d="M0 0 H29 L132 188 L160 137 H188 L132 239 Z" />
+          </g>
+          <g id="emblem-gloss-C" inkscape:groupmode="layer" inkscape:label="C" fill="url(#emblem-gloss-ink) #211B1E">
+            <path d="M57 0 H113 L127 25 H99 L134 89 H162 L176 114 H120 Z" />
+          </g>
+          <g id="emblem-gloss-D" inkscape:groupmode="layer" inkscape:label="D" fill="url(#emblem-gloss-ink) #211B1E">
+            <path d="M141 0 H264 L201 114 L168 53 H195 L201 64 L222 25 H155 Z" />
+          </g>
+        </g>
+      </g>
+      <g aria-hidden="true" pointer-events="none">
+        <g mask="url(#emblem-gloss-emblem-face)">
+          <rect x="-294" width="882" height="316" fill="url(#emblem-gloss-emblem-softbox)" class="reflection" style="--travel:107px" />
+        </g>
+        <use filter="url(#emblem-gloss-depth)" xlink:href="#emblem-gloss-emblem-art" />
+        <use filter="url(#emblem-gloss-lacquer)" mask="url(#emblem-gloss-emblem-reflections)" xlink:href="#emblem-gloss-emblem-art" />
+      </g>
+    </g>
+  </g>
+</svg>

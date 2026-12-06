@@ -21,9 +21,9 @@
   width: 100%;
   min-height: 52px;
   padding: 12px 8px 12px 20px;
-  background: #303136;
+  background: var(--red);
   color: #fff;
-  border-left: 6px solid #d32e36;
+  border-left: 6px solid var(--ink);
   clip-path: polygon(
     0 0,
     calc(100% - var(--cut)) 0,
@@ -38,6 +38,7 @@
 }
 
 .toast--info {
+  background: var(--ink);
   border-left-color: #fff;
 }
 
@@ -58,7 +59,7 @@
 }
 
 .toast-close:focus-visible {
-  outline: 2px solid #d32e36;
+  outline: 2px solid #fff;
   outline-offset: -4px;
 }
 
