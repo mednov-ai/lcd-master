@@ -100,6 +100,10 @@ export interface Stubs {
   pricesDelay: number;
   demo: boolean;
   mapsKey: string | null;
+  /** Slugs of "most repaired"; the default is the catalog's list. */
+  favorites: string[];
+  /** Prices answer 500. */
+  pricesFail: boolean;
 }
 
 const ok = (route: Route, json: unknown) => route.fulfill({ json });
@@ -112,9 +116,11 @@ export async function stubSite(page: Page, options: Partial<Stubs> = {}): Promis
     pricesDelay: 0,
     demo: false,
     mapsKey: null,
+    favorites: catalog.favorites,
+    pricesFail: false,
     ...options,
   };
-  await page.route('**/api/v1/catalog', (route) => ok(route, catalog));
+  await page.route('**/api/v1/catalog', (route) => ok(route, { ...catalog, favorites: stubs.favorites }));
   await page.route('**/api/v1/reviews', (route) => ok(route, reviews));
   await page.route('**/api/v1/site-config', (route) =>
     ok(route, { yandexMapsKey: stubs.mapsKey, telegramBot: null, publicUrl: null }),
@@ -122,6 +128,8 @@ export async function stubSite(page: Page, options: Partial<Stubs> = {}): Promis
   await page.route('**/api/v1/models/*/prices', async (route) => {
     const slug = new URL(route.request().url()).pathname.split('/').at(-2) ?? '';
     if (stubs.pricesDelay > 0) await new Promise((done) => setTimeout(done, stubs.pricesDelay));
+    if (stubs.pricesFail)
+      return route.fulfill({ status: 500, json: { code: 'error.internal', message: 'Failure', fields: {} } });
     await ok(route, prices(slug, stubs.demo));
   });
   await page.route('**/api/v1/requests', (route) => {
@@ -132,4 +140,11 @@ export async function stubSite(page: Page, options: Partial<Stubs> = {}): Promis
   await page.route('https://yandex.ru/map-widget/**', (route) => route.fulfill({ body: '<html></html>' }));
   await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ body: '' }));
   return stubs;
+}
+
+/** Math.random() always returns [value]: the example model of the home page becomes predictable. */
+export async function fixRandom(page: Page, value: number): Promise<void> {
+  await page.addInitScript((v) => {
+    Math.random = () => v;
+  }, value);
 }

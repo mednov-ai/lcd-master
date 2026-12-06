@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, unwrap } from '../api/client';
 import { useQuery, type Query } from '../api/hooks';
 import type { SearchModel } from '../search/search';
@@ -19,13 +19,23 @@ export function usePicked(slug: string | undefined) {
   return { ids, toggle, nudge };
 }
 
-/** Prices of the chosen model; null while no model is chosen. */
-export function useModelPrices(selected: SearchModel | undefined): Query<ModelPrices | null> {
-  const slug = selected?.slug;
+/**
+ * Prices of the model in the panel; null while there is none. [quiet] is for the example the visitor did not ask
+ * for: if it fails, the page keeps the empty panel without an error toast.
+ */
+export function useModelPrices(shown: SearchModel | undefined, quiet: boolean): Query<ModelPrices | null> {
+  const slug = shown?.slug;
+  const quietRef = useRef(quiet);
+  // Declared before useQuery: this effect runs first, so the load below sees the current value.
+  useEffect(() => {
+    quietRef.current = quiet;
+  }, [quiet]);
   const load = useCallback(
     (signal: AbortSignal): Promise<ModelPrices | null> => {
       if (!slug) return Promise.resolve(null);
-      return unwrap(api.GET('/api/v1/models/{slug}/prices', { params: { path: { slug } }, signal }));
+      const call = unwrap(api.GET('/api/v1/models/{slug}/prices', { params: { path: { slug } }, signal }));
+      if (!quietRef.current) return call;
+      return call.catch(() => null);
     },
     [slug],
   );

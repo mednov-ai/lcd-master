@@ -364,6 +364,16 @@
   line-height: 1.05;
 }
 
+.panel__eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--red);
+}
+
 .panel__head small {
   display: block;
   color: var(--muted);
@@ -570,6 +580,13 @@
   50% {
     transform: scale(0.95);
   }
+}
+
+/* The example appears unasked, so without the entrance motion (motion answers the visitor only). */
+.panel--quiet .panel__head,
+.panel--quiet .panel__model::after,
+.panel--quiet .svc {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

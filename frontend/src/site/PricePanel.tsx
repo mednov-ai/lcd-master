@@ -11,6 +11,10 @@ import { useCountUp } from './useCountUp';
 
 interface PricePanelProps {
   slug: string | undefined;
+  /** The prices are an example the visitor did not choose: no loader, no error, a "for example" label. */
+  example: boolean;
+  /** No entrance motion: the example appears unasked, and taking it over must not replay it. */
+  quiet: boolean;
   prices: Query<ModelPrices | null>;
   picked: string[];
   onToggle: (serviceId: string) => void;
@@ -102,14 +106,16 @@ function Prices({
   onToggle,
   onOtherModel,
   nudge,
-}: Omit<PricePanelProps, 'slug' | 'prices'> & { data: ModelPrices }) {
+  example,
+}: Omit<PricePanelProps, 'slug' | 'prices' | 'quiet'> & { data: ModelPrices }) {
   return (
     <>
       <div className="panel__head" key={data.slug}>
         <div>
+          {example && <span className="panel__eyebrow">{t('site.panel.exampleLabel')}</span>}
           <h2 className="panel__model">{data.name}</h2>
           <small>
-            {data.brand} · {t('site.panel.pick')}
+            {data.brand} · {example ? t('site.panel.exampleHint') : t('site.panel.pick')}
           </small>
         </div>
         {hasDemo(data) && <span className="demo-mark">{t('site.panel.demo')}</span>}
@@ -141,11 +147,12 @@ function Prices({
 }
 
 /** Prices of the chosen model right under the search; the logo animation only while really waiting. */
-export function PricePanel({ slug, prices, ...rest }: PricePanelProps) {
+export function PricePanel({ slug, prices, quiet, ...rest }: PricePanelProps) {
   const current = prices.data && prices.data.slug === slug ? prices.data : undefined;
   let body;
   if (!slug) body = <Empty />;
   else if (current) body = <Prices data={current} {...rest} />;
+  else if (rest.example) body = <Empty />;
   else if (prices.error)
     body = (
       <div className="panel__empty">
@@ -157,7 +164,7 @@ export function PricePanel({ slug, prices, ...rest }: PricePanelProps) {
     );
   else if (prices.showLoader) body = <LcdLoader text={t('site.panel.loading')} size={60} />;
   return (
-    <aside className="panel cut" id={ANCHORS.prices} aria-live="polite">
+    <aside className={quiet ? 'panel panel--quiet cut' : 'panel cut'} id={ANCHORS.prices} aria-live="polite">
       <div className="panel__in">{body}</div>
     </aside>
   );

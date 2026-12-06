@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { api, unwrap } from '../api/client';
 import { useQuery } from '../api/hooks';
+import type { components } from '../api/schema';
 import { t } from '../i18n';
 import type { SearchModel } from '../search/search';
 import { BookingSection } from './BookingSection';
@@ -10,6 +11,7 @@ import { PricePanel } from './PricePanel';
 import { QuickPick } from './QuickPick';
 import { Reviews, type ReviewsData } from './Reviews';
 import { SearchBox } from './SearchBox';
+import { useExample } from './example';
 import { useChoice, useEscapeCancel, useModelPrices, usePicked } from './selection';
 import { SiteHeader } from './SiteHeader';
 import { Dock, SiteFooter, Warranty } from './SiteFooter';
@@ -57,6 +59,29 @@ function Facts({ reviews }: { reviews: ReviewsData | null | undefined }) {
   );
 }
 
+type Catalog = components['schemas']['CatalogView'];
+
+/**
+ * Model of the price panel: the chosen one from the address or, until there is a choice, the example.
+ * Ticking a service in the example makes it the visitor's choice: the model goes into the address and the form.
+ */
+function usePanelModel(
+  catalog: Catalog | undefined,
+  slug: string | undefined,
+  setParams: (params: Record<string, string>) => void,
+) {
+  const selected = catalog?.models.find((m) => m.slug === slug);
+  const example = useExample(catalog, slug);
+  const shown = selected ?? example.model;
+  const picked = usePicked(shown?.slug);
+  const prices = useModelPrices(shown, Boolean(example.model));
+  const toggle = (serviceId: string) => {
+    if (example.model) setParams({ [MODEL_PARAM]: example.model.slug });
+    picked.toggle(serviceId);
+  };
+  return { selected, shown, example, picked, prices, toggle };
+}
+
 /** Public page: search for the model, prices under it, booking; everything on one screen of a phone. */
 export function HomePage() {
   const catalog = useQuery(loadCatalog);
@@ -67,10 +92,7 @@ export function HomePage() {
   const panel = useRef<HTMLDivElement>(null);
 
   const slug = params.get(MODEL_PARAM) ?? undefined;
-  const selected = catalog.data?.models.find((m) => m.slug === slug);
-  const picked = usePicked(selected?.slug);
-  const prices = useModelPrices(selected);
-
+  const { selected, shown, example, picked, prices, toggle } = usePanelModel(catalog.data, slug, setParams);
   const pick = (model: SearchModel) => {
     setParams({ [MODEL_PARAM]: model.slug });
     if (window.matchMedia(STACKED).matches)
@@ -118,10 +140,12 @@ export function HomePage() {
             </div>
             <div ref={panel} className="hero__panel">
               <PricePanel
-                slug={selected?.slug}
+                slug={shown?.slug}
+                example={Boolean(example.model)}
+                quiet={shown !== undefined && shown.slug === example.slug}
                 prices={prices}
                 picked={picked.ids}
-                onToggle={picked.toggle}
+                onToggle={toggle}
                 onOtherModel={otherModel}
                 nudge={picked.nudge}
               />
