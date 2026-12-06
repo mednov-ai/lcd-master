@@ -481,6 +481,7 @@
 }
 
 .site-ft__points {
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 28px;
