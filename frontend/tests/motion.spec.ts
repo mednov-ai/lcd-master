@@ -57,6 +57,32 @@ test.describe('motion', () => {
     await expect
       .poll(() => brand.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42))
       .toBeLessThan(0);
+    // The fill of the picked colour sweeps in under the text.
+    await expect
+      .poll(() => brand.evaluate((el) => new DOMMatrix(getComputedStyle(el, '::before').transform).m41))
+      .toBeGreaterThan(-5);
+  });
+
+  test('the menu bar follows the pointer and marks the section on screen', async ({ page, viewport }) => {
+    test.skip((viewport?.width ?? 0) < 800, 'the menu is hidden on a phone');
+    await open(page);
+    const nav = page.locator('.site-hd__nav');
+    const bar = nav.locator('.site-hd__bar');
+    const barX = () => bar.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    const linkX = (name: string) =>
+      nav.getByRole('link', { name }).evaluate((el) => (el as HTMLElement).offsetLeft);
+
+    await nav.getByRole('link', { name: site.nav.addresses }).hover();
+    await expect.poll(barX).toBeCloseTo(await linkX(site.nav.addresses), 0);
+
+    await page.mouse.move(700, 700);
+    await page.locator('#reviews').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await expect(nav.getByRole('link', { name: site.nav.reviews })).toHaveAttribute(
+      'aria-current',
+      'location',
+    );
+    await expect.poll(barX).toBeCloseTo(await linkX(site.nav.reviews), 0);
+    await expect(page.locator('.site-hd')).toHaveClass(/is-scrolled/);
   });
 
   test('blocks do not move in on scroll', async ({ page }) => {
