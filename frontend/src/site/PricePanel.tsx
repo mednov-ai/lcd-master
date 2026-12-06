@@ -120,10 +120,13 @@ function Prices({
     <>
       <div className="panel__head" key={data.slug}>
         <div>
-          {example && <span className="panel__eyebrow">{t('site.panel.exampleLabel')}</span>}
+          {/* The same lines in the example and after a pick, so the first pick does not change the height. */}
+          <span className="panel__eyebrow">
+            {example ? t('site.panel.exampleLabel') : t('site.panel.pricesLabel')}
+          </span>
           <h2 className="panel__model">{data.name}</h2>
           <small>
-            {data.brand} · {example ? t('site.panel.exampleHint') : t('site.panel.pick')}
+            {data.brand} · {t('site.panel.pick')}
           </small>
         </div>
         {hasDemo(data) && <span className="demo-mark">{t('site.panel.demo')}</span>}
