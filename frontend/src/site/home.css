@@ -610,7 +610,7 @@
   }
 
   .search__list li {
-    animation: rise-in 220ms calc(var(--n, 0) * 35ms) var(--ease) both;
+    animation: rise-in 160ms calc(var(--n, 0) * 25ms) var(--ease) both;
     transition: background-color var(--t-fast) var(--ease);
   }
 
