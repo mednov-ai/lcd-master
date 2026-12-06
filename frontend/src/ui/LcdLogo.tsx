@@ -11,7 +11,7 @@ import './lcd-logo.css';
  * - none: gloss emblem at rest.
  */
 const RING = 'M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z';
-const LETTERS = {
+export const LETTERS = {
   L: 'M0 0 H29 L132 188 L160 137 H188 L132 239 Z',
   C: 'M57 0 H113 L127 25 H99 L134 89 H162 L176 114 H120 Z',
   D: 'M141 0 H264 L201 114 L168 53 H195 L201 64 L222 25 H155 Z',
@@ -27,7 +27,8 @@ interface LcdLogoProps {
   label?: string;
 }
 
-function Ring() {
+/** The three arcs of the broken ring around the letters. */
+export function Ring() {
   return (
     <>
       <path d={RING} />

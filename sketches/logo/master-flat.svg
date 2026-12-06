@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="975" height="180" viewBox="0 0 975 180" role="img" aria-labelledby="master-flat-title">
+  <title id="master-flat-title">Master</title>
+  <g id="wordmark" inkscape:groupmode="layer" inkscape:label="Master" fill="#661E1E" transform="translate(12 12) scale(1.3)">
+    <path id="word-M" d="M0 0 H37 L55 38 V54 H37 V120 H0 Z M65 38 L86 0 H120 V120 H84 V54 H65 Z" />
+    <path id="word-a" d="M129 69 L145 53 H242 V120 H207 V74 H178 L164 88 V100 H195 V120 H145 L129 104 Z" />
+    <path id="word-s" d="M253 69 L269 53 H366 V74 H304 L292 86 H253 Z M253 99 H318 L330 87 H366 V104 L350 120 H253 Z" />
+    <path id="word-t" d="M376 23 L395 4 H413 V53 H458 V74 H413 V87 L426 100 H488 V120 H392 L376 104 Z" />
+    <path id="word-e" d="M498 69 L514 53 H609 V73 L591 93 H558 L574 74 H546 L532 88 V100 H595 V120 H514 L498 104 Z" />
+    <path id="word-r" d="M620 69 L636 53 H715 L731 69 V90 H696 V74 H669 L656 87 V120 H636 L620 104 Z" />
+  </g>
+</svg>

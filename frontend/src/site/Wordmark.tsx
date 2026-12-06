@@ -1,9 +1,18 @@
 import { useId } from 'react';
 import { t } from '../i18n';
-import { EmblemArt } from '../ui/LcdLogo';
-import { EMBLEM, fillOf, GlossDefs, Glossy, LCD, MASTER } from '../ui/gloss';
+import { LETTERS, Ring } from '../ui/LcdLogo';
+import '../ui/gloss.css';
 
-/** "LCD": outlines from sketches/logo/lcd-master-full-gloss.svg (layer LCD). */
+/**
+ * The main "LCD Master" logo: flat, copied from sketches/logo/lcd-master-full-flat.svg
+ * (box 1584 x 280, layers emblem, word-lcd, wordmark). Copy the outlines again if that file changes.
+ */
+const FLAT = {
+  ring: '#611213',
+  ink: '#211B1E',
+  master: '#661E1E',
+};
+
 const LCD_PATHS: { d: string; evenOdd?: boolean }[] = [
   { d: 'M0 0 H17 V64 H53 V80 H0 Z' },
   {
@@ -15,7 +24,6 @@ const LCD_PATHS: { d: string; evenOdd?: boolean }[] = [
   },
 ];
 
-/** "Master" in the cut letters of the gloss logo (layer Master, paths word-M ... word-r). */
 const MASTER_PATHS = [
   'M0 0 H37 L55 38 V54 H37 V120 H0 Z M65 38 L86 0 H120 V120 H84 V54 H65 Z',
   'M129 69 L145 53 H242 V120 H207 V74 H178 L164 88 V100 H195 V120 H145 L129 104 Z',
@@ -25,42 +33,96 @@ const MASTER_PATHS = [
   'M620 69 L636 53 H715 L731 69 V90 H696 V74 H669 L656 87 V120 H636 L620 104 Z',
 ];
 
+const WIDTH = 1584;
+const HEIGHT = 280;
 /**
- * The whole "LCD Master" logo: gloss emblem, LCD and Master in one picture (box 1364 x 280).
- * The reflection crosses all three at once when the link around it is hovered or pressed.
+ * The light band waits left of the logo and crosses all of it once on hover (gloss.css moves
+ * .gloss__reflection by --travel). Slanted like the LCD triangle.
+ */
+const SHEEN_FROM = -620;
+const TRAVEL = WIDTH - SHEEN_FROM;
+
+function Art() {
+  return (
+    <>
+      <g transform="translate(19 64.2) scale(.8)">
+        <g fill={FLAT.ring}>
+          <Ring />
+        </g>
+        <g fill={FLAT.ink}>
+          <path d={LETTERS.L} />
+          <path d={LETTERS.C} />
+          <path d={LETTERS.D} />
+        </g>
+      </g>
+      <g fill={FLAT.ink} transform="translate(281 80) scale(1.5)">
+        {LCD_PATHS.map((part) => (
+          <path key={part.d.slice(0, 16)} d={part.d} fillRule={part.evenOdd ? 'evenodd' : undefined} />
+        ))}
+      </g>
+      <g fill={FLAT.master} transform="translate(619 44) scale(1.3)">
+        {MASTER_PATHS.map((d) => (
+          <path key={d.slice(0, 16)} d={d} />
+        ))}
+      </g>
+    </>
+  );
+}
+
+/**
+ * The whole flat logo. A light band crosses it once when the link around it is hovered or pressed.
  * [decorative] hides it from screen readers when the link has its own label.
  */
 export function Wordmark({ height = 40, decorative = true }: { height?: number; decorative?: boolean }) {
-  const prefix = `wm${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const id = `wm${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <svg
       className="gloss gloss--hover wordmark"
       style={{ height, width: 'auto' }}
-      viewBox="0 0 1364 280"
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       role={decorative ? undefined : 'img'}
       aria-hidden={decorative ? true : undefined}
       aria-label={decorative ? undefined : t('brand.name')}
     >
       <defs>
-        <GlossDefs prefix={prefix} />
+        <linearGradient
+          id={`${id}-sheen`}
+          gradientUnits="userSpaceOnUse"
+          x1={SHEEN_FROM}
+          y1="0"
+          x2="0"
+          y2={HEIGHT / 2}
+        >
+          <stop offset=".3" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset=".5" stopColor="#FFFFFF" stopOpacity=".42" />
+          <stop offset=".56" stopColor="#FFFFFF" stopOpacity=".7" />
+          <stop offset=".64" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+        <mask
+          id={`${id}-face`}
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width={WIDTH}
+          height={HEIGHT}
+          style={{ maskType: 'alpha' }}
+        >
+          <use href={`#${id}-art`} />
+        </mask>
       </defs>
-      <Glossy prefix={prefix} piece={EMBLEM} transform="translate(7 13) scale(.8)">
-        <EmblemArt prefix={prefix} />
-      </Glossy>
-      <Glossy prefix={prefix} piece={LCD} transform="translate(269 66)">
-        <g fill={fillOf(prefix, 'ink')} transform="translate(12 14) scale(1.5)">
-          {LCD_PATHS.map((part) => (
-            <path key={part.d.slice(0, 16)} d={part.d} fillRule={part.evenOdd ? 'evenodd' : undefined} />
-          ))}
-        </g>
-      </Glossy>
-      <Glossy prefix={prefix} piece={MASTER} transform="translate(607 66)">
-        <g fill={fillOf(prefix, 'red-face')} transform="translate(12 14)">
-          {MASTER_PATHS.map((d) => (
-            <path key={d.slice(0, 16)} d={d} />
-          ))}
-        </g>
-      </Glossy>
+      <g id={`${id}-art`}>
+        <Art />
+      </g>
+      <g mask={`url(#${id}-face)`} aria-hidden="true" pointerEvents="none">
+        <rect
+          className="gloss__reflection"
+          x={SHEEN_FROM}
+          width={TRAVEL - SHEEN_FROM}
+          height={HEIGHT}
+          fill={`url(#${id}-sheen)`}
+          style={{ ['--travel' as string]: `${TRAVEL}px` }}
+        />
+      </g>
     </svg>
   );
 }
