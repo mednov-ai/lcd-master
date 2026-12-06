@@ -7,6 +7,7 @@ import { LcdLoader, LcdLogo } from '../ui/LcdLogo';
 import { ANCHORS, MAIN_PHONE } from './contacts';
 import { plural } from './plural';
 import { hasDemo, pickedTotal, type ModelPrices, type PublicPrice } from './prices';
+import { RepairPoint } from './RepairPoint';
 import { shimmerRef } from '../ui/shimmer';
 import { useCountUp } from './useCountUp';
 
@@ -148,6 +149,7 @@ function Prices({
         </a>
         <BookLink nudge={nudge} text={t('site.panel.book')} />
       </div>
+      <RepairPoint className="panel__where" />
     </>
   );
 }

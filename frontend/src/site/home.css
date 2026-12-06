@@ -549,6 +549,15 @@
   color: var(--muted);
 }
 
+.panel__where {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.panel__where a {
+  color: var(--accent-main);
+}
+
 .panel__act {
   display: grid;
   grid-template-columns: 1fr 1fr;

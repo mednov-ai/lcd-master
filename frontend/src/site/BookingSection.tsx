@@ -6,6 +6,7 @@ import { formatPhone } from '../track/format';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { ANCHORS, PHONES } from './contacts';
+import { RepairPoint } from './RepairPoint';
 import type { PublicPrice } from './prices';
 
 /** What the visitor chose above: the request is filled with it. */
@@ -117,6 +118,7 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
     <form className="book__form" noValidate onSubmit={send}>
       <h2 className="disp">{t('site.form.title')}</h2>
       <p>{t('site.form.lead')}</p>
+      <RepairPoint />
       {choice && (
         <p className="book__picked">
           {t('site.form.picked')}: <b>{choice.name}</b>

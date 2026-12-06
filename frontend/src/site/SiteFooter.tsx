@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import { ANCHORS, MAIN_PHONE, POINTS } from './contacts';
 import type { BookLinkProps } from './PricePanel';
 import { BookLink } from './PricePanel';
+import { pointText } from './RepairPoint';
 import { Wordmark } from './Wordmark';
 
 const REVIEWS_URL = `https://yandex.ru/maps/org/lcd_master/${POINTS[0].org}/reviews`;
@@ -36,6 +37,13 @@ export function SiteFooter({ telegramBot }: { telegramBot: string | null | undef
           <a href={`#${ANCHORS.addresses}`}>{t('site.nav.addresses')}</a>
         </nav>
       </div>
+      <ul className="wrap site-ft__points">
+        {POINTS.map((point) => (
+          <li key={point.org}>
+            <b>{pointText(point.org, 'title')}</b> — {pointText(point.org, 'offer')}
+          </li>
+        ))}
+      </ul>
     </footer>
   );
 }

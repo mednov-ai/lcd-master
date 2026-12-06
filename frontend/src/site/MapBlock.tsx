@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { t, type MessageKey } from '../i18n';
-import { ANCHORS, POINTS } from './contacts';
+import { t } from '../i18n';
+import { ANCHORS, PICK_POINT_EVENT, POINTS } from './contacts';
+import { pointText } from './RepairPoint';
 import { loadYandexMaps, widgetUrl } from './yandexMaps';
 
 /** Zoom 15 keeps both points (about 400 m apart) in view (AGENTS.md: the map is static). */
@@ -20,8 +21,6 @@ function view(wide: boolean): View {
   const lat = (POINTS[0].lat + POINTS[1].lat) / 2 - BOTTOM_SHIFT;
   return { lon, lat };
 }
-
-const pointText = (org: string, part: 'title' | 'note') => t(`site.points.${org}.${part}` as MessageKey);
 
 /** Tracks whether the map box is wider than the breakpoint. */
 function useWide(box: React.RefObject<HTMLDivElement | null>): boolean {
@@ -128,12 +127,25 @@ function WidgetMap({ wide }: { wide: boolean }) {
   );
 }
 
+/** The point another block asked to mark (the "repairs at" link), as an index into POINTS. */
+function usePickedPoint(setActive: (i: number) => void) {
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      const org = (e as CustomEvent<string>).detail;
+      setActive(POINTS.findIndex((point) => point.org === org));
+    };
+    window.addEventListener(PICK_POINT_EVENT, onPick);
+    return () => window.removeEventListener(PICK_POINT_EVENT, onPick);
+  }, [setActive]);
+}
+
 /** Both points on a static map, with addresses and route links that work even without the map. */
 export function MapBlock({ apiKey }: { apiKey: string | null | undefined }) {
   const box = useRef<HTMLDivElement>(null);
   const wide = useWide(box);
   const [active, setActive] = useState(-1);
   const [failed, setFailed] = useState(false);
+  usePickedPoint(setActive);
   const useApi = Boolean(apiKey) && !failed;
 
   return (
@@ -148,6 +160,7 @@ export function MapBlock({ apiKey }: { apiKey: string | null | undefined }) {
                 <span>
                   <h3>{pointText(point.org, 'title')}</h3>
                   <p>{pointText(point.org, 'note')}</p>
+                  <p className="map__offer">{pointText(point.org, 'offer')}</p>
                 </span>
               </button>
               <a href={point.route} target="_blank" rel="noopener noreferrer">

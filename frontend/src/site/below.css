@@ -305,6 +305,13 @@
   color: var(--muted);
 }
 
+/* What the point does: repairs, or accessories and screen protectors. */
+.map__pt p.map__offer {
+  margin-top: 4px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
 .map__pt a {
   display: inline-flex;
   align-items: center;
@@ -471,6 +478,24 @@
 
 .site-ft nav a:hover {
   color: var(--ink);
+}
+
+.site-ft__points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 12px;
+}
+
+.site-ft__points b {
+  color: var(--ink);
+}
+
+/* "Repairs at Sovkhoznaya, 18" next to booking: the link marks that point on the map. */
+.repair-pt a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .dock {

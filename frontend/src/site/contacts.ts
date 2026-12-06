@@ -5,12 +5,32 @@ export interface Point {
   lon: number;
   lat: number;
   route: string;
+  /** What the point does: repairs, or accessories and screen protectors (texts in site.points.<org>.offer). */
+  offer: 'repair' | 'shop';
 }
 
 export const POINTS: Point[] = [
-  { org: '7858604854', lon: 37.482117, lat: 55.900786, route: 'https://yandex.ru/maps/-/CHVZuT6U' },
-  { org: '160362000865', lon: 37.48067, lat: 55.89728, route: 'https://yandex.ru/maps/-/CHVZuP~2' },
+  {
+    org: '7858604854',
+    lon: 37.482117,
+    lat: 55.900786,
+    route: 'https://yandex.ru/maps/-/CHVZuT6U',
+    offer: 'repair',
+  },
+  {
+    org: '160362000865',
+    lon: 37.48067,
+    lat: 55.89728,
+    route: 'https://yandex.ru/maps/-/CHVZuP~2',
+    offer: 'shop',
+  },
 ];
+
+/** The only point that takes devices in for repair. */
+export const REPAIR_POINT = POINTS.find((point) => point.offer === 'repair') ?? POINTS[0];
+
+/** Event that asks the map block to mark a point (detail: its org id). */
+export const PICK_POINT_EVENT = 'lcd:pick-point';
 
 export const PHONES = ['+79636564312', '+79686102010', '+79253586689'];
 

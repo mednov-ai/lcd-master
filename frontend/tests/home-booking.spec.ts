@@ -119,4 +119,20 @@ test.describe('points and reviews', () => {
     await expect(page.locator('.map__frame')).toBeAttached();
     await expect(page.getByRole('alert')).toHaveCount(0);
   });
+
+  test('each point says what it does, and "repairs at" next to booking marks the repair point', async ({
+    page,
+  }) => {
+    await stubSite(page);
+    await page.goto('./?model=apple-iphone-13');
+    const points = page.locator('.map__pt');
+    await expect(points.nth(0)).toContainText(site.points['7858604854'].offer);
+    await expect(points.nth(1)).toContainText(site.points['160362000865'].offer);
+    await expect(page.locator('.site-ft__points li')).toHaveCount(2);
+
+    const repair = site.points['7858604854'].title;
+    await form(page).getByRole('link', { name: repair }).click();
+    await expect(points.nth(0)).toHaveClass(/is-on/);
+    await expect(page).toHaveURL(/#where$/);
+  });
 });
