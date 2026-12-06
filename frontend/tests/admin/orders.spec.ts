@@ -63,7 +63,9 @@ test('an order goes from Accepted to Issued with a seller and a master', async (
 
   const bench = await pageFor(browser, baseURL!, master, orderUrl);
   await bench.getByRole('button', { name: a.order.take }).click();
-  await expect(bench.getByText(master.name)).toBeVisible();
+  // The name alone proves nothing (the header shows the signed-in employee); the card is updated when "take" is gone.
+  await expect(bench.getByRole('button', { name: a.order.take })).toHaveCount(0);
+  await expect(bench.locator('.adm-master')).toContainText(master.name);
   await bench
     .getByRole('group', { name: a.order.moveTo })
     .getByRole('button', { name: a.status.DIAGNOSTICS })
