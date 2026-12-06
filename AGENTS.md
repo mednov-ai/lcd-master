@@ -130,7 +130,7 @@
   - `-XX:MaxMetaspaceSize` не ниже 192m: при 128m приложение падает;
   - главная `/lcd/` — React-приложение (с 06.12.2026), релиз `771540aff883` с разделом «Цены» в админке. Эскиз `/var/www/lcd/` на сервере остался, но nginx его не отдаёт;
   - отчёты: `deploy/reports/2026-12-05-repair-orders.md`, `deploy/reports/2026-12-06-site-v1.md`.
-- **Проверка стенда после выкладки:** `npx playwright test -c playwright.stand.config.ts` в `frontend/` (Chromium и WebKit, 375 и 1440 px). Тесты `tests/stand/` только читают данные стенда, в базу ничего не пишут.
+- **Проверка стенда после выкладки:** `npx playwright test -c playwright.stand.config.ts` в `frontend/` (Chromium и WebKit, 375 и 1440 px). Тесты `tests/stand/site.spec.ts` только читают данные стенда. `tests/stand/admin.spec.ts` (вход с ключом, правка цены) запускается только с тестовым администратором (`LCD_STAND_ADMIN`, `LCD_STAND_PASSWORD_FILE`) и возвращает всё, что изменил. Настоящие учётные записи для автотестов не использовать. Администратор `e2e` на стенде отключён.
 - `Referrer-Policy` сайта — `strict-origin-when-cross-origin`, не `no-referrer`: ключ Яндекс Карт, ограниченный доменом, проверяет адрес сайта.
 - Nginx: блок `/lcd` подключается файлом `/etc/nginx/snippets/lcd-preview.conf` из `/etc/nginx/sites-available/play-and-say`. Тестовая версия закрыта от индексации (`noindex`).
 - 04.12.2026 со стенда удалена старая версия Ласточки (контейнеры, образы, БД, `/opt/lastochka`). Её копия: `~/Backups/lastochka-preview-20261204/`.
