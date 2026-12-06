@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { Query } from '../api/hooks';
 import { t } from '../i18n';
 import { formatRub } from '../track/format';
@@ -154,9 +154,38 @@ function Prices({
   );
 }
 
+/**
+ * While the next model's prices load, the panel keeps the height it had with the previous prices,
+ * so the page below it does not jump up and back down. Returns the ref for the panel.
+ */
+function useHeldHeight(showing: boolean, waiting: boolean) {
+  const box = useRef<HTMLElement>(null);
+  const height = useRef(0);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    if (waiting && height.current > 0) {
+      el.style.minHeight = `${height.current}px`;
+      return;
+    }
+    el.style.minHeight = '';
+    height.current = 0;
+    if (!showing) return;
+    // The panel grows after a tick (the total line), so its height is followed, not read once.
+    const observer = new ResizeObserver(() => {
+      height.current = el.offsetHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [showing, waiting]);
+  return box;
+}
+
 /** Prices of the chosen model right under the search; the logo animation only while really waiting. */
 export function PricePanel({ slug, prices, quiet, ...rest }: PricePanelProps) {
   const current = prices.data && prices.data.slug === slug ? prices.data : undefined;
+  const waiting = Boolean(slug) && !current && !prices.error && !rest.example;
+  const box = useHeldHeight(current !== undefined, waiting);
   let body;
   if (!slug) body = <Empty />;
   else if (current) body = <Prices data={current} {...rest} />;
@@ -172,7 +201,12 @@ export function PricePanel({ slug, prices, quiet, ...rest }: PricePanelProps) {
     );
   else if (prices.showLoader) body = <LcdLoader text={t('site.panel.loading')} size={60} />;
   return (
-    <aside className={quiet ? 'panel panel--quiet cut' : 'panel cut'} id={ANCHORS.prices} aria-live="polite">
+    <aside
+      ref={box}
+      className={quiet ? 'panel panel--quiet cut' : 'panel cut'}
+      id={ANCHORS.prices}
+      aria-live="polite"
+    >
       <div className="panel__in">{body}</div>
     </aside>
   );

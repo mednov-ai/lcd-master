@@ -88,6 +88,29 @@ test.describe('price finder', () => {
     await expect(page.getByText(site.panel.loading)).toHaveCount(0);
   });
 
+  test('picking another model does not make the page below jump while its prices load', async ({ page }) => {
+    const stubs = await stubSite(page);
+    await page.goto('./?model=apple-iphone-13');
+    await expect(page.getByRole('heading', { name: 'iPhone 13' })).toBeVisible();
+    const below = () =>
+      page.locator('.warranty').evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+    const before = await below();
+
+    stubs.pricesDelay = 700;
+    await page
+      .locator('.quick button, .picks button, button')
+      .filter({ hasText: 'Galaxy A55' })
+      .first()
+      .click();
+    // Waiting with nothing to show yet, then with the logo animation: the panel keeps its height.
+    await page.waitForTimeout(150);
+    expect(await below()).toBe(before);
+    await expect(page.getByRole('status').filter({ hasText: site.panel.loading })).toBeVisible();
+    expect(await below()).toBe(before);
+    await expect(page.getByRole('heading', { name: 'Galaxy A55' })).toBeVisible();
+    expect(await below()).toBe(before);
+  });
+
   test('"I don\'t know my model" opens the hint', async ({ page }) => {
     await stubSite(page);
     await page.goto('./');
