@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import type { Query } from '../api/hooks';
 import { t } from '../i18n';
 import { formatRub } from '../track/format';
@@ -10,6 +10,7 @@ import { hasDemo, pickedTotal, type ModelPrices, type PublicPrice } from './pric
 import { RepairPoint } from './RepairPoint';
 import { shimmerRef } from '../ui/shimmer';
 import { useCountUp } from './useCountUp';
+import { useHeldHeight } from './useHeldHeight';
 
 interface PricePanelProps {
   slug: string | undefined;
@@ -152,33 +153,6 @@ function Prices({
       <RepairPoint className="panel__where" />
     </>
   );
-}
-
-/**
- * While the next model's prices load, the panel keeps the height it had with the previous prices,
- * so the page below it does not jump up and back down. Returns the ref for the panel.
- */
-function useHeldHeight(showing: boolean, waiting: boolean) {
-  const box = useRef<HTMLElement>(null);
-  const height = useRef(0);
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    if (waiting && height.current > 0) {
-      el.style.minHeight = `${height.current}px`;
-      return;
-    }
-    el.style.minHeight = '';
-    height.current = 0;
-    if (!showing) return;
-    // The panel grows after a tick (the total line), so its height is followed, not read once.
-    const observer = new ResizeObserver(() => {
-      height.current = el.offsetHeight;
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [showing, waiting]);
-  return box;
 }
 
 /** Prices of the chosen model right under the search; the logo animation only while really waiting. */

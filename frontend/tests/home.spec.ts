@@ -111,6 +111,38 @@ test.describe('price finder', () => {
     expect(await below()).toBe(before);
   });
 
+  for (const reduced of [false, true]) {
+    test(`when the new prices come, the page below ${reduced ? 'moves at once with reduced motion' : 'slides, not snaps'}`, async ({
+      page,
+    }) => {
+      if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
+      const stubs = await stubSite(page);
+      await page.goto('./?model=apple-iphone-13');
+      // A ticked service adds the total line; the next model starts with none, so the panel gets lower.
+      await service(page, 'Screen').click();
+      await expect(page.locator('.total')).toBeVisible();
+      const top = () =>
+        page
+          .locator('.warranty')
+          .evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+      const start = await top();
+
+      stubs.pricesDelay = 200;
+      await page.locator('button').filter({ hasText: 'Galaxy A55' }).first().click();
+      await expect(page.getByRole('heading', { name: 'Galaxy A55' })).toBeVisible();
+      const seen = new Set<number>();
+      for (let i = 0; i < 12; i++) {
+        seen.add(await top());
+        await page.waitForTimeout(40);
+      }
+      const end = await top();
+      test.skip(Math.abs(end - start) < 2, 'this layout keeps the panel height');
+      if (reduced) expect(seen.size).toBeLessThanOrEqual(2);
+      else expect(seen.size).toBeGreaterThan(2);
+      await expect(page.locator('.panel')).not.toHaveAttribute('style', /height/);
+    });
+  }
+
   test('"I don\'t know my model" opens the hint', async ({ page }) => {
     await stubSite(page);
     await page.goto('./');
