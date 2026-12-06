@@ -238,7 +238,7 @@
 }
 
 .pill:hover {
-  background: #e6e6e9;
+  background: var(--line);
 }
 
 .pill.is-on {
@@ -548,6 +548,79 @@
 @keyframes press {
   50% {
     transform: scale(0.95);
+  }
+}
+
+/*
+ * Motion level "lots" (AGENTS.md "Site style"): answers to the visitor's pointer and keys.
+ * Only transform, opacity and clip-path move, so the layout is never recomputed.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .pill,
+  .models button {
+    transition:
+      transform var(--t-fast) var(--ease),
+      box-shadow var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease);
+  }
+
+  /* Models and brands rise a little under the pointer, with a burgundy edge. */
+  @media (hover: hover) {
+    .pill:hover,
+    .models button:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 -3px 0 var(--accent-main);
+    }
+  }
+
+  .pill:active,
+  .models button:active {
+    transform: translateY(0) scale(0.96);
+    transition-duration: var(--t-press);
+  }
+
+  /* The search frame draws itself from left to right when the field gets focus. */
+  .search__field {
+    position: relative;
+  }
+
+  .search__field:focus-within {
+    box-shadow: none;
+  }
+
+  .search__field::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 3px var(--ring);
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .search__field:focus-within::after {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path var(--t-mid) var(--ease);
+  }
+
+  /* Suggestions open from the field, their rows come up one after another. */
+  .search__list {
+    transform-origin: top;
+    animation: drop-in 240ms var(--ease) both;
+  }
+
+  .search__list li {
+    animation: rise-in 220ms calc(var(--n, 0) * 35ms) var(--ease) both;
+    transition: background-color var(--t-fast) var(--ease);
+  }
+
+  /* The highlighted model steps aside a little, as the one Enter will open. */
+  .search__list li > span {
+    transition: transform var(--t-fast) var(--ease);
+  }
+
+  .search__list li.is-active > span {
+    transform: translateX(6px);
   }
 }
 

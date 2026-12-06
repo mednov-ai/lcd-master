@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { t } from '../../i18n';
+import { TabBar } from '../../ui/TabBar';
 import { LcdLogo } from '../../ui/LcdLogo';
 import { hasRole, useAuth, useStaff, type Role } from '../auth/auth';
 import { allowed, SECTIONS } from './access';
@@ -34,6 +35,7 @@ export function Shell() {
                 {t(section.label)}
               </NavLink>
             ))}
+            <TabBar />
           </nav>
           <div className="adm-hd__me">
             <span className="adm-hd__name">{staff.name}</span>

@@ -1,0 +1,72 @@
+/*
+ * Motion of the site (AGENTS.md "Site style", motion level "lots"): shared timings, keyframes
+ * and the switch that stops everything for visitors who asked the system to reduce motion.
+ */
+:root {
+  /* Curve of the logo reflection. */
+  --ease: cubic-bezier(0.36, 0.02, 0.28, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-press: 90ms;
+  --t-fast: 180ms;
+  --t-mid: 300ms;
+  --t-glint: 650ms;
+  /* The main button shimmers by itself: one 0.65 s pass, then about 4 s of rest. */
+  --shimmer-cycle: 4.65s;
+  --shimmer-start: 1.2s;
+}
+
+/* A list opens from its top edge. */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.94);
+  }
+}
+
+/* A row comes up a little. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Slanted bar under the active tab (TabBar.tsx), 60 degrees like the LCD triangle. */
+.has-bar {
+  position: relative;
+}
+
+.tab-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--accent-main);
+  transform-origin: left bottom;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab-bar[data-ready] {
+    transition:
+      transform var(--t-mid) var(--ease),
+      width var(--t-mid) var(--ease);
+  }
+}
+
+/*
+ * Reduced motion: every animation and transition ends at once in its final state.
+ * The lacquer of buttons and the logo stays; only the movement goes.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

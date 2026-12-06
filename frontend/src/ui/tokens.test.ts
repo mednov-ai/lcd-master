@@ -51,7 +51,9 @@ describe('brand tokens', () => {
   it('keep the steel accent in base.css only, components use the role tokens', () => {
     const steel = /#(2e3f55|3b5069|202d3e|8fa5c2)\b/i;
     const base = join(ROOT, 'src/ui/base.css');
-    const leftovers = files(join(ROOT, 'src')).filter((path) => path !== base && steel.test(readFileSync(path, 'utf8')));
+    const leftovers = files(join(ROOT, 'src')).filter(
+      (path) => path !== base && steel.test(readFileSync(path, 'utf8')),
+    );
     expect(leftovers).toEqual([]);
   });
 

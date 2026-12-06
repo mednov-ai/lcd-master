@@ -1,0 +1,83 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { site, stubSite } from './home-stubs';
+
+/** specs/brand-style, motion level "lots": the main button shimmers by itself, the rest answers the visitor. */
+
+const shift = (el: Locator) =>
+  el.evaluate((node) => new DOMMatrix(getComputedStyle(node, '::after').transform).m41);
+const animation = (el: Locator) => el.evaluate((node) => getComputedStyle(node, '::after').animationName);
+
+async function open(page: Page) {
+  await stubSite(page);
+  await page.goto('./?model=apple-iphone-13');
+}
+
+/** "Book" that shimmers on this screen: in the price panel on a desktop, in the dock on a phone. */
+const mainBook = (page: Page, desktop: boolean) =>
+  page.locator(desktop ? '.panel__act a[href="#book"]' : '.dock a[href="#book"]');
+
+test.describe('motion', () => {
+  test('the main "Book" shimmers by itself, other buttons stay still', async ({ page, viewport }) => {
+    const desktop = (viewport?.width ?? 0) >= 800;
+    await open(page);
+    const book = mainBook(page, desktop);
+    await expect(book).not.toHaveAttribute('data-rest');
+    // A pass every few seconds, without hover or a tick.
+    await expect.poll(() => shift(book), { timeout: 4000, intervals: [50] }).toBeGreaterThan(0);
+
+    const call = page.locator('.panel__act a[href^="tel:"]');
+    expect(await animation(call)).toBe('none');
+    expect(await animation(page.locator('.site-hd__book'))).toBe('none');
+  });
+
+  test('only one "Book" shimmers, and none off screen', async ({ page, viewport }) => {
+    test.skip((viewport?.width ?? 0) < 800, 'on a phone the dock is always on screen');
+    await open(page);
+    const panel = mainBook(page, true);
+    await expect(panel).not.toHaveAttribute('data-rest');
+    await expect(page.locator('.dock a[href="#book"]')).toHaveAttribute('data-rest', '');
+
+    await page.locator('.site-ft').scrollIntoViewIfNeeded();
+    await expect(panel).toHaveAttribute('data-rest', '');
+    expect(await animation(panel)).toBe('none');
+  });
+
+  test('a disabled send button does not shimmer', async ({ page }) => {
+    await open(page);
+    const send = page.locator('#book').getByRole('button', { name: site.form.send });
+    await send.evaluate((el) => el.setAttribute('disabled', ''));
+    expect(await send.evaluate((el) => getComputedStyle(el, '::after').display)).toBe('none');
+  });
+
+  test('a brand rises under the pointer', async ({ page, viewport }) => {
+    test.skip((viewport?.width ?? 0) < 800, 'hover is a desktop thing');
+    await open(page);
+    const brand = page.locator('.pill').filter({ hasText: 'Samsung' });
+    await brand.hover();
+    await expect
+      .poll(() => brand.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42))
+      .toBeLessThan(0);
+  });
+
+  test('blocks do not move in on scroll', async ({ page }) => {
+    await open(page);
+    await page.locator('#reviews').scrollIntoViewIfNeeded();
+    const moving = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('#reviews, #reviews > *, #where, .book, .warranty')].filter(
+          (el) => getComputedStyle(el).animationName !== 'none',
+        ).length,
+    );
+    expect(moving).toBe(0);
+  });
+
+  test('with reduced motion nothing shimmers', async ({ page, viewport }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    const book = mainBook(page, (viewport?.width ?? 0) >= 800);
+    const before = await shift(book);
+    await page.waitForTimeout(2500);
+    expect(await shift(book)).toBe(before);
+    expect(await book.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('linear-gradient');
+  });
+});

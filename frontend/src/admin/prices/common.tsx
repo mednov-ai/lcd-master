@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { useQuery } from '../../api/hooks';
 import { t } from '../../i18n';
+import { TabBar } from '../../ui/TabBar';
 import { plural } from '../../site/plural';
 import { hasRole, useStaff } from '../auth/auth';
 import { loadStats, PRICES_ROOT } from './catalogApi';
@@ -30,6 +31,7 @@ export function PricesFrame({ children }: { children: ReactNode }) {
             {t(tab.label)}
           </NavLink>
         ))}
+        <TabBar />
       </nav>
       <DemoBanner />
       {!canEdit && <p className="adm-note">{t('admin.prices.readOnly')}</p>}

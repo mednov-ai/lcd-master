@@ -68,6 +68,11 @@
   box-shadow: inset 0 -3px 0 var(--red);
 }
 
+/* The sliding bar (TabBar) replaces the static underline. */
+.has-bar .adm-nav__item.active {
+  box-shadow: none;
+}
+
 .adm-hd__me {
   display: flex;
   align-items: center;

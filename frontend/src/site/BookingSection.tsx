@@ -155,7 +155,7 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
         onChange={(e) => set({ website: e.target.value })}
       />
       <Consent checked={form.consent} error={errors.consent} onChange={(consent) => set({ consent })} />
-      <Button type="submit" variant="dark" busy={submit.busy}>
+      <Button type="submit" variant="dark" busy={submit.busy} shimmer>
         {t('site.form.send')}
       </Button>
     </form>

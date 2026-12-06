@@ -1,4 +1,12 @@
-import { useId, useMemo, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import {
+  useId,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { t } from '../i18n';
 import { searchModels, words, type SearchBrand, type SearchModel } from '../search/search';
 import { ANCHORS, MAIN_PHONE } from './contacts';
@@ -59,6 +67,7 @@ function Suggestions({ listId, found, active, text, brandName, onPick, onHover, 
               role="option"
               aria-selected={i === active}
               className={i === active ? 'is-active' : undefined}
+              style={{ '--n': i } as CSSProperties}
               onClick={() => onPick(model)}
               onMouseEnter={() => onHover(i)}
             >

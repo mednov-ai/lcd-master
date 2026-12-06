@@ -7,6 +7,7 @@ import { LcdLoader, LcdLogo } from '../ui/LcdLogo';
 import { ANCHORS, MAIN_PHONE } from './contacts';
 import { plural } from './plural';
 import { hasDemo, pickedTotal, type ModelPrices, type PublicPrice } from './prices';
+import { shimmerRef } from '../ui/shimmer';
 import { useCountUp } from './useCountUp';
 
 interface PricePanelProps {
@@ -29,13 +30,16 @@ export interface BookLinkProps {
   text: string;
 }
 
-/** "Book" link with a one-time glint after a service is ticked; the key restarts the animation. */
+/**
+ * "Book" link: the main button, it shimmers by itself and glints once after a service is ticked;
+ * the key restarts the glint.
+ */
 export function BookLink({ nudge, className, text }: BookLinkProps) {
-  const classes = ['btn', 'cut'];
+  const classes = ['btn', 'cut', 'btn--shimmer'];
   if (nudge > 0) classes.push('btn--glint');
   if (className) classes.push(className);
   return (
-    <a key={nudge} className={classes.join(' ')} href={`#${ANCHORS.book}`}>
+    <a key={nudge} ref={shimmerRef} className={classes.join(' ')} href={`#${ANCHORS.book}`}>
       {text}
     </a>
   );
