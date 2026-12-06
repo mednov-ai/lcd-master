@@ -121,8 +121,8 @@ test.describe('price finder', () => {
 });
 
 test.describe('phone screen', () => {
-  test('no sideways scroll, big targets, call and book pinned at the bottom', async ({ page }, info) => {
-    test.skip(info.project.name !== 'mobile', 'phone layout');
+  test('no sideways scroll, big targets, call and book pinned at the bottom', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) > 400, 'phone layout');
     await stubSite(page);
     await page.goto('./');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

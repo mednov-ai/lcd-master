@@ -124,12 +124,14 @@
 - SSH к серверу иногда зависает: открывать одно постоянное соединение (`ssh -M -S <сокет>`) и выполнять команды через него.
 - На сервере уже работают RepairDevice (`/repair_demo`, Spring на 127.0.0.1:8080, PostgreSQL), сайт Play&Say (Node на 127.0.0.1:3000) и AWG relay. Их не трогать. В сервере 2 ГБ памяти: следить за потреблением.
 - **Выкладка — `deploy/`** (README, `publish.sh`, `lcd.service`, `lcd-preview.conf`, образец `lcd.env.example`). Сборка локальная, на сервере — релизы с переключением ссылки `current` и откатом `deploy/publish.sh rollback`. Перед каждой выкладкой делается `pg_dump`.
-- **Состояние стенда (05.12.2026):**
+- **Состояние стенда (06.12.2026):**
   - служба `lcd` (Java 25 в `/opt/lcd/jre`, порт 127.0.0.1:8090), база `lcd`, администраторы `marat` (все роли, пароль у заказчика) и служебный `admin` (пароль в `/root/lcd-admin.pw` на сервере);
-  - RSS около 390 МБ, свободно около 760 МБ;
+  - RSS около 390 МБ, свободно около 750 МБ;
   - `-XX:MaxMetaspaceSize` не ниже 192m: при 128m приложение падает;
-  - главная `/lcd/` временно отдаёт статичный эскиз `/var/www/lcd/index.html`, пока поиск цены не перенесён в React;
-  - отчёт: `deploy/reports/2026-12-05-repair-orders.md`.
+  - главная `/lcd/` — React-приложение (с 06.12.2026). Эскиз `/var/www/lcd/` на сервере остался, но nginx его не отдаёт;
+  - отчёты: `deploy/reports/2026-12-05-repair-orders.md`, `deploy/reports/2026-12-06-site-v1.md`.
+- **Проверка стенда после выкладки:** `npx playwright test -c playwright.stand.config.ts` в `frontend/` (Chromium и WebKit, 375 и 1440 px). Тесты `tests/stand/` только читают данные стенда, в базу ничего не пишут.
+- `Referrer-Policy` сайта — `strict-origin-when-cross-origin`, не `no-referrer`: ключ Яндекс Карт, ограниченный доменом, проверяет адрес сайта.
 - Nginx: блок `/lcd` подключается файлом `/etc/nginx/snippets/lcd-preview.conf` из `/etc/nginx/sites-available/play-and-say`. Тестовая версия закрыта от индексации (`noindex`).
 - 04.12.2026 со стенда удалена старая версия Ласточки (контейнеры, образы, БД, `/opt/lastochka`). Её копия: `~/Backups/lastochka-preview-20261204/`.
 

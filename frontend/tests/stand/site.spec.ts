@@ -1,0 +1,83 @@
+import { expect, test, type Page } from '@playwright/test';
+import ru from '../../src/i18n/ru.json' with { type: 'json' };
+
+// Read-only checks against the real API of the stand: nothing is written there.
+const site = ru.site;
+const IPHONE_13_RU = 'айфон 13';
+
+interface Catalog {
+  models: { slug: string; name: string }[];
+  favorites: string[];
+}
+
+async function catalog(page: Page): Promise<Catalog> {
+  const response = await page.request.get('api/v1/catalog');
+  expect(response.ok()).toBe(true);
+  return (await response.json()) as Catalog;
+}
+
+/** Errors of the page's own scripts; third-party frames (the map widget) are not ours. */
+function ownErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    const url = message.location().url;
+    if (message.type() === 'error' && url.startsWith(new URL(page.url() || 'about:blank').origin)) {
+      errors.push(message.text());
+    }
+  });
+  return errors;
+}
+
+test('a popular model opens real prices with one tap', async ({ page }) => {
+  const errors = ownErrors(page);
+  await page.goto('./');
+  const data = await catalog(page);
+  const first = data.models.find((m) => m.slug === data.favorites[0]);
+  expect(first).toBeDefined();
+  await page.getByRole('button', { name: first!.name, exact: true }).click();
+  await expect(page.getByRole('heading', { name: first!.name, exact: true })).toBeVisible();
+  await expect(page.getByRole('checkbox').first()).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`[?&]model=${first!.slug}$`));
+  expect(errors).toEqual([]);
+});
+
+test('a shared link without the trailing slash keeps its model', async ({ page, baseURL }) => {
+  const withoutSlash = new URL(baseURL!).pathname.replace(/\/$/, '');
+  await page.goto(`${withoutSlash}?model=apple-iphone-13`);
+  await expect(page.getByRole('heading', { name: 'iPhone 13', exact: true })).toBeVisible();
+});
+
+test('Russian words find the model and Enter opens its prices', async ({ page }) => {
+  await page.goto('./');
+  const field = page.getByRole('combobox', { name: site.search.label });
+  await field.fill(IPHONE_13_RU);
+  await expect(page.getByRole('option').first()).toContainText('iPhone 13');
+  await field.press('Enter');
+  await expect(page.getByRole('heading', { name: /^iPhone 13/ })).toBeVisible();
+});
+
+test('both points and the reviews from Yandex Maps are on the page', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('.map__pt')).toHaveCount(2);
+  const reviews = await (await page.request.get('api/v1/reviews')).json();
+  if (reviews.reviews.length > 0) await expect(page.locator('.rv').first()).toBeVisible();
+  await expect(page.locator('.rv-src a')).toHaveCount(reviews.sources.length);
+});
+
+test('an unknown tracking code says so', async ({ page }) => {
+  await page.goto('o/zzzzzzzzzzzzzzzzzzzzzz');
+  await expect(page.getByText(ru.track.notFoundTitle)).toBeVisible();
+});
+
+test('the admin opens with its login form', async ({ page }) => {
+  await page.goto('admin/');
+  await expect(page.getByLabel(ru.admin.login.password)).toBeVisible();
+});
+
+test('the stand is closed from search engines', async ({ page }) => {
+  for (const path of ['./', 'api/v1/catalog']) {
+    const response = await page.request.get(path);
+    expect(response.headers()['x-robots-tag']).toContain('noindex');
+  }
+});

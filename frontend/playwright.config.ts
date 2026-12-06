@@ -6,8 +6,8 @@ const PORT = 4173;
 // E2E runs against the production build served by `vite preview` under BASE_PATH.
 export default defineConfig({
   testDir: 'tests',
-  // Admin tests need a real backend: playwright.admin.config.ts.
-  testIgnore: 'admin/**',
+  // Admin tests need a real backend (playwright.admin.config.ts), stand tests the stand (playwright.stand.config.ts).
+  testIgnore: ['admin/**', 'stand/**'],
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: `http://127.0.0.1:${PORT}${BASE_PATH}` },
