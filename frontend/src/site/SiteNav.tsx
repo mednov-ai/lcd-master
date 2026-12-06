@@ -46,32 +46,44 @@ function useCurrentSection(): string | null {
   return current;
 }
 
-/** Puts the slanted bar under a link, or hides it. */
-function moveBar(bar: HTMLElement | null, link: HTMLElement | null | undefined) {
-  if (!bar) return;
+/** Puts the plate behind a link (hovered: a filled button, at rest: a pale one), or hides it. */
+function movePlate(plate: HTMLElement | null, link: HTMLElement | null | undefined, hovered: boolean) {
+  if (!plate) return;
   if (!link) {
-    bar.style.opacity = '0';
+    plate.style.opacity = '0';
     return;
   }
-  bar.style.opacity = '1';
-  bar.style.width = `${link.offsetWidth}px`;
-  bar.style.transform = `translateX(${link.offsetLeft}px) skewX(-30deg)`;
+  plate.dataset.mode = hovered ? 'hover' : 'rest';
+  plate.style.opacity = '1';
+  plate.style.width = `${link.offsetWidth}px`;
+  plate.style.transform = `translateX(${link.offsetLeft}px)`;
 }
 
 /**
- * Header menu. A slanted burgundy bar follows the pointer from link to link and, at rest,
- * stands under the section in the middle of the screen; that link is also marked as current.
+ * Header menu. Under the pointer (or keyboard focus) a link turns into a filled button: the plate
+ * behind it slides from link to link. At rest a pale plate stands behind the section in the middle
+ * of the screen; that link is also marked as current.
  */
 export function SiteNav() {
   const current = useCurrentSection();
-  const bar = useRef<HTMLSpanElement>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const plate = useRef<HTMLSpanElement>(null);
   const links = useRef(new Map<string, HTMLAnchorElement>());
 
-  const rest = () => moveBar(bar.current, current ? links.current.get(current) : null);
-  useEffect(rest);
+  const target = hovered ?? current;
+  useEffect(() => {
+    movePlate(plate.current, target ? links.current.get(target) : null, hovered !== null);
+  });
+
+  const classOf = (id: string) => {
+    if (id === hovered) return 'is-hover';
+    if (id === current) return 'is-current';
+    return undefined;
+  };
 
   return (
-    <nav className="site-hd__nav" aria-label={t('site.nav.label')} onPointerLeave={rest}>
+    <nav className="site-hd__nav" aria-label={t('site.nav.label')} onPointerLeave={() => setHovered(null)}>
+      <span ref={plate} className="site-hd__plate" aria-hidden="true" />
       {SECTIONS.map((section) => (
         <a
           key={section.id}
@@ -79,16 +91,15 @@ export function SiteNav() {
             if (el) links.current.set(section.id, el);
           }}
           href={`#${section.id}`}
-          className={section.id === current ? 'is-current' : undefined}
+          className={classOf(section.id)}
           aria-current={section.id === current ? 'location' : undefined}
-          onPointerEnter={(e) => moveBar(bar.current, e.currentTarget)}
-          onFocus={(e) => moveBar(bar.current, e.currentTarget)}
-          onBlur={rest}
+          onPointerEnter={() => setHovered(section.id)}
+          onFocus={() => setHovered(section.id)}
+          onBlur={() => setHovered(null)}
         >
           {t(section.label)}
         </a>
       ))}
-      <span ref={bar} className="site-hd__bar" aria-hidden="true" />
     </nav>
   );
 }

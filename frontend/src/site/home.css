@@ -31,20 +31,18 @@
 .site-hd__nav {
   position: relative;
   display: flex;
-  gap: 24px;
+  gap: 4px;
   font-weight: 500;
   font-size: 15px;
 }
 
 .site-hd__nav a {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   min-height: 44px;
-}
-
-.site-hd__nav a:hover,
-.site-hd__nav a:focus-visible {
-  color: var(--red);
+  padding: 0 16px;
 }
 
 /* The section in the middle of the screen. */
@@ -53,16 +51,41 @@
   font-weight: 700;
 }
 
-/* Slanted bar under the hovered link or the current section (SiteNav.tsx). */
-.site-hd__bar {
+/* Under the pointer the link is a button: white text on the steel plate. */
+.site-hd__nav a.is-hover {
+  color: #fff;
+}
+
+/*
+ * Plate behind the hovered link (a filled button with cut corners, like "Call") or, at rest,
+ * behind the current section (pale). SiteNav.tsx moves it.
+ */
+.site-hd__plate {
+  --cut: 10px;
   position: absolute;
   left: 0;
-  bottom: 4px;
-  height: 3px;
-  background: var(--accent-main);
+  top: 0;
+  height: 44px;
   opacity: 0;
   pointer-events: none;
-  transform-origin: left bottom;
+  background: var(--soft);
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+
+.site-hd__plate[data-mode='hover'] {
+  background: linear-gradient(180deg, var(--accent-2-l) 0%, var(--accent-2) 52%, var(--accent-2-d) 100%);
+}
+
+/* The focus ring sits inside the button. */
+.site-hd__nav a:focus-visible {
+  outline-offset: -2px;
 }
 
 .site-hd {
@@ -607,11 +630,15 @@
       border-color var(--t-fast) var(--ease);
   }
 
-  .site-hd__bar {
+  .site-hd__plate {
     transition:
       transform var(--t-mid) var(--ease),
       width var(--t-mid) var(--ease),
       opacity var(--t-fast) var(--ease);
+  }
+
+  .site-hd__nav a {
+    transition: color var(--t-fast) var(--ease);
   }
 
   /*

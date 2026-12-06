@@ -63,17 +63,23 @@ test.describe('motion', () => {
       .toBeGreaterThan(-5);
   });
 
-  test('the menu bar follows the pointer and marks the section on screen', async ({ page, viewport }) => {
+  test('a menu link turns into a button under the pointer and the current section is marked', async ({
+    page,
+    viewport,
+  }) => {
     test.skip((viewport?.width ?? 0) < 800, 'the menu is hidden on a phone');
     await open(page);
     const nav = page.locator('.site-hd__nav');
-    const bar = nav.locator('.site-hd__bar');
+    const bar = nav.locator('.site-hd__plate');
     const barX = () => bar.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
     const linkX = (name: string) =>
       nav.getByRole('link', { name }).evaluate((el) => (el as HTMLElement).offsetLeft);
 
-    await nav.getByRole('link', { name: site.nav.addresses }).hover();
+    const addresses = nav.getByRole('link', { name: site.nav.addresses });
+    await addresses.hover();
     await expect.poll(barX).toBeCloseTo(await linkX(site.nav.addresses), 0);
+    await expect(bar).toHaveAttribute('data-mode', 'hover');
+    await expect(addresses).toHaveCSS('color', 'rgb(255, 255, 255)');
 
     await page.mouse.move(700, 700);
     await page.locator('#reviews').evaluate((el) => el.scrollIntoView({ block: 'start' }));
@@ -82,6 +88,7 @@ test.describe('motion', () => {
       'location',
     );
     await expect.poll(barX).toBeCloseTo(await linkX(site.nav.reviews), 0);
+    await expect(bar).toHaveAttribute('data-mode', 'rest');
     await expect(page.locator('.site-hd')).toHaveClass(/is-scrolled/);
   });
 
