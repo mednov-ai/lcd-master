@@ -1,0 +1,341 @@
+/*
+ * Эскиз refresh-motion-palette: палитры с тёмно-синим и уровни движения поверх снимка главной (site.css).
+ * Палитра — атрибут data-pal на <html>, движение — data-motion. Ничего из этого ещё нет на сайте.
+ */
+
+/* ---------- Палитры ---------- */
+:root {
+  --ease: cubic-bezier(0.36, 0.02, 0.28, 1);
+  /* «Сейчас»: всё как на сайте. */
+  --acc-main: var(--red);
+  --acc-main-l: var(--red-l);
+  --acc-main-d: var(--red-d);
+  --acc2: var(--ink);
+  --acc2-l: var(--ink-l);
+  --acc2-d: var(--ink-d);
+  --sel: var(--red);
+  --pick: var(--acc2);
+  --link: var(--red);
+  --ring: var(--red);
+}
+
+/* А. Бордо + ночной синий: синий — тёмные кнопки, поле поиска, выбор модели, ссылки. Бордо — «Записаться», цены, отметки. */
+:root[data-pal='a'] {
+  --acc2: #1b2a4a;
+  --acc2-l: #273a63;
+  --acc2-d: #111b31;
+  --sel: #1b2a4a;
+  --link: #24407a;
+  --ring: #5b82c9;
+}
+
+/* Б. Синий главный: синие «Записаться», запись, выбор модели. Бордо — логотип, цены, отметки услуг. */
+:root[data-pal='b'] {
+  --acc-main: #1e3a6e;
+  --acc-main-l: #29498a;
+  --acc-main-d: #142a52;
+  --sel: #1e3a6e;
+  --pick: #1e3a6e;
+  --link: #1e3a6e;
+  --ring: #5b82c9;
+}
+
+/* В. Бордо + стальной: сине-серые тёмные кнопки, поле поиска, итог и холодные подложки. Бордо — как сейчас. */
+:root[data-pal='c'] {
+  --acc2: #2e3f55;
+  --acc2-l: #3b5069;
+  --acc2-d: #202d3e;
+  --soft: #eef1f5;
+  --line: #dde3ea;
+  --ring: #8fa5c2;
+}
+
+.btn {
+  background: linear-gradient(180deg, var(--acc-main-l) 0%, var(--acc-main) 52%, var(--acc-main-d) 100%);
+}
+.btn--dark,
+.book .btn--dark {
+  background: linear-gradient(180deg, var(--acc2-l) 0%, var(--acc2) 52%, var(--acc2-d) 100%);
+}
+.btn--ghost {
+  background: var(--soft);
+}
+.search__field,
+.total,
+.rv-nav button:hover,
+.map__pt .tri,
+.pin span,
+.toast--info {
+  background: var(--acc2);
+}
+.pill.is-on {
+  background: var(--pick);
+}
+.panel {
+  border-color: var(--acc2);
+}
+.models button:hover {
+  border-color: var(--acc2);
+}
+.models button.is-on {
+  background: var(--sel);
+  border-color: var(--sel);
+}
+.book {
+  background: var(--acc-main);
+}
+.panel__change,
+.panel__eyebrow,
+.map__pt a,
+.rv footer a,
+.site-hd__nav a:hover {
+  color: var(--link);
+}
+.search__field:focus-within {
+  box-shadow: inset 0 0 0 3px var(--ring);
+}
+:focus-visible {
+  outline-color: var(--link);
+}
+
+/* ---------- Движение: «живее» и «много» ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Бренды, модели, «Чаще всего чиним»: подъём и кромка цвета при наведении, «нажатие» при касании. */
+  :root:not([data-motion='now']) .pill,
+  :root:not([data-motion='now']) .models button {
+    transition:
+      transform 200ms var(--ease),
+      box-shadow 200ms var(--ease),
+      background-color 200ms var(--ease),
+      color 200ms var(--ease);
+  }
+  :root:not([data-motion='now']) .pill:hover,
+  :root:not([data-motion='now']) .models button:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 -3px 0 var(--acc-main);
+  }
+  :root:not([data-motion='now']) .pill:active,
+  :root:not([data-motion='now']) .models button:active {
+    transform: translateY(0) scale(0.96);
+    transition-duration: 90ms;
+  }
+
+  /* Строки услуг: мягкая подсветка под указателем. */
+  :root:not([data-motion='now']) .svc {
+    transition: background-color 200ms var(--ease);
+  }
+  :root:not([data-motion='now']) .svc:hover {
+    background-color: var(--soft);
+  }
+
+  /* Поле поиска: скошенная рамка дорисовывается слева направо за 0,3 с. */
+  :root:not([data-motion='now']) .search__field {
+    position: relative;
+  }
+  :root:not([data-motion='now']) .search__field:focus-within {
+    box-shadow: none;
+  }
+  :root:not([data-motion='now']) .search__field::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 3px var(--ring);
+    clip-path: inset(0 100% 0 0);
+  }
+  :root:not([data-motion='now']) .search__field:focus-within::after {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 300ms var(--ease);
+  }
+
+  /* Подсказки поиска раскрываются, строки выезжают по очереди. */
+  :root:not([data-motion='now']) .search__list {
+    transform-origin: top;
+    animation: sk-drop 240ms var(--ease) both;
+  }
+  :root:not([data-motion='now']) .search__list li {
+    animation: sk-rise 220ms var(--ease) both;
+  }
+  :root:not([data-motion='now']) .search__list li:nth-child(2) {
+    animation-delay: 35ms;
+  }
+  :root:not([data-motion='now']) .search__list li:nth-child(3) {
+    animation-delay: 70ms;
+  }
+  :root:not([data-motion='now']) .search__list li:nth-child(4) {
+    animation-delay: 105ms;
+  }
+  :root:not([data-motion='now']) .search__list li {
+    transition: background-color 150ms var(--ease), padding-left 150ms var(--ease);
+  }
+  :root:not([data-motion='now']) .search__list li.is-active {
+    padding-left: 24px;
+  }
+
+  /* Вкладки: скошенная черта переезжает к выбранной. */
+  :root:not([data-motion='now']) .sk-tabs__bar {
+    transition:
+      left 300ms var(--ease),
+      width 300ms var(--ease);
+  }
+
+  /* «Много»: главная кнопка сама переливается бликом — проход 0,65 с, пауза около 4 с. */
+  :root[data-motion='lots'] .btn--shimmer:not(:disabled)::after {
+    animation: sk-shimmer 4.65s 1.2s var(--ease) infinite;
+  }
+  :root[data-motion='lots'] .btn--shimmer.is-away::after,
+  :root[data-motion='lots'] .btn--shimmer.is-waiting::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes sk-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.94);
+  }
+}
+@keyframes sk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sk-shimmer {
+  0% {
+    transform: translateX(-110%);
+  }
+  14% {
+    transform: translateX(110%);
+  }
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+/* ---------- Панель эскиза (не часть сайта) ---------- */
+.sk {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 100;
+  width: 300px;
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+  padding: 14px 16px 16px;
+  background: #fff;
+  color: #1d181c;
+  font: 14px/1.4 var(--body);
+  box-shadow:
+    0 18px 50px -14px rgba(0, 0, 0, 0.35),
+    0 0 0 1px #e3e3e6;
+}
+.sk[hidden-body] .sk__body {
+  display: none;
+}
+.sk__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.sk__toggle {
+  min-height: 32px;
+  padding: 0 10px;
+  background: #f3f3f4;
+  font-size: 13px;
+}
+.sk__group {
+  margin-top: 12px;
+}
+.sk__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64656c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.sk__opts {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sk__opts button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  text-align: left;
+  background: #f3f3f4;
+  font-size: 14px;
+}
+.sk__opts button[aria-pressed='true'] {
+  background: #1d181c;
+  color: #fff;
+}
+.sk__sw {
+  display: inline-flex;
+  flex: none;
+}
+.sk__sw i {
+  width: 14px;
+  height: 14px;
+}
+.sk__note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #64656c;
+}
+.sk__contrast {
+  margin-top: 6px;
+  font-size: 12px;
+  display: grid;
+  gap: 2px;
+}
+.sk__contrast b {
+  font-variant-numeric: tabular-nums;
+}
+.sk-tabs {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  border-bottom: 1px solid #e3e3e6;
+}
+.sk-tabs button {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #64656c;
+}
+.sk-tabs button[aria-selected='true'] {
+  color: #1d181c;
+}
+.sk-tabs__bar {
+  position: absolute;
+  bottom: -2px;
+  height: 4px;
+  background: var(--acc-main);
+  transform: skewX(-30deg);
+}
+
+@media (max-width: 640px) {
+  .sk {
+    left: 8px;
+    right: 8px;
+    bottom: 84px;
+    width: auto;
+    max-height: 60vh;
+    overflow: auto;
+  }
+}
+
+/* После отметки услуги блик проходит сразу, даже если кнопка переливается сама. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion='lots'] .btn--shimmer.btn--glint::after {
+    animation: btn-glint 650ms 120ms var(--ease) both;
+  }
+}
