@@ -8,7 +8,7 @@ export function SiteHeader() {
     <header className="site-hd">
       <div className="wrap site-hd__row">
         <a className="site-hd__brand" href={import.meta.env.BASE_URL} aria-label={t('brand.name')}>
-          <Wordmark />
+          <Wordmark height={36} />
         </a>
         <nav className="site-hd__nav" aria-label={t('site.nav.label')}>
           <a href={`#${ANCHORS.prices}`}>{t('site.nav.prices')}</a>

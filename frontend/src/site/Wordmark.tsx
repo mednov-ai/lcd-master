@@ -1,18 +1,12 @@
 import { useId } from 'react';
 import { t } from '../i18n';
 import { LETTERS, Ring } from '../ui/LcdLogo';
-import '../ui/gloss.css';
+import { FLAT, Sheen } from '../ui/Sheen';
 
 /**
  * The main "LCD Master" logo: flat, copied from sketches/logo/lcd-master-full-flat.svg
- * (box 1584 x 280, layers emblem, word-lcd, wordmark). Copy the outlines again if that file changes.
+ * (box 1384 x 280, layers emblem, word-lcd, wordmark). Copy the outlines again if that file changes.
  */
-const FLAT = {
-  ring: '#611213',
-  ink: '#211B1E',
-  master: '#661E1E',
-};
-
 const LCD_PATHS: { d: string; evenOdd?: boolean }[] = [
   { d: 'M0 0 H17 V64 H53 V80 H0 Z' },
   {
@@ -33,15 +27,8 @@ const MASTER_PATHS = [
   'M620 69 L636 53 H715 L731 69 V90 H696 V74 H669 L656 87 V120 H636 L620 104 Z',
 ];
 
-const WIDTH = 1584;
+const WIDTH = 1384;
 const HEIGHT = 280;
-/**
- * The light band waits left of the logo and crosses all of it once on hover (gloss.css moves
- * .gloss__reflection by --travel). Slanted like the LCD triangle.
- */
-const SHEEN_FROM = -620;
-const TRAVEL = WIDTH - SHEEN_FROM;
-
 function Art() {
   return (
     <>
@@ -55,12 +42,12 @@ function Art() {
           <path d={LETTERS.D} />
         </g>
       </g>
-      <g fill={FLAT.ink} transform="translate(281 80) scale(1.5)">
+      <g fill={FLAT.ink} transform="translate(260 80) scale(1.5)">
         {LCD_PATHS.map((part) => (
           <path key={part.d.slice(0, 16)} d={part.d} fillRule={part.evenOdd ? 'evenodd' : undefined} />
         ))}
       </g>
-      <g fill={FLAT.master} transform="translate(619 44) scale(1.3)">
+      <g fill={FLAT.master} transform="translate(583 71) scale(1.075)">
         {MASTER_PATHS.map((d) => (
           <path key={d.slice(0, 16)} d={d} />
         ))}
@@ -84,45 +71,9 @@ export function Wordmark({ height = 40, decorative = true }: { height?: number; 
       aria-hidden={decorative ? true : undefined}
       aria-label={decorative ? undefined : t('brand.name')}
     >
-      <defs>
-        <linearGradient
-          id={`${id}-sheen`}
-          gradientUnits="userSpaceOnUse"
-          x1={SHEEN_FROM}
-          y1="0"
-          x2="0"
-          y2={HEIGHT / 2}
-        >
-          <stop offset=".3" stopColor="#FFFFFF" stopOpacity="0" />
-          <stop offset=".5" stopColor="#FFFFFF" stopOpacity=".42" />
-          <stop offset=".56" stopColor="#FFFFFF" stopOpacity=".7" />
-          <stop offset=".64" stopColor="#FFFFFF" stopOpacity="0" />
-        </linearGradient>
-        <mask
-          id={`${id}-face`}
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width={WIDTH}
-          height={HEIGHT}
-          style={{ maskType: 'alpha' }}
-        >
-          <use href={`#${id}-art`} />
-        </mask>
-      </defs>
-      <g id={`${id}-art`}>
+      <Sheen id={id} width={WIDTH} height={HEIGHT}>
         <Art />
-      </g>
-      <g mask={`url(#${id}-face)`} aria-hidden="true" pointerEvents="none">
-        <rect
-          className="gloss__reflection"
-          x={SHEEN_FROM}
-          width={TRAVEL - SHEEN_FROM}
-          height={HEIGHT}
-          fill={`url(#${id}-sheen)`}
-          style={{ ['--travel' as string]: `${TRAVEL}px` }}
-        />
-      </g>
+      </Sheen>
     </svg>
   );
 }

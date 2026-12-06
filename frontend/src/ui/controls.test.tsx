@@ -80,7 +80,7 @@ describe('LcdLogo', () => {
     expect(container.querySelector('filter, [filter], [mask]')).toBeNull();
   });
 
-  it('two gloss emblems on one page use their own masks and filters', () => {
+  it('two emblems on one page use their own masks', () => {
     const { container } = render(
       <>
         <LcdLogo play="hover" />

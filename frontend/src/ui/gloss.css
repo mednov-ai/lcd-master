@@ -1,4 +1,4 @@
-/* Reflection of the gloss logo (sketches/logo/*-gloss.svg): slides once on hover or press, never by itself. */
+/* Light band over the flat logo (Sheen.tsx): slides once on hover or press, never by itself. */
 .gloss {
   display: block;
   overflow: visible;

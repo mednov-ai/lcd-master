@@ -1,14 +1,14 @@
 import { useId } from 'react';
 import { t } from '../i18n';
-import { EMBLEM, fillOf, GlossDefs, Glossy } from './gloss';
+import { FLAT, Sheen } from './Sheen';
 import './lcd-logo.css';
 
 /**
- * LCD-Master emblem. Paths come from sketches/logo/emblem-gloss.svg (layers ring, L, C, D);
+ * LCD-Master emblem. Paths come from sketches/logo/lcd-master-full-flat.svg (layer emblem: ring, L, C, D);
  * copy them again if the logo changes.
- * - loop: flat emblem with the "fill" animation (L, LC, LCD, then all fade): the loading indicator only;
- * - hover: gloss emblem whose reflection slides once on hover or press;
- * - none: gloss emblem at rest.
+ * - loop: the "fill" animation (L, LC, LCD, then all fade): the loading indicator only;
+ * - hover: flat emblem with a light band crossing it once on hover or press;
+ * - none: flat emblem at rest.
  */
 const RING = 'M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z';
 export const LETTERS = {
@@ -39,7 +39,7 @@ export function Ring() {
 }
 
 export function LcdLogo({ play = 'none', onDark = false, size = 48, label }: LcdLogoProps) {
-  if (play !== 'loop') return <GlossEmblem hover={play === 'hover'} size={size} label={label} />;
+  if (play !== 'loop') return <FlatEmblem hover={play === 'hover'} size={size} label={label} />;
   const classes = ['lcd', 'lcd--animate'];
   if (onDark) classes.push('lcd--on-dark');
   return (
@@ -60,38 +60,31 @@ export function LcdLogo({ play = 'none', onDark = false, size = 48, label }: Lcd
   );
 }
 
-/** The emblem art in the coordinates of emblem-gloss.svg (box 294 x 316). */
-export function EmblemArt({ prefix }: { prefix: string }) {
-  return (
-    <g transform="translate(15 64)">
-      <g fill={fillOf(prefix, 'red-arc')}>
-        <Ring />
-      </g>
-      <g fill={fillOf(prefix, 'ink')}>
-        <path d={LETTERS.L} />
-        <path d={LETTERS.C} />
-        <path d={LETTERS.D} />
-      </g>
-    </g>
-  );
-}
+const EMBLEM_W = 294;
+const EMBLEM_H = 316;
 
-function GlossEmblem({ hover, size, label }: { hover: boolean; size: number | string; label?: string }) {
-  const prefix = `lcd${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+function FlatEmblem({ hover, size, label }: { hover: boolean; size: number | string; label?: string }) {
+  const id = `lcd${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <svg
       className={hover ? 'gloss gloss--hover' : 'gloss'}
       style={{ width: size, height: 'auto' }}
-      viewBox="0 0 294 316"
+      viewBox={`0 0 ${EMBLEM_W} ${EMBLEM_H}`}
       role="img"
       aria-label={label ?? t('brand.name')}
     >
-      <defs>
-        <GlossDefs prefix={prefix} />
-      </defs>
-      <Glossy prefix={prefix} piece={EMBLEM}>
-        <EmblemArt prefix={prefix} />
-      </Glossy>
+      <Sheen id={id} width={EMBLEM_W} height={EMBLEM_H}>
+        <g transform="translate(15 64)">
+          <g fill={FLAT.ring}>
+            <Ring />
+          </g>
+          <g fill={FLAT.ink}>
+            <path d={LETTERS.L} />
+            <path d={LETTERS.C} />
+            <path d={LETTERS.D} />
+          </g>
+        </g>
+      </Sheen>
     </svg>
   );
 }
