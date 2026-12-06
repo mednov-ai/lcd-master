@@ -28,14 +28,6 @@
   min-height: 44px;
 }
 
-.wordmark__lcd {
-  fill: var(--ink);
-}
-
-.wordmark__master {
-  fill: var(--red);
-}
-
 .site-hd__nav {
   display: flex;
   gap: 24px;
@@ -636,7 +628,7 @@
   }
 
   .site-hd__brand .wordmark {
-    height: 18px !important;
+    height: 32px !important;
   }
 
   .hero {

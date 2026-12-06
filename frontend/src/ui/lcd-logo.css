@@ -17,10 +17,8 @@
   fill: var(--lcd-ink);
 }
 
-/* "Fill": L, LC, LCD, then everything fades; 1.8 s cycle. */
-.lcd--animate .lcd__ltr,
-.lcd--hover:hover .lcd__ltr,
-a:hover > .lcd--hover .lcd__ltr {
+/* "Fill": L, LC, LCD, then everything fades; 1.8 s cycle. Loading only. */
+.lcd--animate .lcd__ltr {
   opacity: 0.16;
   animation-duration: 1.8s;
   animation-timing-function: ease-out;
@@ -28,21 +26,15 @@ a:hover > .lcd--hover .lcd__ltr {
   animation-fill-mode: both;
 }
 
-.lcd--animate .lcd__ltr--L,
-.lcd--hover:hover .lcd__ltr--L,
-a:hover > .lcd--hover .lcd__ltr--L {
+.lcd--animate .lcd__ltr--L {
   animation-name: lcd-fill-L;
 }
 
-.lcd--animate .lcd__ltr--C,
-.lcd--hover:hover .lcd__ltr--C,
-a:hover > .lcd--hover .lcd__ltr--C {
+.lcd--animate .lcd__ltr--C {
   animation-name: lcd-fill-C;
 }
 
-.lcd--animate .lcd__ltr--D,
-.lcd--hover:hover .lcd__ltr--D,
-a:hover > .lcd--hover .lcd__ltr--D {
+.lcd--animate .lcd__ltr--D {
   animation-name: lcd-fill-D;
 }
 

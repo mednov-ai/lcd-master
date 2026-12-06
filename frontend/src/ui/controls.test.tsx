@@ -74,4 +74,26 @@ describe('LcdLogo', () => {
     render(<LcdLoader text="Wait" />);
     expect(screen.getByRole('status').textContent).toContain('Wait');
   });
+
+  it('the loader stays flat: no gloss filters on the blinking letters', () => {
+    const { container } = render(<LcdLoader />);
+    expect(container.querySelector('filter, [filter], [mask]')).toBeNull();
+  });
+
+  it('two gloss emblems on one page use their own masks and filters', () => {
+    const { container } = render(
+      <>
+        <LcdLogo play="hover" />
+        <LcdLogo />
+      </>,
+    );
+    const ids = [...container.querySelectorAll('[id]')].map((el) => el.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
+    const refs = [...container.querySelectorAll('[mask], [filter]')].map((el) =>
+      (el.getAttribute('mask') ?? el.getAttribute('filter'))!.replace(/^url\(#(.*)\)$/, '$1'),
+    );
+    for (const ref of refs) expect(ids).toContain(ref);
+    expect(container.querySelectorAll('.gloss--hover')).toHaveLength(1);
+  });
 });

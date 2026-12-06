@@ -3,7 +3,8 @@ import { useParams } from 'react-router';
 import { api, ApiError, unwrap } from '../api/client';
 import { useQuery } from '../api/hooks';
 import { t } from '../i18n';
-import { LcdLoader, LcdLogo } from '../ui/LcdLogo';
+import { Wordmark } from '../site/Wordmark';
+import { LcdLoader } from '../ui/LcdLogo';
 import { TrackOrder, type TrackView } from './TrackOrder';
 import './track.css';
 
@@ -31,9 +32,8 @@ function Header() {
   return (
     <header className="trk-hd">
       <div className="wrap trk-hd__row">
-        <a className="trk-hd__brand" href={import.meta.env.BASE_URL}>
-          <LcdLogo play="hover" size={36} />
-          <span className="disp">{t('brand.name')}</span>
+        <a className="trk-hd__brand" href={import.meta.env.BASE_URL} aria-label={t('brand.name')}>
+          <Wordmark height={30} />
         </a>
         <a className="trk-hd__phone" href={t('site.phoneHref')}>
           {t('site.phone')}
