@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 import ru from '../../src/i18n/ru.json' with { type: 'json' };
-import { call, employee, openAs, signIn, unique, type Account } from './helpers';
+import { admin, call, employee, openAs, signIn, unique, type Account } from './helpers';
 
 const p = ru.admin.prices;
 const rub = (sum: number) => ru.track.rub.replace('{sum}', new Intl.NumberFormat('ru-RU').format(sum));
@@ -26,7 +26,9 @@ async function adminApi(baseURL: string, account: Account): Promise<APIRequestCo
 
 /** A brand of its own with one model, so tests never touch the seeded catalog. */
 async function brandWithModel(api: APIRequestContext): Promise<Created> {
-  const brand = await call<{ id: string }>(api, 'POST', 'api/v1/admin/brands', { name: unique('Brand') });
+  const brandName = unique('Brand');
+  created.push(brandName);
+  const brand = await call<{ id: string }>(api, 'POST', 'api/v1/admin/brands', { name: brandName });
   const name = unique('Phone');
   const model = await call<{ id: string; slug: string }>(api, 'POST', 'api/v1/admin/models', {
     brandId: brand.id,
@@ -34,6 +36,45 @@ async function brandWithModel(api: APIRequestContext): Promise<Created> {
   });
   return { brandId: brand.id, modelId: model.id, slug: model.slug, name };
 }
+
+interface Named {
+  id: string;
+  name: string;
+  sort: number;
+  version: number;
+}
+
+/**
+ * Hides a test brand and its models: models cannot be deleted, and hidden ones never reach the site,
+ * so the local catalog keeps looking like the real one after the run.
+ */
+async function hideBrand(api: APIRequestContext, brandId: string): Promise<void> {
+  const models = await call<(Named & { brandId: string; aliases: string[] })[]>(
+    api,
+    'GET',
+    `api/v1/admin/models?brandId=${brandId}`,
+  );
+  for (const m of models) {
+    await call(api, 'PUT', `api/v1/admin/models/${m.id}`, { ...m, visible: false });
+  }
+  const brands = await call<Named[]>(api, 'GET', 'api/v1/admin/brands');
+  const brand = brands.find((b) => b.id === brandId)!;
+  await call(api, 'PUT', `api/v1/admin/brands/${brandId}`, { ...brand, visible: false });
+}
+
+/** Names of the brands the current test created; hidden after it, also when it fails. */
+const created: string[] = [];
+
+test.afterEach(async ({ baseURL }) => {
+  if (created.length === 0) return;
+  const api = await adminApi(baseURL!, admin());
+  const brands = await call<Named[]>(api, 'GET', 'api/v1/admin/brands');
+  for (const name of created.splice(0)) {
+    const brand = brands.find((b) => b.name === name);
+    if (brand) await hideBrand(api, brand.id);
+  }
+  await api.dispose();
+});
 
 const priceField = (page: Page, service: string) => page.getByLabel(`${service}: ${p.price}`);
 
@@ -47,6 +88,7 @@ test.describe('prices section', () => {
     const boss = await employee(baseURL!, ['ADMIN']);
     await openAs(page, boss, 'admin/prices');
     const brandName = unique('Brand');
+    created.push(brandName);
     const brandForm = page.locator('details', { hasText: p.addBrand });
     await brandForm.locator('summary').click();
     await brandForm.getByLabel(p.name).fill(brandName);
