@@ -1,0 +1,135 @@
+import type { Page, Route } from '@playwright/test';
+import ru from '../src/i18n/ru.json' with { type: 'json' };
+
+export const site = ru.site;
+
+/** "4 500 rub" as the page writes it. */
+export const rub = (sum: number) => ru.track.rub.replace('{sum}', new Intl.NumberFormat('ru-RU').format(sum));
+
+const brands = [
+  { id: 'apple', name: 'Apple' },
+  { id: 'samsung', name: 'Samsung' },
+  { id: 'xiaomi', name: 'Xiaomi' },
+];
+
+const model = (slug: string, name: string, brandId: string) => ({
+  id: slug,
+  slug,
+  name,
+  brandId,
+  aliases: [],
+});
+
+export const catalog = {
+  brands,
+  models: [
+    model('apple-iphone-13', 'iPhone 13', 'apple'),
+    model('apple-iphone-13-pro', 'iPhone 13 Pro', 'apple'),
+    model('apple-iphone-13-pro-max', 'iPhone 13 Pro Max', 'apple'),
+    model('samsung-galaxy-a55', 'Galaxy A55', 'samsung'),
+    model('xiaomi-redmi-note-13', 'Redmi Note 13', 'xiaomi'),
+  ],
+  favorites: ['samsung-galaxy-a55', 'apple-iphone-13'],
+};
+
+const service = (serviceId: string, name: string, priceRub: number | null, demo = false) => ({
+  serviceId,
+  name,
+  priceRub,
+  duration: null,
+  demo,
+});
+
+export function prices(slug: string, demo = false) {
+  const found = catalog.models.find((m) => m.slug === slug);
+  return {
+    slug,
+    name: found?.name ?? slug,
+    brand: brands.find((b) => b.id === found?.brandId)?.name ?? '',
+    demo,
+    services: [
+      service('screen', 'Screen', 3000),
+      service('battery', 'Battery', 1500, demo),
+      service('glass', 'Back glass', null),
+    ],
+  };
+}
+
+export const reviews = {
+  sources: [
+    {
+      orgId: '7858604854',
+      rating: 5,
+      reviewsCount: 349,
+      ratingsCount: 389,
+      url: 'https://yandex.ru/maps/org/a',
+      updatedAt: null,
+    },
+    {
+      orgId: '160362000865',
+      rating: 5,
+      reviewsCount: 115,
+      ratingsCount: 127,
+      url: 'https://yandex.ru/maps/org/b',
+      updatedAt: null,
+    },
+  ],
+  reviews: [
+    {
+      id: 'r1',
+      orgId: '7858604854',
+      author: 'Yuri M.',
+      date: '2026-11-19',
+      text: 'Changed the glass in four hours.',
+    },
+    {
+      id: 'r2',
+      orgId: '160362000865',
+      author: 'Anna',
+      date: '2026-07-30',
+      text: 'Picked a charger quickly.',
+    },
+  ],
+};
+
+export interface Stubs {
+  requests: unknown[];
+  /** Answer of POST /requests: status and body. */
+  requestAnswer: { status: number; json: unknown };
+  /** Delay of the prices answer, ms. */
+  pricesDelay: number;
+  demo: boolean;
+  mapsKey: string | null;
+}
+
+const ok = (route: Route, json: unknown) => route.fulfill({ json });
+
+/** The preview build has no backend: every API answer of the public page comes from here. */
+export async function stubSite(page: Page, options: Partial<Stubs> = {}): Promise<Stubs> {
+  const stubs: Stubs = {
+    requests: [],
+    requestAnswer: { status: 201, json: { id: 'req-1', message: 'Accepted' } },
+    pricesDelay: 0,
+    demo: false,
+    mapsKey: null,
+    ...options,
+  };
+  await page.route('**/api/v1/catalog', (route) => ok(route, catalog));
+  await page.route('**/api/v1/reviews', (route) => ok(route, reviews));
+  await page.route('**/api/v1/site-config', (route) =>
+    ok(route, { yandexMapsKey: stubs.mapsKey, telegramBot: null, publicUrl: null }),
+  );
+  await page.route('**/api/v1/models/*/prices', async (route) => {
+    const slug = new URL(route.request().url()).pathname.split('/').at(-2) ?? '';
+    if (stubs.pricesDelay > 0) await new Promise((done) => setTimeout(done, stubs.pricesDelay));
+    await ok(route, prices(slug, stubs.demo));
+  });
+  await page.route('**/api/v1/requests', (route) => {
+    stubs.requests.push(route.request().postDataJSON());
+    return route.fulfill(stubs.requestAnswer);
+  });
+  // The map widget and fonts are outside the test: answer them empty and fast.
+  await page.route('https://yandex.ru/map-widget/**', (route) => route.fulfill({ body: '<html></html>' }));
+  await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ body: '' }));
+  return stubs;
+}

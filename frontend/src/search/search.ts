@@ -1,3 +1,4 @@
+import lookalikes from './lookalikes.json';
 import synonyms from './synonyms.json';
 
 /** A model the search can find: its name, brand and the aliases set in the admin. */
@@ -15,6 +16,21 @@ export interface SearchBrand {
 }
 
 const SYNONYMS: Record<string, string> = synonyms;
+const LOOKALIKES: Record<string, string> = lookalikes;
+
+/** Short Russian words are read as model codes: "a55" typed with the Russian "a". */
+const LOOKALIKE_MAX_LENGTH = 3;
+
+function asLatin(part: string): string {
+  if (part.length > LOOKALIKE_MAX_LENGTH) return part;
+  let result = '';
+  for (const letter of part) {
+    const latin = LOOKALIKES[letter];
+    if (latin === undefined) return part;
+    result += latin;
+  }
+  return result;
+}
 
 /** Best matches shown under the field. */
 export const SEARCH_LIMIT = 8;
@@ -33,10 +49,10 @@ const TYPO = 1;
 export function words(text: string): string[] {
   const lower = text.toLowerCase().replaceAll('\u0451', '\u0435');
   const parts = lower.match(/\p{L}+|\d+/gu) ?? [];
-  return parts.map((part) => SYNONYMS[part] ?? part);
+  return parts.map((part) => SYNONYMS[part] ?? asLatin(part));
 }
 
-/** Levenshtein distance not larger than one: one letter added, removed or replaced. */
+/** Damerau-Levenshtein distance not larger than one: one letter added, removed, replaced, or two neighbours swapped. */
 function oneEditApart(a: string, b: string): boolean {
   if (Math.abs(a.length - b.length) > 1) return false;
   let i = 0;
@@ -50,7 +66,11 @@ function oneEditApart(a: string, b: string): boolean {
     }
     edits++;
     if (edits > 1) return false;
-    if (a.length > b.length) i++;
+    const swapped = a.length === b.length && a[i] === b[j + 1] && a[i + 1] === b[j];
+    if (swapped) {
+      i += 2;
+      j += 2;
+    } else if (a.length > b.length) i++;
     else if (b.length > a.length) j++;
     else {
       i++;

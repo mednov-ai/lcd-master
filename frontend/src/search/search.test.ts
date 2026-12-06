@@ -17,6 +17,7 @@ const models = [
   model('i13pm', 'iPhone 13 Pro Max', 'a'),
   model('rn13', 'Redmi Note 13', 'x'),
   model('a54', 'Galaxy A54', 's', ['SM-A546']),
+  model('a55', 'Galaxy A55', 's'),
 ];
 
 const names = (text: string) => searchModels(text, models, brands).map((m) => m.id);
@@ -35,7 +36,14 @@ describe('model search', () => {
 
   it('forgives one wrong letter in a long word and finds aliases', () => {
     expect(names('galaxi a54')).toEqual(['a54']);
+    expect(names('iphnoe 13')[0]).toBe('i13');
     expect(names('sm-a546')).toEqual(['a54']);
+  });
+
+  it('reads a Russian letter that looks like a Latin one inside a model code', () => {
+    // "samsung a55" typed with the Russian "a" and the Russian brand word
+    expect(names('\u0441\u0430\u043c\u0441\u0443\u043d\u0433 \u043055')).toEqual(['a55']);
+    expect(names('\u043055')).toEqual(['a55']);
   });
 
   it('gives nothing for an empty query or unknown words', () => {
