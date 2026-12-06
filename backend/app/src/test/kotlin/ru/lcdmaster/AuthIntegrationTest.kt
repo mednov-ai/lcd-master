@@ -1,5 +1,8 @@
 package ru.lcdmaster
 
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.assertThrows
+import ru.lcdmaster.common.entity.StaffRole
 import io.mockk.every
 import io.mockk.mockk
 import java.nio.file.Files
@@ -66,6 +69,27 @@ class AuthIntegrationTest : IntegrationTest() {
         assertEquals(hash, accounts.findByUsernameIgnoreCase("boss")!!.passwordHash)
         assertFalse(output.all.contains("First-password-1"))
         assertFalse(output.all.contains("Second-password-2"))
+    }
+
+    @Test
+    fun `bootstrap gives the listed roles and never an admin without ADMIN`() {
+        val file = Files.createTempFile("pw", ".txt")
+        Files.writeString(file, "All-roles-pass-1\n")
+        val context = mockk<ConfigurableApplicationContext>()
+        every { context.environment } returns MockEnvironment()
+            .withProperty("lcd.bootstrap-admin", "allroles")
+            .withProperty("lcd.bootstrap-password-file", file.toString())
+            .withProperty("lcd.bootstrap-roles", "ADMIN, MASTER,SELLER")
+            .withProperty("lcd.bootstrap-exit", "false")
+        BootstrapAdminRunner(bootstrapper, context).run(mockk<ApplicationArguments>())
+        assertEquals(
+            setOf(StaffRole.ADMIN, StaffRole.MASTER, StaffRole.SELLER),
+            accounts.findByUsernameIgnoreCase("allroles")!!.roles.toSet(),
+        )
+        assertThrows<IllegalArgumentException> {
+            bootstrapper.bootstrap("nobody", file, setOf(StaffRole.SELLER))
+        }
+        assertNull(accounts.findByUsernameIgnoreCase("nobody"))
     }
 
     @Test

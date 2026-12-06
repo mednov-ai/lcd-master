@@ -24,3 +24,6 @@ frontend/.vite/
 *.key
 secrets/
 deploy/reports/private/
+
+# Local credentials (never in Git)
+creds/

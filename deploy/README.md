@@ -30,7 +30,9 @@
    sudo -u lcd /opt/lcd/jre/bin/java -jar /opt/lcd/current/lcd.jar --spring.main.web-application-type=none \
      --lcd.bootstrap-admin=<логин> --lcd.bootstrap-password-file=<файл>
    ```
-   Переменные окружения для этой команды берутся из `/etc/lcd/lcd.env` (как в `telegram-webhook.sh`).
+   Переменные окружения для этой команды берутся из `/etc/lcd/lcd.env` (как в `telegram-webhook.sh`). Роли — `--lcd.bootstrap-roles=ADMIN,MASTER,SELLER` (по умолчанию только `ADMIN`, без `ADMIN` команда не сработает). Существующую учётную запись команда не меняет.
+
+   Удалить сотрудника в админке нельзя, только отключить. Последнего активного администратора нельзя ни отключить, ни лишить роли `ADMIN`.
 
 ## Обычная выкладка
 
