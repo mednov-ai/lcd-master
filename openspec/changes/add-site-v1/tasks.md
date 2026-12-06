@@ -14,12 +14,14 @@
 
   Проверка: приложение стартует на локальном PostgreSQL 16, `/lcd/actuator/health` отвечает UP.
 - [x] 1.4 Добавить проверку архитектуры: тест или правило сборки запрещает `nativeQuery = true` и `createNativeQuery` в исходниках, а модулям — зависимости, не объявленные в `build.gradle.kts`. Проверка: тест падает на намеренно добавленном native-запросе.
-- [ ] 1.5 Создать `frontend/`:
+- [x] 1.5 Создать `frontend/`:
+  _Сделано в `add-repair-orders` (05.12.2026)._
   - React + TypeScript + Vite с `base: '/lcd/'`, React Router, Vitest, Playwright, Prettier;
   - точные версии без `^`.
 
   Проверка: `npm run build`, `npm test` проходят.
-- [ ] 1.6 Описать локальный запуск без Docker в README с командами для PostgreSQL 16 и профиля `dev` (springdoc). Проверка: по README поднимаются backend и frontend, frontend dev-сервер проксирует `/lcd/api`.
+- [x] 1.6 Описать локальный запуск без Docker в README с командами для PostgreSQL 16 и профиля `dev` (springdoc). Проверка: по README поднимаются backend и frontend, frontend dev-сервер проксирует `/lcd/api`.
+  _Сделано в `add-repair-orders`: README, прокси `/lcd/api` в `vite.config.ts`._
 
 - [x] 1.7 Разложить код модулей по пакетам `controller/`, `service/`, `dto/`, `config/`, `entity/`, `repo/`; общие DTO (ошибка API, снимок цен) вынести в модуль `dto`. Проверка: тест архитектуры проверяет раскладку и зависимости.
 - [x] 1.8 Перевести все тексты и ошибки backend на коды: `messages.properties` + провайдер сообщений, исключения несут только код и аргументы. Проверка: тест — у каждого кода из исходников есть текст в `messages.properties`.
@@ -86,7 +88,8 @@
 
 ## 5. Публичная страница (frontend)
 
-- [ ] 5.1 Сгенерировать типы API из OpenAPI (`openapi-typescript`) и сделать клиент `/lcd/api/v1`. Проверка: `npm run typecheck`.
+- [x] 5.1 Сгенерировать типы API из OpenAPI (`openapi-typescript`) и сделать клиент `/lcd/api/v1`. Проверка: `npm run typecheck`.
+  _Сделано в `add-repair-orders`: `src/api/client.ts`, `schema.d.ts`._
 - [ ] 5.2 Перенести из эскиза стили и шапку:
   - шрифты Russo One и Golos Text, цвета логотипа, срезанные углы;
   - компоненты `LcdLogo`/`LcdLoader` из `sketches/logo-animation/react/`.
@@ -111,29 +114,35 @@
 
 ## 6. Админка (frontend)
 
-- [ ] 6.1 Сделать ленивый маршрут `/lcd/admin`: вход по паролю, затем ключ (WebAuthn в браузере), выход, предложение добавить ключ. Проверка: Playwright с виртуальным WebAuthn-ключом Chromium; чанк админки не грузится на публичной странице.
+- [x] 6.1 Сделать ленивый маршрут `/lcd/admin`: вход по паролю, затем ключ (WebAuthn в браузере), выход, предложение добавить ключ. Проверка: Playwright с виртуальным WebAuthn-ключом Chromium; чанк админки не грузится на публичной странице.
+  _Сделано в `add-repair-orders`: `tests/admin/auth.spec.ts`, `tests/parts.spec.ts` (чанк админки)._
 - [ ] 6.2 Сделать страницы брендов, моделей (с названиями для поиска) и услуг. Проверка: Playwright — созданная модель находится поиском на сайте.
 - [ ] 6.3 Сделать страницу тарифов модели: таблица услуг с ценой, сроком, признаком демо, одно сохранение, сообщение о конфликте. Проверка: Playwright, включая конфликт из второй вкладки.
 - [ ] 6.4 Сделать настройку «Чаще всего чиним»: добавление, порядок, удаление, предел 12. Проверка: Playwright — порядок на сайте совпадает.
 - [ ] 6.5 Сделать список заявок с фильтром и сменой статуса, а также баннер «осталось N демо-цен». Проверка: Playwright.
-- [ ] 6.6 Сделать раздел «Безопасность»: ключи, смена пароля. Проверка: Playwright с виртуальным ключом.
+- [x] 6.6 Сделать раздел «Безопасность»: ключи, смена пароля. Проверка: Playwright с виртуальным ключом.
+  _Сделано в `add-repair-orders`: `tests/admin/auth.spec.ts` (ключ из «Безопасности», смена пароля)._
 
 ## 7. Выкладка на play-and-say.ru/lcd
 
-- [ ] 7.1 Подготовить `deploy/`:
+- [x] 7.1 Подготовить `deploy/`:
+  _Сделано в `add-repair-orders` (05.12.2026), см. `deploy/` и `deploy/reports/2026-12-05-repair-orders.md`. `MaxMetaspaceSize` поднят до 192m._
   - `lcd.service` (пользователь `lcd`, `127.0.0.1:8090`, `-Xmx256m`, SerialGC);
   - пример `lcd.env` без секретов;
   - новый `lcd-preview.conf` (статика SPA, `/lcd/api/`, noindex, HSTS);
   - `publish.sh` с атомарным переключением `current` и откатом при неудачном health.
 
   Проверка: `shellcheck`, `nginx -t` на сервере.
-- [ ] 7.2 На сервере:
+- [x] 7.2 На сервере:
+  _Сделано 05.12.2026: Temurin 25 в `/opt/lcd/jre`, Java 21 не тронута._
   - через постоянное SSH-соединение поставить JRE 25 (пакет Ubuntu или Temurin в `/opt/lcd/jre`), не меняя Java 21;
   - создать пользователя `lcd`, базу и роль `lcd`, `/etc/lcd/lcd.env` (0600).
 
   Проверка: `java -version` для службы, `psql` входит ролью `lcd`, `systemctl is-active repairdevice` — active.
-- [ ] 7.3 Сохранить текущие `/var/www/lcd/` и `lcd-preview.conf`, выложить релиз, запустить службу, создать первого админа из файла пароля. Проверка: health UP, RSS процесса и `free -m` записаны в отчёт.
-- [ ] 7.4 Переключить nginx на новый `lcd-preview.conf`. Проверка:
+- [x] 7.3 Сохранить текущие `/var/www/lcd/` и `lcd-preview.conf`, выложить релиз, запустить службу, создать первого админа из файла пароля. Проверка: health UP, RSS процесса и `free -m` записаны в отчёт.
+  _Сделано 05.12.2026, отчёт `deploy/reports/2026-12-05-repair-orders.md`._
+- [x] 7.4 Переключить nginx на новый `lcd-preview.conf`. Проверка:
+  _Сделано 05.12.2026. Главная `/lcd/` временно отдаёт эскиз, пока не перенесена в React (5.x)._
   - `nginx -t`, reload;
   - `/lcd/`, `/lcd/api/v1/catalog`, `/`, `/repair_demo/` отвечают 200;
   - `X-Robots-Tag: noindex` на `/lcd/`.
