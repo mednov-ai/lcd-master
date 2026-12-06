@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
-import { t } from '../i18n';
 import { LcdLoader } from '../ui/LcdLogo';
 import { useDelayed } from '../ui/useDelayed';
 import { AuthProvider, useAuth } from './auth/auth';
@@ -15,16 +14,11 @@ import { RequestsPage } from './requests/RequestsPage';
 import { StaffPage } from './staff/StaffPage';
 import { SecurityPage } from './security/SecurityPage';
 import { ReceiptPage } from './receipt/ReceiptPage';
+import { CatalogPage } from './prices/CatalogPage';
+import { ServicesPage } from './prices/ServicesPage';
+import { FavoritesPage } from './prices/FavoritesPage';
+import { TariffsPage } from './prices/TariffsPage';
 import './admin.css';
-
-function PricesPage() {
-  return (
-    <section className="adm-page">
-      <h1 className="disp adm-title">{t('admin.menu.prices')}</h1>
-      <p className="stub">{t('admin.prices.stub')}</p>
-    </section>
-  );
-}
 
 function guarded(path: string, page: ReactNode) {
   return <RequireRole roles={sectionRoles(path)}>{page}</RequireRole>;
@@ -45,7 +39,10 @@ function Gate() {
         <Route path="orders/new" element={guarded('orders/new', <NewOrderPage />)} />
         <Route path="orders/:id" element={<OrderPage />} />
         <Route path="requests" element={guarded('requests', <RequestsPage />)} />
-        <Route path="prices" element={<PricesPage />} />
+        <Route path="prices" element={<CatalogPage />} />
+        <Route path="prices/services" element={<ServicesPage />} />
+        <Route path="prices/favorites" element={<FavoritesPage />} />
+        <Route path="prices/models/:id" element={<TariffsPage />} />
         <Route path="staff" element={guarded('staff', <StaffPage />)} />
         <Route path="security" element={<SecurityPage />} />
         <Route path="*" element={<OrdersPage />} />

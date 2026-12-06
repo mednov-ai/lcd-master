@@ -25,7 +25,12 @@ export function Shell() {
           </NavLink>
           <nav className="adm-nav" aria-label={t('admin.title')}>
             {sections.map((section) => (
-              <NavLink key={section.path} className="adm-nav__item" to={link(section.path)} end>
+              <NavLink
+                key={section.path}
+                className="adm-nav__item"
+                to={link(section.path)}
+                end={!section.path.startsWith('prices')}
+              >
                 {t(section.label)}
               </NavLink>
             ))}

@@ -1,0 +1,163 @@
+import { useState, type ReactNode } from 'react';
+import { useSubmit } from '../../api/hooks';
+import { t } from '../../i18n';
+import { Button } from '../../ui/Button';
+import { useToast } from '../../ui/Toast';
+import { HiddenChip, useCanEdit } from './common';
+import { EMPTY_NAMED, NamedForm, sortOf, type NamedValues } from './NamedForm';
+
+/** A brand or a service as the admin API returns it. */
+export interface NamedItem {
+  id: string;
+  name: string;
+  sort: number;
+  visible: boolean;
+  version: number;
+}
+
+export interface NamedBody {
+  name: string;
+  sort: number;
+  visible: boolean;
+  version?: number;
+}
+
+export interface NamedApi {
+  create: (body: NamedBody) => Promise<unknown>;
+  update: (id: string, body: NamedBody) => Promise<unknown>;
+  remove: (id: string) => Promise<unknown>;
+}
+
+const bodyOf = (values: NamedValues): NamedBody => ({
+  name: values.name,
+  sort: sortOf(values),
+  visible: values.visible,
+});
+
+const valuesOf = (item: NamedItem): NamedValues => ({
+  name: item.name,
+  sort: String(item.sort),
+  visible: item.visible,
+  aliases: '',
+});
+
+interface RowProps {
+  item: NamedItem;
+  nameLabel: string;
+  calls: NamedApi;
+  /** What the row shows: a plain name or a link that selects the item. */
+  main: ReactNode;
+  onChanged: () => void;
+}
+
+function NamedRow({ item, nameLabel, calls, main, onChanged }: RowProps) {
+  const canEdit = useCanEdit();
+  const { showMessage } = useToast();
+  const submit = useSubmit();
+  const [editing, setEditing] = useState(false);
+
+  async function save(values: NamedValues) {
+    const saved = await submit.run(() => calls.update(item.id, { ...bodyOf(values), version: item.version }));
+    if (saved === undefined) return;
+    showMessage(t('admin.prices.saved'));
+    setEditing(false);
+    onChanged();
+  }
+
+  async function remove() {
+    const done = await submit.run(async () => {
+      await calls.remove(item.id);
+      return true;
+    });
+    if (!done) return;
+    showMessage(t('admin.prices.deleted'));
+    onChanged();
+  }
+
+  return (
+    <li className="adm-list__row">
+      <span className="adm-list__main">{main}</span>
+      <span className="adm-list__side">
+        <HiddenChip hidden={!item.visible} />
+        {canEdit && !editing && (
+          <Button
+            variant="ghost"
+            aria-label={`${t('admin.prices.edit')}: ${item.name}`}
+            onClick={() => setEditing(true)}
+          >
+            {t('admin.prices.edit')}
+          </Button>
+        )}
+      </span>
+      {editing && (
+        <div className="adm-list__sub">
+          <NamedForm
+            initial={valuesOf(item)}
+            nameLabel={nameLabel}
+            submitLabel={t('admin.prices.save')}
+            submit={submit}
+            onSave={(values) => void save(values)}
+            onCancel={() => setEditing(false)}
+            onDelete={() => void remove()}
+          />
+        </div>
+      )}
+    </li>
+  );
+}
+
+interface ListProps {
+  items: NamedItem[];
+  nameLabel: string;
+  addLabel: string;
+  calls: NamedApi;
+  renderMain?: (item: NamedItem) => ReactNode;
+  onChanged: () => void;
+}
+
+/** Rows with inline editing and, for an administrator, the form that adds one more. */
+export function NamedList({ items, nameLabel, addLabel, calls, renderMain, onChanged }: ListProps) {
+  const canEdit = useCanEdit();
+  const { showMessage } = useToast();
+  const submit = useSubmit();
+  // A new key empties the add form after a save.
+  const [formKey, setFormKey] = useState(0);
+
+  async function create(values: NamedValues) {
+    const created = await submit.run(() => calls.create(bodyOf(values)));
+    if (created === undefined) return;
+    showMessage(t('admin.prices.created'));
+    setFormKey((n) => n + 1);
+    onChanged();
+  }
+
+  return (
+    <>
+      <ul className="adm-list">
+        {items.map((item) => (
+          <NamedRow
+            key={`${item.id}-${item.version}`}
+            item={item}
+            nameLabel={nameLabel}
+            calls={calls}
+            main={renderMain ? renderMain(item) : item.name}
+            onChanged={onChanged}
+          />
+        ))}
+      </ul>
+      {canEdit && (
+        <details className="adm-adder">
+          <summary className="btn btn--ghost cut">{addLabel}</summary>
+          <NamedForm
+            key={formKey}
+            initial={EMPTY_NAMED}
+            nameLabel={nameLabel}
+            submitLabel={addLabel}
+            submit={submit}
+            onSave={(values) => void create(values)}
+          />
+        </details>
+      )}
+    </>
+  );
+}

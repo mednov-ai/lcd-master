@@ -1,0 +1,191 @@
+import {
+  expect,
+  request as playwrightRequest,
+  test,
+  type APIRequestContext,
+  type Page,
+} from '@playwright/test';
+import ru from '../../src/i18n/ru.json' with { type: 'json' };
+import { call, employee, openAs, signIn, unique, type Account } from './helpers';
+
+const p = ru.admin.prices;
+const rub = (sum: number) => ru.track.rub.replace('{sum}', new Intl.NumberFormat('ru-RU').format(sum));
+
+interface Created {
+  brandId: string;
+  modelId: string;
+  slug: string;
+  name: string;
+}
+
+async function adminApi(baseURL: string, account: Account): Promise<APIRequestContext> {
+  const api = await playwrightRequest.newContext({ baseURL });
+  await signIn(api, account);
+  return api;
+}
+
+/** A brand of its own with one model, so tests never touch the seeded catalog. */
+async function brandWithModel(api: APIRequestContext): Promise<Created> {
+  const brand = await call<{ id: string }>(api, 'POST', 'api/v1/admin/brands', { name: unique('Brand') });
+  const name = unique('Phone');
+  const model = await call<{ id: string; slug: string }>(api, 'POST', 'api/v1/admin/models', {
+    brandId: brand.id,
+    name,
+  });
+  return { brandId: brand.id, modelId: model.id, slug: model.slug, name };
+}
+
+const priceField = (page: Page, service: string) => page.getByLabel(`${service}: ${p.price}`);
+
+test.describe('prices section', () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 800, 'one path is enough');
+
+  test('a model added with a search name is found by it on the site; a repeated brand is refused', async ({
+    page,
+    baseURL,
+  }) => {
+    const boss = await employee(baseURL!, ['ADMIN']);
+    await openAs(page, boss, 'admin/prices');
+    const brandName = unique('Brand');
+    const brandForm = page.locator('details', { hasText: p.addBrand });
+    await brandForm.locator('summary').click();
+    await brandForm.getByLabel(p.name).fill(brandName);
+    await brandForm.getByRole('button', { name: p.addBrand }).click();
+    await page.getByRole('link', { name: brandName }).click();
+    await expect(page.getByRole('heading', { name: p.models.replace('{brand}', brandName) })).toBeVisible();
+
+    const modelName = unique('Phone');
+    const alias = unique('zz').replace('-', '');
+    const modelForm = page.locator('details', { hasText: p.addModel });
+    await modelForm.locator('summary').click();
+    await modelForm.getByLabel(p.name).fill(modelName);
+    await modelForm.getByLabel(p.aliases).fill(alias);
+    await modelForm.getByRole('button', { name: p.addModel }).click();
+    await expect(page.getByRole('link', { name: modelName })).toBeVisible();
+
+    await brandForm.getByLabel(p.name).fill(brandName.toLowerCase());
+    await brandForm.getByRole('button', { name: p.addBrand }).click();
+    await expect(page.getByRole('alert').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: brandName, exact: true })).toHaveCount(1);
+
+    await page.goto('./');
+    await page.getByRole('combobox', { name: ru.site.search.label }).fill(alias);
+    await expect(page.getByRole('option', { name: new RegExp(modelName) })).toBeVisible();
+  });
+
+  test('a saved price shows on the site without the demo mark; text is refused at the field', async ({
+    page,
+    baseURL,
+  }) => {
+    const boss = await employee(baseURL!, ['ADMIN']);
+    const api = await adminApi(baseURL!, boss);
+    const model = await brandWithModel(api);
+    await openAs(page, boss, `admin/prices/models/${model.modelId}`);
+    const first = page.locator('.adm-tariff__name').first();
+    const service = (await first.textContent()) ?? '';
+
+    await priceField(page, service).fill('abc');
+    await expect(page.getByText(p.priceBad)).toBeVisible();
+    await expect(page.getByRole('button', { name: p.saveAll })).toBeDisabled();
+
+    await priceField(page, service).fill('4 990');
+    await page.getByLabel(`${service}: ${p.demo}`).check();
+    await page.getByLabel(`${service}: ${p.demo}`).uncheck();
+    await page.getByRole('button', { name: p.saveAll }).click();
+    await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
+    await expect(priceField(page, service)).toHaveValue('4990');
+
+    await page.goto(`./?model=${model.slug}`);
+    const row = page.getByRole('checkbox', { name: new RegExp(`^${service},`) });
+    await expect(row).toContainText(rub(4990));
+    await expect(page.getByText(ru.site.panel.demo)).toHaveCount(0);
+    await api.dispose();
+  });
+
+  test('a save after a change in another tab is refused and keeps the other change', async ({
+    page,
+    baseURL,
+  }) => {
+    const boss = await employee(baseURL!, ['ADMIN']);
+    const api = await adminApi(baseURL!, boss);
+    const model = await brandWithModel(api);
+    const path = `admin/prices/models/${model.modelId}`;
+    await openAs(page, boss, path);
+    const second = await page.context().newPage();
+    await second.goto(path);
+    const service = (await page.locator('.adm-tariff__name').first().textContent()) ?? '';
+
+    await priceField(page, service).fill('1000');
+    await page.getByRole('button', { name: p.saveAll }).click();
+    await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
+
+    await priceField(second, service).fill('2000');
+    await second.getByRole('button', { name: p.saveAll }).click();
+    await expect(second.getByText(p.staleText)).toBeVisible();
+    await second.getByRole('button', { name: p.refresh }).click();
+    await expect(priceField(second, service)).toHaveValue('1000');
+    await second.close();
+    await api.dispose();
+  });
+
+  test('"most repaired": order on the site follows the setting, the 13th model is refused', async ({
+    page,
+    baseURL,
+  }) => {
+    const boss = await employee(baseURL!, ['ADMIN']);
+    const api = await adminApi(baseURL!, boss);
+    const before = await call<{ modelId: string }[]>(api, 'GET', 'api/v1/admin/favorites');
+    const model = await brandWithModel(api);
+    try {
+      await openAs(page, boss, 'admin/prices/favorites');
+      await page.getByLabel(p.favSearch).fill(model.name);
+      await page.getByRole('option').getByRole('button').first().click();
+      const up = page.getByRole('button', { name: `${p.favUp}: ${model.name}` });
+      while (await up.isEnabled()) await up.click();
+      await page.getByRole('button', { name: p.favSave }).click();
+      await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
+
+      await page.goto('./');
+      const popular = page.locator('.quick').first().getByRole('button');
+      await expect(popular.nth(1)).toHaveText(model.name);
+
+      const catalog = await call<{ models: { id: string }[] }>(api, 'GET', 'api/v1/catalog');
+      const others = catalog.models.filter((m) => m.id !== model.modelId);
+      const twelve = others.slice(0, 12).map((m) => m.id);
+      await call(api, 'PUT', 'api/v1/admin/favorites', { modelIds: twelve });
+      await page.goto('admin/prices/favorites');
+      await page.getByLabel(p.favSearch).fill(model.name);
+      await page.getByRole('option').getByRole('button').first().click();
+      await expect(page.getByRole('alert').filter({ hasText: p.favLimit })).toBeVisible();
+    } finally {
+      await call(api, 'PUT', 'api/v1/admin/favorites', { modelIds: before.map((f) => f.modelId) });
+      await api.dispose();
+    }
+  });
+
+  test('demo prices left are counted on the requests page', async ({ page, baseURL }) => {
+    const boss = await employee(baseURL!, ['ADMIN']);
+    const api = await adminApi(baseURL!, boss);
+    const stats = await call<{ demoPrices: number }>(api, 'GET', 'api/v1/admin/stats');
+    test.skip(stats.demoPrices === 0, 'no demo prices in this database');
+    await openAs(page, boss, 'admin/requests');
+    await expect(page.getByRole('status').filter({ hasText: String(stats.demoPrices) })).toContainText(
+      p.demoHint,
+    );
+    await api.dispose();
+  });
+});
+
+test('a seller sees the prices but cannot change them; the table fits a phone', async ({ page, baseURL }) => {
+  const seller = await employee(baseURL!, ['SELLER']);
+  const catalog = (await (await page.request.get('api/v1/catalog')).json()) as { models: { id: string }[] };
+  await openAs(page, seller, 'admin/prices');
+  await expect(page.getByText(p.readOnly)).toBeVisible();
+  await expect(page.locator('details', { hasText: p.addBrand })).toHaveCount(0);
+
+  await page.goto(`admin/prices/models/${catalog.models[0].id}`);
+  await expect(page.locator('.adm-tariff__price').first()).toBeDisabled();
+  await expect(page.getByRole('button', { name: p.saveAll })).toHaveCount(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
