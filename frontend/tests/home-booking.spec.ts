@@ -105,7 +105,7 @@ test.describe('points and reviews', () => {
     await points.nth(1).getByRole('button').click();
     await expect(points.nth(1)).toHaveClass(/is-on/);
 
-    await expect(page.locator('.rv')).toHaveCount(2);
+    await expect(page.locator('.rv:not(.rv--copy)')).toHaveCount(2);
     await expect(page.locator('.rv-src a').first()).toContainText(
       site.reviews.count.many.replace('{n}', '349'),
     );
@@ -129,6 +129,10 @@ test.describe('points and reviews', () => {
     await expect(points.nth(0)).toContainText(site.points['7858604854'].offer);
     await expect(points.nth(1)).toContainText(site.points['160362000865'].offer);
     await expect(page.locator('.site-ft__points li')).toHaveCount(2);
+    await expect(page.locator('.site-ft').getByRole('link', { name: site.footer.staff })).toHaveAttribute(
+      'href',
+      /\/admin$/,
+    );
 
     const repair = site.points['7858604854'].title;
     await form(page).getByRole('link', { name: repair }).click();

@@ -141,4 +141,38 @@ test.describe('motion', () => {
     await page.waitForTimeout(200);
     expect(await gap()).toBe(before);
   });
+
+  test('reviews drift from right to left by themselves when they do not all fit', async ({
+    page,
+    viewport,
+  }) => {
+    await open(page);
+    const track = page.locator('.rv-track');
+    await track.scrollIntoViewIfNeeded();
+    const shift = () => track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    if ((viewport?.width ?? 0) >= 800) {
+      // Two stub reviews fit on a desktop: the strip stands still and is not doubled.
+      await page.waitForTimeout(600);
+      expect(await shift()).toBe(0);
+      await expect(page.locator('.rv--copy')).toHaveCount(0);
+      return;
+    }
+    await page.mouse.move(1, 1);
+    await expect.poll(shift, { timeout: 3000 }).toBeLessThan(-5);
+    // The second set only lets the strip go round: hidden from screen readers and the keyboard.
+    const copies = page.locator('.rv--copy');
+    await expect(copies).toHaveCount(2);
+    await expect(copies.first()).toHaveAttribute('aria-hidden', 'true');
+    await expect(copies.first()).toHaveAttribute('inert', '');
+  });
+
+  test('with reduced motion the reviews stand still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    const track = page.locator('.rv-track');
+    await track.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    expect(await track.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+    await expect(page.locator('.rv--copy')).toHaveCount(0);
+  });
 });

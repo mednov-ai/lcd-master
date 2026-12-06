@@ -3,6 +3,7 @@ import type { components } from '../api/schema';
 import { t, type MessageKey } from '../i18n';
 import { ANCHORS, POINTS } from './contacts';
 import { plural } from './plural';
+import { useTicker } from './useTicker';
 
 export type ReviewsData = components['schemas']['ReviewsView'];
 
@@ -58,15 +59,59 @@ function Arrow({ back }: { back: boolean }) {
   );
 }
 
+type Review = ReviewsData['reviews'][number];
+
+/** One review; [copy] is the second, hidden set that lets the moving strip go round. */
+function ReviewCard({
+  review,
+  url,
+  copy = false,
+}: {
+  review: Review;
+  url: string | undefined;
+  copy?: boolean;
+}) {
+  return (
+    <article className={copy ? 'rv rv--copy cut' : 'rv cut'} aria-hidden={copy || undefined} inert={copy}>
+      <div className="rv__top">
+        <span className="rv__stars" role="img" aria-label={t('site.reviews.stars')}>
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <time dateTime={review.date}>{formatDate(review.date)}</time>
+      </div>
+      <p>{review.text}</p>
+      <footer>
+        <span>
+          <b>{review.author}</b>
+          <small>{pointTitle(review.orgId)}</small>
+        </span>
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          {t('site.reviews.onMaps')}
+        </a>
+      </footer>
+    </article>
+  );
+}
+
 /** Five-star reviews from Yandex Maps (updated by the server once a day) with the rating of each point. */
 export function Reviews({ data }: { data: ReviewsData | undefined }) {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
+  // The strip moves by itself only when the cards do not all fit (and motion is allowed).
+  const [loop, setLoop] = useState(false);
+  const view = useRef<HTMLDivElement>(null);
+  const ticker = useTicker(view, track, loop);
   const sourceUrl = new Map((data?.sources ?? []).map((s) => [s.orgId, s.url]));
 
   const measure = useCallback(() => {
     const el = track.current;
     if (!el) return;
+    const overflows = el.scrollWidth > el.clientWidth + EDGE_PX;
+    if (overflows && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setLoop(true);
     setEdges({
       start: el.scrollLeft < EDGE_PX,
       end: el.scrollLeft + el.clientWidth >= el.scrollWidth - EDGE_PX,
@@ -84,6 +129,10 @@ export function Reviews({ data }: { data: ReviewsData | undefined }) {
     const el = track.current;
     const card = el?.querySelector<HTMLElement>('.rv');
     if (!el || !card) return;
+    if (loop) {
+      ticker.nudge(direction);
+      return;
+    }
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollBy({ left: direction * (card.offsetWidth + GAP_PX), behavior: smooth ? 'smooth' : 'auto' });
   }
@@ -97,7 +146,7 @@ export function Reviews({ data }: { data: ReviewsData | undefined }) {
             type="button"
             className="cut"
             aria-label={t('site.reviews.prev')}
-            disabled={edges.start}
+            disabled={!loop && edges.start}
             onClick={() => step(-1)}
           >
             <Arrow back />
@@ -106,7 +155,7 @@ export function Reviews({ data }: { data: ReviewsData | undefined }) {
             type="button"
             className="cut"
             aria-label={t('site.reviews.next')}
-            disabled={edges.end}
+            disabled={!loop && edges.end}
             onClick={() => step(1)}
           >
             <Arrow back={false} />
@@ -114,31 +163,16 @@ export function Reviews({ data }: { data: ReviewsData | undefined }) {
         </div>
         <Sources data={data} />
       </div>
-      <div className="rv-track" ref={track} onScroll={measure}>
-        {data.reviews.map((review) => (
-          <article key={review.id} className="rv cut">
-            <div className="rv__top">
-              <span className="rv__stars" role="img" aria-label={t('site.reviews.stars')}>
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              <time dateTime={review.date}>{formatDate(review.date)}</time>
-            </div>
-            <p>{review.text}</p>
-            <footer>
-              <span>
-                <b>{review.author}</b>
-                <small>{pointTitle(review.orgId)}</small>
-              </span>
-              <a href={sourceUrl.get(review.orgId)} target="_blank" rel="noopener noreferrer">
-                {t('site.reviews.onMaps')}
-              </a>
-            </footer>
-          </article>
-        ))}
+      <div className={loop ? 'rv-view rv-view--ticker' : 'rv-view'} ref={view}>
+        <div className={loop ? 'rv-track rv-track--ticker' : 'rv-track'} ref={track} onScroll={measure}>
+          {data.reviews.map((review) => (
+            <ReviewCard key={review.id} review={review} url={sourceUrl.get(review.orgId)} />
+          ))}
+          {loop &&
+            data.reviews.map((review) => (
+              <ReviewCard key={`copy-${review.id}`} review={review} url={sourceUrl.get(review.orgId)} copy />
+            ))}
+        </div>
       </div>
     </section>
   );

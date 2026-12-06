@@ -124,8 +124,24 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  margin-top: 22px;
   padding-bottom: 4px;
+}
+
+.rv-view {
+  margin-top: 22px;
+}
+
+/* Moving by itself (useTicker): the view clips, the whole track slides by a transform. */
+.rv-view--ticker {
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.rv-track--ticker {
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
 }
 
 .rv-track::-webkit-scrollbar {
@@ -480,12 +496,35 @@
   color: var(--ink);
 }
 
+.site-ft__low {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 28px;
+  margin-top: 12px;
+}
+
 .site-ft__points {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 28px;
-  margin-top: 12px;
+}
+
+/* Staff sign-in: small and grey, it is not for visitors. */
+.site-ft__staff {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.site-ft__staff:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .site-ft__points b {

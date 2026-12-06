@@ -143,7 +143,8 @@
     },
     "footer": {
       "reviews": "Отзывы на Яндекс Картах",
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "staff": "Вход для сотрудников"
     },
     "dock": {
       "label": "Связаться"

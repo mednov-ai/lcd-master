@@ -37,13 +37,19 @@ export function SiteFooter({ telegramBot }: { telegramBot: string | null | undef
           <a href={`#${ANCHORS.addresses}`}>{t('site.nav.addresses')}</a>
         </nav>
       </div>
-      <ul className="wrap site-ft__points">
-        {POINTS.map((point) => (
-          <li key={point.org}>
-            <b>{pointText(point.org, 'title')}</b> — {pointText(point.org, 'offer')}
-          </li>
-        ))}
-      </ul>
+      <div className="wrap site-ft__low">
+        <ul className="site-ft__points">
+          {POINTS.map((point) => (
+            <li key={point.org}>
+              <b>{pointText(point.org, 'title')}</b> — {pointText(point.org, 'offer')}
+            </li>
+          ))}
+        </ul>
+        {/* Quiet on purpose: visitors do not need it, staff know where to look. */}
+        <a className="site-ft__staff" href={`${import.meta.env.BASE_URL}admin`} rel="nofollow">
+          {t('site.footer.staff')}
+        </a>
+      </div>
     </footer>
   );
 }
