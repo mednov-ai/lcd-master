@@ -107,7 +107,7 @@
 }
 
 .rv-nav button:hover {
-  background: var(--ink);
+  background: var(--accent-2);
   color: #fff;
 }
 
@@ -289,7 +289,7 @@
   width: 16px;
   height: 14px;
   margin-top: 5px;
-  background: var(--ink);
+  background: var(--accent-2);
 }
 
 .map__pt.is-on .tri {
@@ -324,7 +324,7 @@
 }
 
 .pin span {
-  background: var(--ink);
+  background: var(--accent-2);
   color: #fff;
   font-weight: 700;
   font-size: 13px;
@@ -375,7 +375,7 @@
 
 .book {
   --cut: 24px;
-  background: var(--red);
+  background: var(--accent-main);
   color: #fff;
   padding: 36px;
   scroll-margin-top: 80px;

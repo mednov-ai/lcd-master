@@ -204,7 +204,7 @@ a.adm-list__row:hover {
 }
 
 .adm-chip--dark {
-  background: var(--ink);
+  background: var(--accent-2);
   color: #fff;
 }
 

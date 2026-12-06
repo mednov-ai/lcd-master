@@ -7,10 +7,24 @@
   --ink: #1d181c;
   --ink-l: #2a2329;
   --ink-d: #100f12;
-  --soft: #f3f3f4;
-  --line: #e3e3e6;
+  /* Second accent: steel blue-grey (palette "burgundy + steel", sketches/motion-palette). */
+  --steel: #2e3f55;
+  --steel-l: #3b5069;
+  --steel-d: #202d3e;
+  --steel-ring: #8fa5c2;
+  --soft: #eef1f5;
+  --line: #dde3ea;
   --muted: #64656c;
   --w: #fff;
+  /* Roles: components take colours from these, so the palette changes in one place. */
+  --accent-main: var(--red);
+  --accent-main-l: var(--red-l);
+  --accent-main-d: var(--red-d);
+  --accent-2: var(--steel);
+  --accent-2-l: var(--steel-l);
+  --accent-2-d: var(--steel-d);
+  --select: var(--red);
+  --ring: var(--steel-ring);
   --cut: 12px;
   --disp: 'Russo One', 'Arial Black', system-ui, sans-serif;
   --body: 'Golos Text', system-ui, -apple-system, sans-serif;
@@ -58,7 +72,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--accent-main);
   outline-offset: 2px;
 }
 

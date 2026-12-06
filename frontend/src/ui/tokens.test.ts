@@ -41,6 +41,18 @@ describe('brand tokens', () => {
       expect(contrast(token(name), token('soft')), `${name} on soft`).toBeGreaterThanOrEqual(4.5);
     }
     expect(contrast(white, token('red-l')), 'white on the top of a red button').toBeGreaterThanOrEqual(4.5);
+    for (const name of ['steel', 'steel-l', 'steel-d']) {
+      expect(contrast(white, token(name)), `white on ${name}`).toBeGreaterThanOrEqual(4.5);
+    }
+    // A focus frame is not text: 3:1 against the steel search field is enough (WCAG 1.4.11).
+    expect(contrast(token('steel-ring'), token('steel')), 'focus ring on steel').toBeGreaterThanOrEqual(3);
+  });
+
+  it('keep the steel accent in base.css only, components use the role tokens', () => {
+    const steel = /#(2e3f55|3b5069|202d3e|8fa5c2)\b/i;
+    const base = join(ROOT, 'src/ui/base.css');
+    const leftovers = files(join(ROOT, 'src')).filter((path) => path !== base && steel.test(readFileSync(path, 'utf8')));
+    expect(leftovers).toEqual([]);
   });
 
   it('are the colors of the gloss logo, not the old flat one', () => {
