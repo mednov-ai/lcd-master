@@ -15,8 +15,10 @@ import { useExample } from './example';
 import { useChoice, useEscapeCancel, useModelPrices, usePicked } from './selection';
 import { SiteHeader } from './SiteHeader';
 import { Dock, SiteFooter, Warranty } from './SiteFooter';
+import { RingArcs } from './RingArcs';
 import './home.css';
 import './below.css';
+import './backdrop.css';
 
 const MODEL_PARAM = 'model';
 /** Narrower than this the prices are under the search, so the page scrolls to them after a pick. */
@@ -113,8 +115,9 @@ export function HomePage() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main className="home">
         <section className="hero">
+          <RingArcs place="hero" />
           <div className="wrap hero__grid">
             <div>
               <h1 className="hero__title">
@@ -152,6 +155,7 @@ export function HomePage() {
             </div>
           </div>
         </section>
+        <RingArcs place="contact" />
         <div className="wrap">
           <Warranty />
           <Reviews data={reviews.data ?? undefined} />

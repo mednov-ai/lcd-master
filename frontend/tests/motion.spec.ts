@@ -97,7 +97,7 @@ test.describe('motion', () => {
     await page.locator('#reviews').scrollIntoViewIfNeeded();
     const moving = await page.evaluate(
       () =>
-        [...document.querySelectorAll('#reviews, #reviews > *, #where, .book, .warranty')].filter(
+        [...document.querySelectorAll('#reviews, #reviews > *, #where, .book, .warranty, .arcs')].filter(
           (el) => getComputedStyle(el).animationName !== 'none',
         ).length,
     );
@@ -112,5 +112,33 @@ test.describe('motion', () => {
     await page.waitForTimeout(2500);
     expect(await shift(book)).toBe(before);
     expect(await book.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('linear-gradient');
+  });
+
+  test('the backdrop: grey page, white sheets, still ring arcs only where the margins fit them', async ({
+    page,
+    viewport,
+  }) => {
+    await open(page);
+    const desktop = (viewport?.width ?? 0) >= 800;
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toContain('gradient');
+    await expect(page.locator('.where')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    const arcs = page.locator('.arcs');
+    await expect(arcs).toHaveCount(2);
+    if (!desktop) {
+      await expect(arcs.first()).toBeHidden();
+      return;
+    }
+    await expect(arcs.first()).toBeVisible();
+    // The arc keeps its place against the sheets while the page scrolls: no parallax.
+    const gap = () =>
+      page.evaluate(() => {
+        const arc = document.querySelector('.arcs')!.getBoundingClientRect();
+        const sheet = document.querySelector('.hero__grid')!.getBoundingClientRect();
+        return Math.round(arc.top - sheet.top);
+      });
+    const before = await gap();
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    expect(await gap()).toBe(before);
   });
 });
