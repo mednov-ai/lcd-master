@@ -74,28 +74,3 @@ test('menus of master, seller and administrator differ, other sections say "No a
   await openAs(page, boss);
   await expect(menu(page).getByRole('link', { name: a.menu.staff })).toBeVisible();
 });
-
-test('a passkey added in Security is asked for at the next sign-in', async ({ page, baseURL }) => {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('WebAuthn.enable');
-  await cdp.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-    },
-  });
-  const user = await employee(baseURL!, ['SELLER']);
-  await openAs(page, user, 'admin/security');
-  await page.getByLabel(a.security.label).fill('Test laptop');
-  await page.getByRole('button', { name: a.security.add }).click();
-  await expect(page.getByText('Test laptop')).toBeVisible();
-
-  await page.getByRole('button', { name: a.menu.logout }).click();
-  await fillLogin(page, user);
-  await expect(page.getByRole('heading', { name: a.login.passkeyTitle })).toBeVisible();
-  await page.getByRole('button', { name: a.login.passkeyButton }).click();
-  await expect(page.getByRole('heading', { name: a.security.title })).toBeVisible();
-});

@@ -31,6 +31,16 @@
   --select: var(--red);
   --ring: var(--steel-ring);
   --cut: 12px;
+  /* One height for fields, selects and buttons; a label line above a field (specs/admin-workspace). */
+  --control-h: 48px;
+  --label-line: 20px;
+  --label-gap: 6px;
+  --label-h: calc(var(--label-line) + var(--label-gap));
+  /* Spacing scale for forms. */
+  --gap-1: 6px;
+  --gap-2: 10px;
+  --gap-3: 14px;
+  --gap-4: 20px;
   --disp: 'Russo One', 'Arial Black', system-ui, sans-serif;
   --body: 'Golos Text', system-ui, -apple-system, sans-serif;
 }

@@ -6,7 +6,6 @@ import ru.lcdmaster.common.contract.ServiceUsage
 import ru.lcdmaster.catalog.entity.Brand
 import ru.lcdmaster.catalog.entity.DeviceModel
 import ru.lcdmaster.catalog.entity.FavoriteModel
-import ru.lcdmaster.catalog.entity.ModelPrice
 import ru.lcdmaster.catalog.entity.RepairService
 import ru.lcdmaster.catalog.repo.BrandRepository
 import ru.lcdmaster.catalog.repo.DeviceModelRepository
@@ -15,14 +14,12 @@ import ru.lcdmaster.catalog.repo.ModelPriceRepository
 import ru.lcdmaster.catalog.repo.RepairServiceRepository
 import ru.lcdmaster.catalog.dto.BrandInput
 import ru.lcdmaster.catalog.dto.BrandView
-import ru.lcdmaster.catalog.dto.CatalogStats
 import ru.lcdmaster.catalog.dto.FavoriteView
 import ru.lcdmaster.catalog.dto.ModelInput
 import ru.lcdmaster.catalog.dto.ModelView
 import ru.lcdmaster.catalog.dto.ServiceInput
 import ru.lcdmaster.catalog.dto.ServiceView
 import ru.lcdmaster.catalog.dto.TariffRow
-import ru.lcdmaster.catalog.dto.TariffRowInput
 import ru.lcdmaster.catalog.dto.TariffSheet
 import ru.lcdmaster.catalog.dto.TariffUpdate
 import ru.lcdmaster.common.entity.DeviceType
@@ -31,7 +28,6 @@ import ru.lcdmaster.common.error.conflict
 import ru.lcdmaster.common.error.stale
 import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.error.notFound
-import ru.lcdmaster.common.util.slugify
 import ru.lcdmaster.catalog.Metadata
 import java.util.UUID
 
@@ -47,6 +43,7 @@ class CatalogAdminService(
     private val services: RepairServiceRepository,
     private val prices: ModelPriceRepository,
     private val favorites: FavoriteModelRepository,
+    private val writer: PriceWriter,
     private val usages: List<ServiceUsage>,
 ) {
     // --- Brands ---
@@ -74,7 +71,7 @@ class CatalogAdminService(
         brand.visible = input.visible
         if (renamed) {
             for (model in models.findAllByBrandIdOrderBySortAscNameAsc(id)) {
-                model.slug = uniqueSlug(model, brand.name, model.name)
+                model.slug = uniqueSlug(models, model, brand.name, model.name)
             }
         }
         return brands.saveAndFlush(brand).view()
@@ -102,7 +99,7 @@ class CatalogAdminService(
         if (models.findByBrandIdAndNameIgnoreCase(brand.id!!, name) != null)
             fieldError("name", Metadata.Errors.MODEL_DUPLICATE, name, brand.name)
         val model = DeviceModel(brand, DeviceType.PHONE, name, "", input.sort, input.visible)
-        model.slug = uniqueSlug(model, brand.name, name)
+        model.slug = uniqueSlug(models, model, brand.name, name)
         model.replaceAliases(input.aliases)
         return models.save(model).view()
     }
@@ -123,16 +120,8 @@ class CatalogAdminService(
         model.sort = input.sort
         model.visible = input.visible
         model.replaceAliases(input.aliases)
-        if (renamed) model.slug = uniqueSlug(model, brand.name, name)
+        if (renamed) model.slug = uniqueSlug(models, model, brand.name, name)
         return models.saveAndFlush(model).view()
-    }
-
-    private fun uniqueSlug(model: DeviceModel, brandName: String, name: String): String {
-        val base = slugify("$brandName $name").ifEmpty { "model" }
-        var slug = base
-        var n = 2
-        while (slug != model.slug && models.existsBySlug(slug)) slug = "$base-${n++}"
-        return slug
     }
 
     // --- Services ---
@@ -176,7 +165,7 @@ class CatalogAdminService(
         val byService = prices.findAllByModelId(modelId).associateBy { it.service.id }
         val rows = services.findAllByDeviceTypeOrderBySortAscNameAsc(model.deviceType).map { s ->
             val p = byService[s.id]
-            TariffRow(s.id!!, s.name, s.visible, p?.priceRub, p?.durationText, p?.demo ?: false, p?.version)
+            TariffRow(s.id!!, s.name, s.visible, p?.priceRub, p?.durationMinutes, p?.version)
         }
         return TariffSheet(model.id!!, model.name, model.brand.name, model.slug, rows)
     }
@@ -191,33 +180,11 @@ class CatalogAdminService(
         for (row in rows) {
             val serviceId = row.serviceId!!
             val service = allowed[serviceId] ?: badRequest(Metadata.Errors.SERVICE_NOT_FOUND)
-            val duration = row.durationText?.trim()?.ifEmpty { null }
-            val current = existing[serviceId]
-            if (current == null) {
-                addPrice(model, service, row, duration)
-            } else {
-                updatePrice(current, row, duration)
-            }
+            val cell = PriceCell(row.priceRub, row.durationMinutes, row.version)
+            writer.write(model, service, existing[serviceId], cell)
         }
-        prices.flush()
+        writer.flush()
         return tariffs(modelId)
-    }
-
-    private fun addPrice(model: DeviceModel, service: RepairService, row: TariffRowInput, duration: String?) {
-        if (row.version != null) stale()
-        val demo = row.demo ?: false
-        if (row.priceRub == null && duration == null && !demo) return
-        prices.save(ModelPrice(model, service, row.priceRub, duration, demo))
-    }
-
-    private fun updatePrice(current: ModelPrice, row: TariffRowInput, duration: String?) {
-        if (row.version != current.version) stale()
-        val priceChanged = current.priceRub != row.priceRub
-        val demoChanged = row.demo != null && row.demo != current.demo
-        if (!priceChanged && current.durationText == duration && !demoChanged) return
-        current.demo = row.demo ?: (current.demo && !priceChanged)
-        current.priceRub = row.priceRub
-        current.durationText = duration
     }
 
     // --- Most repaired (favorites) ---
@@ -250,9 +217,6 @@ class CatalogAdminService(
         favorites.flush()
         return favorites()
     }
-
-    @Transactional(readOnly = true)
-    fun stats() = CatalogStats(prices.countShownDemoPrices())
 
     private fun Brand.view() = BrandView(id!!, name, sort, visible, version)
 

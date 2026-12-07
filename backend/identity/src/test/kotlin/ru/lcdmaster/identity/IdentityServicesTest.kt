@@ -91,7 +91,7 @@ class IdentityServicesTest {
     fun `last passkey requires password, others do not`() {
         val users = mockk<WebAuthnUserRowRepository>()
         val creds = mockk<WebAuthnCredentialRowRepository>(relaxed = true)
-        val service = PasskeyService(users, creds, relying)
+        val service = PasskeyService(users, creds, relying, mockk(relaxed = true))
         val row = WebAuthnCredentialRow("c1", "u1", "public-key", byteArrayOf(1), 0, true, false, false, null, null, null, "Phone", clock.instant(), clock.instant())
         every { users.findByName("anna") } returns WebAuthnUserRow("u1", "anna", "anna")
         every { creds.findById("c1") } returns Optional.of(row)
@@ -113,7 +113,8 @@ class IdentityServicesTest {
         val row = WebAuthnCredentialRow("c1", "other", "public-key", byteArrayOf(1), 0, true, false, false, null, null, null, "x", clock.instant(), clock.instant())
         every { users.findByName("anna") } returns WebAuthnUserRow("u1", "anna", "anna")
         every { creds.findById("c1") } returns Optional.of(row)
-        val e = assertThrows<ApiException> { PasskeyService(users, creds, relying).rename("anna", "c1", "mine") }
+        val service = PasskeyService(users, creds, relying, mockk(relaxed = true))
+        val e = assertThrows<ApiException> { service.rename("anna", "c1", "mine") }
         assertEquals(HttpStatus.NOT_FOUND, e.status)
     }
 }

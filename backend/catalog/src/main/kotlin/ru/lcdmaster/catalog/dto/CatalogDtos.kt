@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import ru.lcdmaster.catalog.Metadata
+import ru.lcdmaster.common.entity.DeviceType
 import ru.lcdmaster.common.Metadata as CommonMetadata
 import java.util.UUID
 
@@ -31,8 +32,6 @@ data class ModelPricesView(
     val slug: String,
     val name: String,
     val brand: String,
-    /** True when at least one shown price is a demo price. */
-    val demo: Boolean,
     val services: List<PublicPrice>,
 )
 
@@ -41,8 +40,8 @@ data class PublicPrice(
     val name: String,
     /** null means "price on request". */
     val priceRub: Int?,
-    val duration: String?,
-    val demo: Boolean,
+    /** Repair time in minutes; null when not set. */
+    val durationMinutes: Int?,
 )
 
 // --- Admin ---
@@ -108,8 +107,7 @@ data class TariffRow(
     val serviceName: String,
     val serviceVisible: Boolean,
     val priceRub: Int?,
-    val durationText: String?,
-    val demo: Boolean,
+    val durationMinutes: Int?,
     /** null when the model has no price row for this service yet. */
     val version: Long?,
 )
@@ -126,10 +124,9 @@ data class TariffRowInput(
     @field:Min(value = Metadata.Limits.PRICE_MIN, message = CommonMetadata.Validation.PRICE_MIN)
     @field:Max(value = Metadata.Limits.PRICE_MAX, message = CommonMetadata.Validation.PRICE_MAX)
     val priceRub: Int?,
-    @field:Size(max = Metadata.Limits.DURATION_MAX, message = CommonMetadata.Validation.TOO_LONG)
-    val durationText: String?,
-    /** null lets the server decide: the demo flag is cleared when the price changes. */
-    val demo: Boolean? = null,
+    @field:Min(value = Metadata.Limits.DURATION_MIN_MINUTES, message = Metadata.Errors.DURATION_RANGE)
+    @field:Max(value = Metadata.Limits.DURATION_MAX_MINUTES, message = Metadata.Errors.DURATION_RANGE)
+    val durationMinutes: Int?,
     val version: Long?,
 )
 
@@ -137,4 +134,79 @@ data class FavoriteView(val modelId: UUID, val slug: String, val name: String, v
 
 data class FavoritesInput(@field:NotNull(message = CommonMetadata.Validation.REQUIRED) val modelIds: List<UUID>?)
 
-data class CatalogStats(val demoPrices: Long)
+/** Prices of a whole brand: one table per device type, models in rows, visible services in columns. */
+data class BrandPriceGrid(val brandId: UUID, val brandName: String, val groups: List<PriceGridGroup>)
+
+data class PriceGridGroup(val deviceType: DeviceType, val services: List<GridService>, val models: List<GridModel>)
+
+data class GridService(val id: UUID, val name: String)
+
+/** [cells] follow the order of the group's services. */
+data class GridModel(val id: UUID, val name: String, val visible: Boolean, val cells: List<GridCell>)
+
+/** [version] is null when the model has no price row for this service yet. */
+data class GridCell(val serviceId: UUID, val priceRub: Int?, val version: Long?)
+
+data class GridUpdate(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    @field:Valid
+    val cells: List<GridCellInput>?,
+)
+
+/** A changed cell only; the repair time of the cell stays as stored. */
+data class GridCellInput(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val modelId: UUID?,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val serviceId: UUID?,
+    @field:Min(value = Metadata.Limits.PRICE_MIN, message = CommonMetadata.Validation.PRICE_MIN)
+    @field:Max(value = Metadata.Limits.PRICE_MAX, message = CommonMetadata.Validation.PRICE_MAX)
+    val priceRub: Int?,
+    val version: Long?,
+)
+
+// --- Price sheet (.xlsx) ---
+
+enum class SheetField { PRICE, DURATION }
+
+/** One cell the file changes: [before] and [after] are the price in rubles, or the time in minutes. */
+data class SheetChange(
+    val brand: String,
+    val model: String,
+    val service: String,
+    val field: SheetField,
+    val before: String?,
+    val after: String?,
+)
+
+/** A model the file names that is not in the catalog yet; [similar] is an existing model it may be a typo of. */
+data class SheetNewModel(
+    val brand: String,
+    val name: String,
+    val deviceType: DeviceType,
+    val newBrand: Boolean,
+    val similar: String?,
+)
+
+/**
+ * A problem in the file: [sheet] is null for the whole file, [row] counts from 1 as in Excel,
+ * [column] is the column title.
+ */
+data class SheetError(val sheet: String?, val row: Int?, val column: String?, val message: String)
+
+data class SheetFavorites(val before: List<String>, val after: List<String>)
+
+/**
+ * What applying the file would change; nothing is changed yet. [revision] names the catalog state the report
+ * was made for: applying fails if the catalog changed meanwhile. [cleared] are prices the file leaves empty.
+ */
+data class SheetReport(
+    val revision: String,
+    val changes: List<SheetChange>,
+    val cleared: List<SheetChange>,
+    val newModels: List<SheetNewModel>,
+    val favorites: SheetFavorites?,
+    val errors: List<SheetError>,
+)
+
+data class SheetApplied(val cells: Int, val models: Int, val favorites: Boolean)

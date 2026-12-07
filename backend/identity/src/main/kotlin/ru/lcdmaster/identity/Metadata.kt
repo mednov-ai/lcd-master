@@ -27,6 +27,23 @@ object Metadata {
         const val NAME_MAX = 120
     }
 
+    /** Names of passkeys added without a name: provider or device and browser, and the date. */
+    object PasskeyNames {
+        const val PROVIDERS = "passkey-providers.json"
+        const val ZONE = "Europe/Moscow"
+        const val DATE_PATTERN = "dd.MM.yyyy"
+        /** "{who}, {date}". */
+        const val NAME = "auth.passkey.name"
+        /** "{device} · {browser}". */
+        const val DEVICE_BROWSER = "auth.passkey.name.device-browser"
+        const val UNKNOWN = "auth.passkey.name.unknown"
+        /** "{name} ({n})" for a name the employee already has. */
+        const val REPEAT = "auth.passkey.name.repeat"
+        /** Completed with a PasskeyDevice or PasskeyBrowser name. */
+        const val DEVICE_PREFIX = "auth.passkey.device."
+        const val BROWSER_PREFIX = "auth.passkey.browser."
+    }
+
     /** Session attributes of the two-step sign-in. */
     object Session {
         const val PENDING_USER = "lcd.pendingUser"

@@ -50,6 +50,13 @@ function ModelRow({ model, onChanged }: { model: ModelView; onChanged: () => voi
       </span>
       <span className="adm-list__side">
         <HiddenChip hidden={!model.visible} />
+        <Link
+          className="btn btn--ghost cut"
+          to={modelPath(model.id)}
+          aria-label={`${t('admin.prices.openPrices')}: ${model.name}`}
+        >
+          {t('admin.prices.openPrices')}
+        </Link>
         {canEdit && !editing && (
           <Button
             variant="ghost"
@@ -84,7 +91,7 @@ interface Props {
   onChanged: () => void;
 }
 
-/** Models of one brand; the name opens the model's prices. */
+/** Models of one brand; "Prices" (or the name) opens the model's prices and repair times. */
 export function ModelList({ brandId, models, onChanged }: Props) {
   const canEdit = useCanEdit();
   const { showMessage } = useToast();

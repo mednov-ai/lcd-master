@@ -6,7 +6,7 @@ import { call, signIn, type Account } from '../admin/helpers';
 /**
  * Admin on the stand with a dedicated test administrator (never a real one: the virtual key would stay on it).
  * Set LCD_STAND_ADMIN and LCD_STAND_PASSWORD_FILE; without them the file is skipped.
- * Everything it changes is put back: the key is deleted, the price is restored with its demo mark.
+ * Everything it changes is put back: the key is deleted, the price and its repair time are restored.
  */
 const a = ru.admin;
 const p = a.prices;
@@ -18,7 +18,11 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'virtual keys exist o
 test.skip(({ viewport }) => (viewport?.width ?? 0) < 800, 'one path is enough');
 test.describe.configure({ mode: 'serial' });
 
-const account = (): Account => ({ username: USER!, password: readFileSync(FILE!, 'utf8').trim(), name: USER! });
+const account = (): Account => ({
+  username: USER!,
+  password: readFileSync(FILE!, 'utf8').trim(),
+  name: USER!,
+});
 
 async function headers(api: APIRequestContext): Promise<Record<string, string>> {
   const body = (await (await api.get('api/v1/auth/csrf')).json()) as { headerName: string; token: string };
@@ -60,10 +64,13 @@ test('sign-in with a password, then with a virtual key added in Security', async
     // The session is full here (or the key was never added): remove every key of the test account.
     const keys = await call<{ id: string }[]>(page.request, 'GET', 'api/v1/admin/security/passkeys');
     for (const key of keys) {
-      const answer = await page.request.delete(`api/v1/admin/security/passkeys/${encodeURIComponent(key.id)}`, {
-        headers: await headers(page.request),
-        data: { password: account().password },
-      });
+      const answer = await page.request.delete(
+        `api/v1/admin/security/passkeys/${encodeURIComponent(key.id)}`,
+        {
+          headers: await headers(page.request),
+          data: { password: account().password },
+        },
+      );
       expect(answer.ok(), await answer.text()).toBeTruthy();
     }
   }
@@ -76,8 +83,7 @@ interface Sheet {
     serviceId: string;
     serviceName: string;
     priceRub: number | null;
-    durationText: string | null;
-    demo: boolean;
+    durationMinutes: number | null;
     version: number | null;
   }[];
 }
@@ -112,14 +118,13 @@ test('a price saved in the admin shows on the site; a second tab gets the confli
     await expect(second.getByText(p.staleText)).toBeVisible();
     await second.close();
 
-    const site = await call<{ services: { serviceId: string; priceRub: number | null; demo: boolean }[] }>(
+    const site = await call<{ services: { serviceId: string; priceRub: number | null }[] }>(
       page.request,
       'GET',
       `api/v1/models/${model.slug}/prices`,
     );
     const shown = site.services.find((s) => s.serviceId === row.serviceId)!;
     expect(shown.priceRub).toBe(changed);
-    expect(shown.demo).toBe(false);
   } finally {
     const now = await call<Sheet>(page.request, 'GET', path);
     const rows = now.rows.map((r) => {
@@ -127,15 +132,14 @@ test('a price saved in the admin shows on the site; a second tab gets the confli
       return {
         serviceId: r.serviceId,
         priceRub: old.priceRub,
-        durationText: old.durationText,
-        demo: old.demo,
+        durationMinutes: old.durationMinutes,
         version: r.version,
       };
     });
     await call(page.request, 'PUT', path, { rows });
     const restored = await call<Sheet>(page.request, 'GET', path);
-    expect(restored.rows.map((r) => [r.priceRub, r.durationText, r.demo])).toEqual(
-      before.rows.map((r) => [r.priceRub, r.durationText, r.demo]),
+    expect(restored.rows.map((r) => [r.priceRub, r.durationMinutes])).toEqual(
+      before.rows.map((r) => [r.priceRub, r.durationMinutes]),
     );
   }
 });

@@ -58,7 +58,8 @@ class RequestsIntegrationTest : IntegrationTest() {
 
         val modelId = models.findBySlugAndVisibleTrueAndBrandVisibleTrue("apple-iphone-13")!!.id!!
         val before = admin.tariffs(modelId).rows.first { it.serviceId == screen }
-        admin.saveTariffs(modelId, TariffUpdate(listOf(TariffRowInput(screen, (before.priceRub ?: 0) + 1000, null, null, before.version))))
+        val raised = TariffRowInput(screen, (before.priceRub ?: 0) + 1000, null, before.version)
+        admin.saveTariffs(modelId, TariffUpdate(listOf(raised)))
 
         val list = staff().get("/api/v1/admin/requests").json!!
         val mine = list["items"].first { it["phone"].asString() == "+79161234567" }

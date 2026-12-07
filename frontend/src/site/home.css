@@ -438,17 +438,6 @@
   margin-top: 4px;
 }
 
-.demo-mark {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  background: #fff1d6;
-  color: #8a5200;
-  padding: 4px 8px;
-  white-space: nowrap;
-}
-
 .panel__change {
   align-self: flex-start;
   min-height: 44px;

@@ -25,7 +25,7 @@ class UuidMigrationTest : IntegrationTest() {
     @Autowired lateinit var dataSource: DataSource
 
     private val checks = mapOf(
-        "prices" to "select b.name, m.name, s.name, p.price_rub, p.demo from model_price p " +
+        "prices" to "select b.name, m.name, s.name, p.price_rub from model_price p " +
             "join device_model m on m.id = p.model_id join brand b on b.id = m.brand_id " +
             "join repair_service s on s.id = p.service_id",
         "aliases" to "select m.slug, a.alias from model_alias a join device_model m on m.id = a.model_id",

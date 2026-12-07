@@ -18,6 +18,7 @@ import { CatalogPage } from './prices/CatalogPage';
 import { ServicesPage } from './prices/ServicesPage';
 import { FavoritesPage } from './prices/FavoritesPage';
 import { TariffsPage } from './prices/TariffsPage';
+import { SheetPage } from './prices/sheet/SheetPage';
 import './admin.css';
 
 function guarded(path: string, page: ReactNode) {
@@ -42,6 +43,7 @@ function Gate() {
         <Route path="prices" element={<CatalogPage />} />
         <Route path="prices/services" element={<ServicesPage />} />
         <Route path="prices/favorites" element={<FavoritesPage />} />
+        <Route path="prices/sheet" element={<SheetPage />} />
         <Route path="prices/models/:id" element={<TariffsPage />} />
         <Route path="staff" element={guarded('staff', <StaffPage />)} />
         <Route path="security" element={<SecurityPage />} />

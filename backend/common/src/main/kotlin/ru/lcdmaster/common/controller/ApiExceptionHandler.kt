@@ -14,6 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import org.springframework.web.multipart.MaxUploadSizeExceededException
 import org.springframework.web.servlet.resource.NoResourceFoundException
 import ru.lcdmaster.common.error.ApiException
 import ru.lcdmaster.common.service.Messages
@@ -41,6 +42,10 @@ class ApiExceptionHandler(private val messages: Messages) {
 
     @ExceptionHandler(HttpMessageNotReadableException::class, MethodArgumentTypeMismatchException::class)
     fun unreadable(e: Exception): ResponseEntity<ApiError> = ResponseEntity.badRequest().body(body(Metadata.Errors.BAD_REQUEST))
+
+    @ExceptionHandler(MaxUploadSizeExceededException::class)
+    fun tooBig(e: MaxUploadSizeExceededException): ResponseEntity<ApiError> =
+        ResponseEntity.badRequest().body(body(Metadata.Errors.UPLOAD_TOO_BIG))
 
     @ExceptionHandler(OptimisticLockingFailureException::class)
     fun stale(e: OptimisticLockingFailureException): ResponseEntity<ApiError> =

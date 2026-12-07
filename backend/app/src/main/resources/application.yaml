@@ -19,6 +19,11 @@ server:
 spring:
   application:
     name: lcd-master
+  servlet:
+    multipart:
+      # The price sheet is checked against its own 2 MB limit; a bigger upload is refused before it is read.
+      max-file-size: 3MB
+      max-request-size: 3MB
   threads:
     virtual:
       enabled: true

@@ -86,7 +86,7 @@ test.describe('prices section', () => {
     baseURL,
   }) => {
     const boss = await employee(baseURL!, ['ADMIN']);
-    await openAs(page, boss, 'admin/prices');
+    await openAs(page, boss, 'admin/prices?view=models');
     const brandName = unique('Brand');
     created.push(brandName);
     const brandForm = page.locator('details', { hasText: p.addBrand });
@@ -103,7 +103,7 @@ test.describe('prices section', () => {
     await modelForm.getByLabel(p.name).fill(modelName);
     await modelForm.getByLabel(p.aliases).fill(alias);
     await modelForm.getByRole('button', { name: p.addModel }).click();
-    await expect(page.getByRole('link', { name: modelName })).toBeVisible();
+    await expect(page.getByRole('link', { name: modelName, exact: true })).toBeVisible();
 
     await brandForm.getByLabel(p.name).fill(brandName.toLowerCase());
     await brandForm.getByRole('button', { name: p.addBrand }).click();
@@ -115,7 +115,7 @@ test.describe('prices section', () => {
     await expect(page.getByRole('option', { name: new RegExp(modelName) })).toBeVisible();
   });
 
-  test('a saved price shows on the site without the demo mark; text is refused at the field', async ({
+  test('a saved price and a time in hours show on the site; bad input is refused at the field', async ({
     page,
     baseURL,
   }) => {
@@ -131,16 +131,21 @@ test.describe('prices section', () => {
     await expect(page.getByRole('button', { name: p.saveAll })).toBeDisabled();
 
     await priceField(page, service).fill('4 990');
-    await page.getByLabel(`${service}: ${p.demo}`).check();
-    await page.getByLabel(`${service}: ${p.demo}`).uncheck();
+    const time = page.getByLabel(`${service}: ${p.duration}`);
+    await time.fill('0');
+    await expect(page.getByText(p.durationBad)).toBeVisible();
+    await expect(page.getByRole('button', { name: p.saveAll })).toBeDisabled();
+    await time.fill('0,5');
     await page.getByRole('button', { name: p.saveAll }).click();
     await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
     await expect(priceField(page, service)).toHaveValue('4990');
+    await expect(time).toHaveValue('0,5');
 
     await page.goto(`./?model=${model.slug}`);
     const row = page.getByRole('checkbox', { name: new RegExp(`^${service},`) });
     await expect(row).toContainText(rub(4990));
-    await expect(page.getByText(ru.site.panel.demo)).toHaveCount(0);
+    // "30 min" (in Russian).
+    await expect(row).toContainText('30 \u043c\u0438\u043d');
     await api.dispose();
   });
 
@@ -203,18 +208,6 @@ test.describe('prices section', () => {
       await call(api, 'PUT', 'api/v1/admin/favorites', { modelIds: before.map((f) => f.modelId) });
       await api.dispose();
     }
-  });
-
-  test('demo prices left are counted on the requests page', async ({ page, baseURL }) => {
-    const boss = await employee(baseURL!, ['ADMIN']);
-    const api = await adminApi(baseURL!, boss);
-    const stats = await call<{ demoPrices: number }>(api, 'GET', 'api/v1/admin/stats');
-    test.skip(stats.demoPrices === 0, 'no demo prices in this database');
-    await openAs(page, boss, 'admin/requests');
-    await expect(page.getByRole('status').filter({ hasText: String(stats.demoPrices) })).toContainText(
-      p.demoHint,
-    );
-    await api.dispose();
   });
 });
 

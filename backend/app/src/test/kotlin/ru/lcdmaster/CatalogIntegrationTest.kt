@@ -10,7 +10,12 @@ import org.springframework.beans.factory.annotation.Autowired
 import ru.lcdmaster.catalog.repo.DeviceModelRepository
 import ru.lcdmaster.catalog.repo.ModelPriceRepository
 import ru.lcdmaster.catalog.repo.RepairServiceRepository
+import ru.lcdmaster.catalog.service.BrandPriceService
 import ru.lcdmaster.catalog.service.CatalogAdminService
+import ru.lcdmaster.catalog.dto.GridCellInput
+import ru.lcdmaster.catalog.dto.GridUpdate
+import ru.lcdmaster.catalog.entity.DeviceModel
+import ru.lcdmaster.common.entity.DeviceType
 import ru.lcdmaster.catalog.service.PublicCatalogService
 import ru.lcdmaster.catalog.dto.TariffRowInput
 import ru.lcdmaster.catalog.dto.TariffUpdate
@@ -21,6 +26,7 @@ import ru.lcdmaster.common.Metadata
 class CatalogIntegrationTest : IntegrationTest() {
     @Autowired lateinit var publicCatalog: PublicCatalogService
     @Autowired lateinit var admin: CatalogAdminService
+    @Autowired lateinit var grid: BrandPriceService
     @Autowired lateinit var models: DeviceModelRepository
     @Autowired lateinit var services: RepairServiceRepository
     @Autowired lateinit var prices: ModelPriceRepository
@@ -35,14 +41,13 @@ class CatalogIntegrationTest : IntegrationTest() {
     }
 
     @Test
-    fun `liquibase creates schema and demo catalog that hibernate validates`() {
+    fun `liquibase creates schema and the starting catalog that hibernate validates`() {
         // The context started with ddl-auto=validate, so the schema matches the entities.
         // Seeded phone services sorted by position: 0 diagnostics, 1 screen, 3 battery.
         val catalog = publicCatalog.catalog()
         assertTrue(catalog.models.size > 40)
         assertEquals("apple-iphone-13", catalog.favorites.first())
         val view = publicCatalog.prices("apple-iphone-13")
-        assertTrue(view.demo)
         assertEquals(0, view.services[0].priceRub)
     }
 
@@ -60,25 +65,65 @@ class CatalogIntegrationTest : IntegrationTest() {
         val tabA = admin.tariffs(id)
         val tabB = admin.tariffs(id)
         val screen = tabA.rows[1]
-        admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(screen.serviceId, 7777, null, null, screen.version))))
+        admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(screen.serviceId, 7777, null, screen.version))))
         val rowB = tabB.rows.first { it.serviceId == screen.serviceId }
         val e = runCatching {
-            admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(rowB.serviceId, 1111, null, null, rowB.version))))
+            admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(rowB.serviceId, 1111, null, rowB.version))))
         }.exceptionOrNull()
         assertEquals(Metadata.Errors.STALE, (e as ApiException).code)
         val after = admin.tariffs(id).rows.first { it.serviceId == screen.serviceId }
         assertEquals(7777, after.priceRub)
-        assertEquals(false, after.demo)
     }
 
     @Test
     fun `rerunning liquibase does not overwrite admin changes`() {
         val id = models.findBySlugAndVisibleTrueAndBrandVisibleTrue("apple-iphone-15")!!.id!!
         val row = admin.tariffs(id).rows[3]
-        admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(row.serviceId, 5555, "1 h", null, row.version))))
+        admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(row.serviceId, 5555, 90, row.version))))
         liquibase.afterPropertiesSet()
         val after = admin.tariffs(id).rows.first { it.serviceId == row.serviceId }
         assertEquals(5555, after.priceRub)
-        assertEquals("1 h", after.durationText)
+        assertEquals(90, after.durationMinutes)
+    }
+
+    @Test
+    fun `brand grid has a table per device type and loads in a fixed number of queries`() {
+        val samsung = models.findBySlugAndVisibleTrueAndBrandVisibleTrue("samsung-galaxy-a55")!!.brand
+        models.saveAndFlush(DeviceModel(samsung, DeviceType.TABLET, "Galaxy Tab S9", "samsung-galaxy-tab-s9-grid"))
+        val view = grid.grid(samsung.id!!)
+        assertEquals(listOf(DeviceType.PHONE, DeviceType.TABLET), view.groups.map { it.deviceType })
+        val phoneServices = view.groups[0].services.map { it.id }.toSet()
+        assertTrue(view.groups[1].services.none { it.id in phoneServices }, "tablet services differ")
+        assertTrue(view.groups[0].models.size > 3)
+        // Brand, models, prices, services: the count does not grow with the number of models.
+        assertTrue(statements { grid.grid(samsung.id!!) } <= 5, "grid")
+    }
+
+    @Test
+    fun `brand grid saves all cells or none`() {
+        val apple = models.findBySlugAndVisibleTrueAndBrandVisibleTrue("apple-iphone-14")!!.brand.id!!
+        val before = grid.grid(apple).groups.first()
+        val a = before.models[0]
+        val b = before.models[1]
+        val service = before.services[1].id
+        val cellA = a.cells[1]
+        val cellB = b.cells[1]
+        // Someone saves model B on its own page after the grid was opened.
+        admin.saveTariffs(b.id, TariffUpdate(listOf(TariffRowInput(service, 4321, null, cellB.version))))
+        val e = runCatching {
+            grid.save(apple, GridUpdate(listOf(
+                GridCellInput(a.id, service, 1111, cellA.version),
+                GridCellInput(b.id, service, 2222, cellB.version),
+            )))
+        }.exceptionOrNull()
+        assertEquals(Metadata.Errors.STALE, (e as ApiException).code)
+        val after = grid.grid(apple).groups.first()
+        assertEquals(cellA.priceRub, after.models[0].cells[1].priceRub, "first cell not saved either")
+        assertEquals(4321, after.models[1].cells[1].priceRub)
+
+        val fresh = after.models[0].cells[1]
+        grid.save(apple, GridUpdate(listOf(GridCellInput(a.id, service, 1111, fresh.version))))
+        val saved = grid.grid(apple).groups.first().models[0].cells[1]
+        assertEquals(1111, saved.priceRub)
     }
 }

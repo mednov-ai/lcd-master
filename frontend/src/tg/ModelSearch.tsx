@@ -6,6 +6,7 @@ import { searchModels, type SearchModel } from '../search/search';
 import { formatRub } from '../track/format';
 import { Field } from '../ui/Field';
 import { LcdLoader } from '../ui/LcdLogo';
+import { formatDuration } from '../site/duration';
 
 const loadCatalog = (signal: AbortSignal) => unwrap(api.GET('/api/v1/catalog', { signal }));
 
@@ -69,7 +70,6 @@ export function ModelPrices({ slug, value, onChange }: PricesProps) {
   return (
     <fieldset className="tg-prices">
       <legend className="field__label">{t('tg.new.services')}</legend>
-      {prices.data.demo && <p className="stub">{t('tg.new.demo')}</p>}
       {prices.data.services.map((service) => (
         <label key={service.serviceId} className="tg-price">
           <input
@@ -77,7 +77,12 @@ export function ModelPrices({ slug, value, onChange }: PricesProps) {
             checked={value.includes(service.serviceId)}
             onChange={() => toggle(service.serviceId)}
           />
-          <span>{service.name}</span>
+          <span>
+            {service.name}
+            {service.durationMinutes != null && (
+              <small className="tg-price__time"> · {formatDuration(service.durationMinutes)}</small>
+            )}
+          </span>
           <b>{service.priceRub == null ? t('tg.new.onCheck') : formatRub(service.priceRub)}</b>
         </label>
       ))}

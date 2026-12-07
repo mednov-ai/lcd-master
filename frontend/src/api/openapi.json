@@ -551,6 +551,76 @@
                 }
             }
         },
+        "/api/v1/admin/brands/{id}/prices": {
+            "get": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "brandPrices",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BrandPriceGrid"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "catalog-admin-controller"
+                ],
+                "operationId": "saveBrandPrices",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GridUpdate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BrandPriceGrid"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/tg/requests": {
             "post": {
                 "tags": [
@@ -934,6 +1004,92 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/PublicKeyCredentialCreationOptions"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/prices/sheet/check": {
+            "post": {
+                "tags": [
+                    "price-sheet-controller"
+                ],
+                "operationId": "check",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SheetReport"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/prices/sheet/apply": {
+            "post": {
+                "tags": [
+                    "price-sheet-controller"
+                ],
+                "operationId": "apply",
+                "parameters": [
+                    {
+                        "name": "revision",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SheetApplied"
                                 }
                             }
                         }
@@ -1853,26 +2009,6 @@
                 }
             }
         },
-        "/api/v1/admin/stats": {
-            "get": {
-                "tags": [
-                    "catalog-admin-controller"
-                ],
-                "operationId": "stats",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/CatalogStats"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/admin/reviews": {
             "get": {
                 "tags": [
@@ -1932,6 +2068,27 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/RequestPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/prices/sheet": {
+            "get": {
+                "tags": [
+                    "price-sheet-controller"
+                ],
+                "operationId": "download",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
                                 }
                             }
                         }
@@ -2742,19 +2899,14 @@
                         "maximum": 1000000,
                         "minimum": 0
                     },
-                    "durationText": {
+                    "durationMinutes": {
                         "type": [
-                            "string",
+                            "integer",
                             "null"
                         ],
-                        "maxLength": 60,
-                        "minLength": 0
-                    },
-                    "demo": {
-                        "type": [
-                            "boolean",
-                            "null"
-                        ]
+                        "format": "int32",
+                        "maximum": 43200,
+                        "minimum": 1
                     },
                     "version": {
                         "type": [
@@ -2805,14 +2957,12 @@
                         ],
                         "format": "int32"
                     },
-                    "durationText": {
+                    "durationMinutes": {
                         "type": [
-                            "string",
+                            "integer",
                             "null"
-                        ]
-                    },
-                    "demo": {
-                        "type": "boolean"
+                        ],
+                        "format": "int32"
                     },
                     "version": {
                         "type": [
@@ -2823,7 +2973,6 @@
                     }
                 },
                 "required": [
-                    "demo",
                     "serviceId",
                     "serviceName",
                     "serviceVisible"
@@ -2959,6 +3108,185 @@
                     "sort",
                     "version",
                     "visible"
+                ]
+            },
+            "GridCellInput": {
+                "type": "object",
+                "properties": {
+                    "modelId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "serviceId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "priceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 0
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "modelId",
+                    "serviceId"
+                ]
+            },
+            "GridUpdate": {
+                "type": "object",
+                "properties": {
+                    "cells": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/GridCellInput"
+                        }
+                    }
+                },
+                "required": [
+                    "cells"
+                ]
+            },
+            "BrandPriceGrid": {
+                "type": "object",
+                "properties": {
+                    "brandId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "brandName": {
+                        "type": "string"
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PriceGridGroup"
+                        }
+                    }
+                },
+                "required": [
+                    "brandId",
+                    "brandName",
+                    "groups"
+                ]
+            },
+            "GridCell": {
+                "type": "object",
+                "properties": {
+                    "serviceId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "priceRub": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "serviceId"
+                ]
+            },
+            "GridModel": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "visible": {
+                        "type": "boolean"
+                    },
+                    "cells": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GridCell"
+                        }
+                    }
+                },
+                "required": [
+                    "cells",
+                    "id",
+                    "name",
+                    "visible"
+                ]
+            },
+            "GridService": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "PriceGridGroup": {
+                "type": "object",
+                "properties": {
+                    "deviceType": {
+                        "type": "string",
+                        "enum": [
+                            "PHONE",
+                            "TABLET",
+                            "LAPTOP",
+                            "WATCH"
+                        ]
+                    },
+                    "services": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GridService"
+                        }
+                    },
+                    "models": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GridModel"
+                        }
+                    }
+                },
+                "required": [
+                    "deviceType",
+                    "models",
+                    "services"
                 ]
             },
             "RequestForm": {
@@ -3402,14 +3730,16 @@
                         ]
                     },
                     "label": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "maxLength": 80,
                         "minLength": 0
                     }
                 },
                 "required": [
-                    "credential",
-                    "label"
+                    "credential"
                 ]
             },
             "PublicKeyCredentialAuthenticatorAttestationResponse": {
@@ -3548,6 +3878,201 @@
                         "type": "string"
                     }
                 }
+            },
+            "SheetChange": {
+                "type": "object",
+                "properties": {
+                    "brand": {
+                        "type": "string"
+                    },
+                    "model": {
+                        "type": "string"
+                    },
+                    "service": {
+                        "type": "string"
+                    },
+                    "field": {
+                        "type": "string",
+                        "enum": [
+                            "PRICE",
+                            "DURATION"
+                        ]
+                    },
+                    "before": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "after": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "brand",
+                    "field",
+                    "model",
+                    "service"
+                ]
+            },
+            "SheetError": {
+                "type": "object",
+                "properties": {
+                    "sheet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "row": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "column": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "SheetFavorites": {
+                "type": "object",
+                "properties": {
+                    "before": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "after": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "after",
+                    "before"
+                ]
+            },
+            "SheetNewModel": {
+                "type": "object",
+                "properties": {
+                    "brand": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "deviceType": {
+                        "type": "string",
+                        "enum": [
+                            "PHONE",
+                            "TABLET",
+                            "LAPTOP",
+                            "WATCH"
+                        ]
+                    },
+                    "newBrand": {
+                        "type": "boolean"
+                    },
+                    "similar": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "brand",
+                    "deviceType",
+                    "name",
+                    "newBrand"
+                ]
+            },
+            "SheetReport": {
+                "type": "object",
+                "properties": {
+                    "revision": {
+                        "type": "string"
+                    },
+                    "changes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SheetChange"
+                        }
+                    },
+                    "cleared": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SheetChange"
+                        }
+                    },
+                    "newModels": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SheetNewModel"
+                        }
+                    },
+                    "favorites": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/SheetFavorites"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SheetError"
+                        }
+                    }
+                },
+                "required": [
+                    "changes",
+                    "cleared",
+                    "errors",
+                    "newModels",
+                    "revision"
+                ]
+            },
+            "SheetApplied": {
+                "type": "object",
+                "properties": {
+                    "cells": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "models": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "favorites": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "cells",
+                    "favorites",
+                    "models"
+                ]
             },
             "OrderCreate": {
                 "type": "object",
@@ -4425,9 +4950,6 @@
                     "brand": {
                         "type": "string"
                     },
-                    "demo": {
-                        "type": "boolean"
-                    },
                     "services": {
                         "type": "array",
                         "items": {
@@ -4437,7 +4959,6 @@
                 },
                 "required": [
                     "brand",
-                    "demo",
                     "name",
                     "services",
                     "slug"
@@ -4460,18 +4981,15 @@
                         ],
                         "format": "int32"
                     },
-                    "duration": {
+                    "durationMinutes": {
                         "type": [
-                            "string",
+                            "integer",
                             "null"
-                        ]
-                    },
-                    "demo": {
-                        "type": "boolean"
+                        ],
+                        "format": "int32"
                     }
                 },
                 "required": [
-                    "demo",
                     "name",
                     "serviceId"
                 ]
@@ -4565,18 +5083,6 @@
                 "required": [
                     "headerName",
                     "token"
-                ]
-            },
-            "CatalogStats": {
-                "type": "object",
-                "properties": {
-                    "demoPrices": {
-                        "type": "integer",
-                        "format": "int64"
-                    }
-                },
-                "required": [
-                    "demoPrices"
                 ]
             },
             "PasskeyView": {

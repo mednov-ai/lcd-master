@@ -12,6 +12,30 @@ object Metadata {
         const val SERVICE_DUPLICATE = "catalog.service.duplicate"
         const val SERVICE_IN_USE = "catalog.service.in-use"
         const val TARIFF_DUPLICATE_SERVICE = "catalog.tariff.duplicate-service"
+        const val GRID_MODEL_OTHER_BRAND = "catalog.grid.model-other-brand"
+        const val GRID_SERVICE_OTHER_TYPE = "catalog.grid.service-other-type"
+        const val GRID_DUPLICATE_CELL = "catalog.grid.duplicate-cell"
+        /** Repair time out of range: from 1 minute to [Limits.DURATION_MAX_HOURS] hours. */
+        const val DURATION_RANGE = "catalog.duration.range"
+        const val SHEET_UNREADABLE = "catalog.sheet.error.unreadable"
+        const val SHEET_TOO_BIG = "catalog.sheet.error.too-big"
+        const val SHEET_TOO_MANY_ROWS = "catalog.sheet.error.too-many-rows"
+        const val SHEET_HAS_ERRORS = "catalog.sheet.error.has-errors"
+        const val SHEET_UNKNOWN_TYPE = "catalog.sheet.error.unknown-type"
+        const val SHEET_COLUMN_MISSING = "catalog.sheet.error.column-missing"
+        const val SHEET_COLUMN_TWICE = "catalog.sheet.error.column-twice"
+        const val SHEET_UNKNOWN_SERVICE = "catalog.sheet.error.unknown-service"
+        const val SHEET_PRICE_NOT_NUMBER = "catalog.sheet.error.price-not-number"
+        const val SHEET_PRICE_NEGATIVE = "catalog.sheet.error.price-negative"
+        const val SHEET_PRICE_TOO_BIG = "catalog.sheet.error.price-too-big"
+        const val SHEET_DURATION_BAD = "catalog.sheet.error.duration-bad"
+        const val SHEET_BRAND_MISSING = "catalog.sheet.error.brand-missing"
+        const val SHEET_MODELS_MISSING = "catalog.sheet.error.models-missing"
+        const val SHEET_NAME_TOO_LONG = "catalog.sheet.error.name-too-long"
+        const val SHEET_MODEL_TWICE = "catalog.sheet.error.model-twice"
+        const val SHEET_MODEL_OTHER_TYPE = "catalog.sheet.error.model-other-type"
+        const val SHEET_FAVORITE_UNKNOWN = "catalog.sheet.error.favorite-unknown"
+        const val SHEET_FAVORITE_TWICE = "catalog.sheet.error.favorite-twice"
         const val FAVORITES_LIMIT = "catalog.favorites.limit"
         const val FAVORITES_DUPLICATE = "catalog.favorites.duplicate"
         const val FAVORITES_MODEL_NOT_FOUND = "catalog.favorites.model-not-found"
@@ -24,6 +48,33 @@ object Metadata {
         const val MAX = 12
     }
 
+    /** The price sheet (.xlsx): its limits and the message codes of its sheet and column names. */
+    object Sheet {
+        const val MAX_BYTES = 2L * 1024 * 1024
+        const val MAX_ROWS = 5_000
+        const val FILE_NAME = "lcd-master-prices.xlsx"
+        const val CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        /** Several models in one row are listed with this separator. */
+        const val NAME_SEPARATOR = ";"
+        /** A new model this close (edits, spaces and case ignored) to an existing one is reported as similar. */
+        const val SIMILAR_DISTANCE = 2
+        /** Width of the name columns, in characters. */
+        const val NAME_WIDTH = 34
+        const val CELL_WIDTH = 14
+        const val PRICES = "catalog.sheet.prices"
+        const val DURATIONS = "catalog.sheet.durations"
+        const val FAVORITES = "catalog.sheet.favorites"
+        const val BRAND = "catalog.sheet.column.brand"
+        const val MODELS = "catalog.sheet.column.models"
+        const val MODEL = "catalog.sheet.column.model"
+        /** A column of files downloaded before the demo mark was dropped: skipped on upload. */
+        const val LEGACY_DEMO_COLUMN = "catalog.sheet.column.legacy-demo"
+        /** Number format of the hours on a time sheet: 0.5, 2. */
+        const val HOURS_FORMAT = "0.##"
+        /** Device type names in sheet titles: the prefix is completed with the type, e.g. PHONE. */
+        const val TYPE_PREFIX = "catalog.sheet.type."
+    }
+
     /** Field limits of admin forms. */
     object Limits {
         const val BRAND_NAME_MAX = 80
@@ -31,7 +82,10 @@ object Metadata {
         const val ALIASES_MAX = 20
         const val ALIAS_MAX = 120
         const val SERVICE_NAME_MAX = 120
-        const val DURATION_MAX = 60
+        const val DURATION_MAX_HOURS = 720
+        const val MINUTES_IN_HOUR = 60
+        const val DURATION_MIN_MINUTES = 1L
+        const val DURATION_MAX_MINUTES = 43_200L
         const val PRICE_MIN = 0L
         const val PRICE_MAX = 1_000_000L
     }

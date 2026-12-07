@@ -11,8 +11,3 @@ export function pickedTotal(services: PublicPrice[], picked: string[]): number {
   }
   return total;
 }
-
-/** Demo mark for the model: the whole model or at least one of its prices is a demo. */
-export function hasDemo(prices: ModelPrices): boolean {
-  return prices.demo || prices.services.some((s) => s.demo);
-}

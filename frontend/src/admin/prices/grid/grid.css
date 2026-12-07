@@ -1,0 +1,149 @@
+/* Brand price grid (specs/catalog-admin): a spreadsheet of models and services, prices typed in the cells. */
+.adm-grid-form {
+  display: grid;
+  gap: var(--gap-3);
+  min-width: 0;
+}
+
+.adm-grid {
+  display: grid;
+  gap: var(--gap-1);
+  min-width: 0;
+}
+
+/* The table scrolls sideways inside its block; the page itself never does. */
+.adm-grid__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+
+.adm-grid__table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 15px;
+}
+
+.adm-grid__table th,
+.adm-grid__table td {
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+
+.adm-grid__table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 10px;
+  min-width: 96px;
+  max-width: 140px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: right;
+  vertical-align: bottom;
+}
+
+/* The model column stays in place while the prices scroll under it on a phone. */
+.adm-grid__table .adm-grid__model {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 150px;
+  max-width: 220px;
+  padding: 0 12px;
+  background: var(--w);
+  text-align: left;
+  font-weight: 700;
+  box-shadow: 1px 0 0 var(--line);
+}
+
+.adm-grid__table thead .adm-grid__model {
+  z-index: 3;
+  background: var(--soft);
+}
+
+.adm-grid__model a {
+  color: inherit;
+}
+
+.adm-grid__model a:hover {
+  color: var(--accent-main);
+}
+
+.adm-grid__hidden {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.adm-grid__cell {
+  height: var(--control-h);
+  padding: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Read-only cells (no input) keep the padding of the inputs. */
+.adm-grid__cell:not(:has(input)) {
+  padding: 0 12px;
+}
+
+.adm-grid__input {
+  display: block;
+  width: 100%;
+  min-width: 96px;
+  height: var(--control-h);
+  padding: 0 12px;
+  font: inherit;
+  font-size: 16px;
+  text-align: right;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 0;
+}
+
+.adm-grid__input:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: var(--w);
+}
+
+.adm-grid__cell.is-changed {
+  background: var(--soft);
+  box-shadow: inset 3px 0 0 var(--select);
+}
+
+.adm-grid__cell.is-bad .adm-grid__input {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.adm-grid__errors {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.adm-grid__table tbody tr:hover th,
+.adm-grid__table tbody tr:hover td:not(.is-changed) {
+  background: color-mix(in srgb, var(--soft) 55%, var(--w));
+}
+
+@media (max-width: 640px) {
+  .adm-grid__table .adm-grid__model {
+    min-width: 112px;
+    max-width: 132px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .adm-grid__input {
+    min-width: 84px;
+    padding: 0 8px;
+  }
+}

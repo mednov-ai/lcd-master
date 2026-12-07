@@ -11,14 +11,18 @@ const service = (page: import('@playwright/test').Page, name: string) =>
   page.getByRole('checkbox', { name: new RegExp(`^${name},`) });
 
 test.describe('price finder', () => {
-  test('a popular model opens its prices with one tap and goes into the address', async ({ page }) => {
-    await stubSite(page, { demo: true });
+  test('a popular model opens its prices with one tap, shows the repair times and goes into the address', async ({
+    page,
+  }) => {
+    await stubSite(page);
     await page.goto('./');
     const popular = page.locator('.quick').first().getByRole('button');
     await expect(popular).toHaveText([site.quick.howtoButton, 'Galaxy A55', 'iPhone 13']);
     await page.getByRole('button', { name: 'iPhone 13', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'iPhone 13' })).toBeVisible();
-    await expect(page.getByText(site.panel.demo)).toBeVisible();
+    // Repair times typed in hours show as "1 h 30 min" and "30 min" (in Russian).
+    await expect(service(page, 'Screen')).toContainText('1 \u0447 30 \u043c\u0438\u043d');
+    await expect(service(page, 'Battery')).toContainText('30 \u043c\u0438\u043d');
     await expect(page).toHaveURL(/[?&]model=apple-iphone-13$/);
   });
 

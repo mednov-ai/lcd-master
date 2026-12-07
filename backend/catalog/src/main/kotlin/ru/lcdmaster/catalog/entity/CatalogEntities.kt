@@ -94,8 +94,8 @@ class ModelPrice(
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "model_id") var model: DeviceModel,
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "service_id") var service: RepairService,
     @Column(name = "price_rub") var priceRub: Int? = null,
-    @Column(name = "duration_text") var durationText: String? = null,
-    @Column(nullable = false) var demo: Boolean = false,
+    /** Repair time in minutes; null when not set. */
+    @Column(name = "duration_minutes") var durationMinutes: Int? = null,
 ) {
     @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0

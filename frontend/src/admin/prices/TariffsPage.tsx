@@ -7,33 +7,28 @@ import { Button } from '../../ui/Button';
 import { LcdLoader } from '../../ui/LcdLogo';
 import { useToast } from '../../ui/Toast';
 import { loadTariffs, PRICES_ROOT, siteLink, type TariffRow, type TariffSheet } from './catalogApi';
-import { DemoBanner, useCanEdit } from './common';
-import {
-  BAD_PRICE,
-  draftsOf,
-  hasBadPrice,
-  hasChanges,
-  parsePrice,
-  shownDemo,
-  updateOf,
-  type Draft,
-} from './tariffs';
+import { BAD_DURATION, parseHours } from '../../site/duration';
+import { useCanEdit } from './common';
+import { BAD_PRICE, draftsOf, hasBadInput, hasChanges, parsePrice, updateOf, type Draft } from './tariffs';
 
 interface RowProps {
   index: number;
   row: TariffRow;
   draft: Draft;
-  serverError?: string;
+  priceServerError?: string;
+  timeServerError?: string;
   canEdit: boolean;
   onChange: (patch: Partial<Draft>) => void;
 }
 
-function PriceRow({ index, row, draft, serverError, canEdit, onChange }: RowProps) {
-  const bad = parsePrice(draft.price) === BAD_PRICE;
-  const error = bad ? t('admin.prices.priceBad') : serverError;
-  const errorId = `price-error-${index}`;
+function PriceRow({ index, row, draft, priceServerError, timeServerError, canEdit, onChange }: RowProps) {
+  const priceError = parsePrice(draft.price) === BAD_PRICE ? t('admin.prices.priceBad') : priceServerError;
+  const timeError =
+    parseHours(draft.duration) === BAD_DURATION ? t('admin.prices.durationBad') : timeServerError;
+  const priceErrorId = `price-error-${index}`;
+  const timeErrorId = `time-error-${index}`;
   return (
-    <li className={shownDemo(row, draft) ? 'adm-tariff is-demo' : 'adm-tariff'}>
+    <li className="adm-tariff">
       <span className="adm-tariff__name">
         {row.serviceName}
         {!row.serviceVisible && <span className="adm-chip">{t('admin.prices.hiddenService')}</span>}
@@ -45,31 +40,29 @@ function PriceRow({ index, row, draft, serverError, canEdit, onChange }: RowProp
         placeholder={t('admin.prices.pricePlaceholder')}
         value={draft.price}
         disabled={!canEdit}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
+        aria-invalid={priceError ? true : undefined}
+        aria-describedby={priceError ? priceErrorId : undefined}
         onChange={(e) => onChange({ price: e.target.value })}
       />
       <input
         className="field__input cut adm-tariff__time"
         aria-label={`${row.serviceName}: ${t('admin.prices.duration')}`}
+        inputMode="decimal"
         placeholder={t('admin.prices.durationPlaceholder')}
         value={draft.duration}
         disabled={!canEdit}
+        aria-invalid={timeError ? true : undefined}
+        aria-describedby={timeError ? timeErrorId : undefined}
         onChange={(e) => onChange({ duration: e.target.value })}
       />
-      <label className="adm-check adm-tariff__demo">
-        <input
-          type="checkbox"
-          aria-label={`${row.serviceName}: ${t('admin.prices.demo')}`}
-          checked={shownDemo(row, draft)}
-          disabled={!canEdit}
-          onChange={(e) => onChange({ demo: e.target.checked, demoTouched: true })}
-        />
-        {t('admin.prices.demo')}
-      </label>
-      {error && (
-        <span className="field__error adm-tariff__error" id={errorId} role="alert">
-          {error}
+      {priceError && (
+        <span className="field__error adm-tariff__error" id={priceErrorId} role="alert">
+          {priceError}
+        </span>
+      )}
+      {timeError && (
+        <span className="field__error adm-tariff__error" id={timeErrorId} role="alert">
+          {timeError}
         </span>
       )}
     </li>
@@ -107,7 +100,7 @@ function TariffForm({ sheet, onSaved, onRefresh }: FormProps) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (hasBadPrice(drafts)) return;
+    if (hasBadInput(drafts)) return;
     const path = { params: { path: { id: sheet.modelId } } };
     const body = updateOf(sheet, drafts);
     const saved = await submit.run(() =>
@@ -120,12 +113,11 @@ function TariffForm({ sheet, onSaved, onRefresh }: FormProps) {
 
   return (
     <form className="adm-section adm-tariffs" onSubmit={onSubmit}>
-      {canEdit && <p className="muted adm-small">{t('admin.prices.demoNote')}</p>}
+      {canEdit && <p className="muted adm-small">{t('admin.prices.durationHint')}</p>}
       <div className="adm-tariff adm-tariff--head" aria-hidden="true">
         <span>{t('admin.prices.service')}</span>
         <span>{t('admin.prices.price')}</span>
         <span>{t('admin.prices.duration')}</span>
-        <span>{t('admin.prices.demo')}</span>
       </div>
       <ul className="adm-tariff-list">
         {sheet.rows.map((row, i) => (
@@ -134,7 +126,8 @@ function TariffForm({ sheet, onSaved, onRefresh }: FormProps) {
             index={i}
             row={row}
             draft={drafts[i]}
-            serverError={submit.fieldErrors[`rows[${i}].priceRub`]}
+            priceServerError={submit.fieldErrors[`rows[${i}].priceRub`]}
+            timeServerError={submit.fieldErrors[`rows[${i}].durationMinutes`]}
             canEdit={canEdit}
             onChange={(patch) => change(i, patch)}
           />
@@ -143,7 +136,7 @@ function TariffForm({ sheet, onSaved, onRefresh }: FormProps) {
       {submit.stale && <StaleNote onRefresh={onRefresh} />}
       {canEdit && (
         <div className="adm-savebar">
-          <Button type="submit" busy={submit.busy} disabled={!changed || hasBadPrice(drafts)}>
+          <Button type="submit" busy={submit.busy} disabled={!changed || hasBadInput(drafts)}>
             {t('admin.prices.saveAll')}
           </Button>
           {changed && <span className="muted">{t('admin.prices.unsaved')}</span>}
@@ -153,7 +146,7 @@ function TariffForm({ sheet, onSaved, onRefresh }: FormProps) {
   );
 }
 
-/** Prices of one model: price, repair time and the demo mark for every service. */
+/** Prices of one model: price and repair time in hours for every service. */
 export function TariffsPage() {
   const { id = '' } = useParams();
   const load = useCallback((signal: AbortSignal) => loadTariffs(id, signal), [id]);
@@ -177,7 +170,6 @@ export function TariffsPage() {
               {t('admin.prices.onSite')}
             </a>
           </div>
-          <DemoBanner key={formKey} />
           <TariffForm key={formKey} sheet={sheet} onSaved={query.reload} onRefresh={query.reload} />
         </>
       )}

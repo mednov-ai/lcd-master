@@ -21,8 +21,6 @@ export const loadServices = (signal: AbortSignal) => unwrap(api.GET('/api/v1/adm
 
 export const loadFavorites = (signal: AbortSignal) => unwrap(api.GET('/api/v1/admin/favorites', { signal }));
 
-export const loadStats = (signal: AbortSignal) => unwrap(api.GET('/api/v1/admin/stats', { signal }));
-
 export function loadModels(brandId: string, signal: AbortSignal) {
   return unwrap(api.GET('/api/v1/admin/models', { params: { query: { brandId } }, signal }));
 }

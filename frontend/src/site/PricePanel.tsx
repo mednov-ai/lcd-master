@@ -6,7 +6,8 @@ import { Button } from '../ui/Button';
 import { LcdLoader, LcdLogo } from '../ui/LcdLogo';
 import { ANCHORS, MAIN_PHONE } from './contacts';
 import { plural } from './plural';
-import { hasDemo, pickedTotal, type ModelPrices, type PublicPrice } from './prices';
+import { formatDuration } from './duration';
+import { pickedTotal, type ModelPrices, type PublicPrice } from './prices';
 import { RepairPoint } from './RepairPoint';
 import { shimmerRef } from '../ui/shimmer';
 import { useCountUp } from './useCountUp';
@@ -92,7 +93,7 @@ function ServiceRow({
       <span className={service.priceRub === 0 ? 'svc__price svc__price--free' : 'svc__price'}>
         {priceText(service)}
       </span>
-      {service.duration && <small>{service.duration}</small>}
+      {service.durationMinutes != null && <small>{formatDuration(service.durationMinutes)}</small>}
     </button>
   );
 }
@@ -129,7 +130,6 @@ function Prices({
             {data.brand} · {t('site.panel.pick')}
           </small>
         </div>
-        {hasDemo(data) && <span className="demo-mark">{t('site.panel.demo')}</span>}
       </div>
       <button type="button" className="panel__change" onClick={onOtherModel}>
         {t('site.panel.change')}

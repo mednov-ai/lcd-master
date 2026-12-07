@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TariffSheet } from './catalogApi';
-import { BAD_PRICE, draftsOf, hasBadPrice, hasChanges, parsePrice, shownDemo, updateOf } from './tariffs';
+import { BAD_PRICE, draftsOf, hasBadInput, hasChanges, parsePrice, updateOf } from './tariffs';
 
 const sheet: TariffSheet = {
   modelId: 'm1',
@@ -13,8 +13,7 @@ const sheet: TariffSheet = {
       serviceName: 'Screen',
       serviceVisible: true,
       priceRub: 3000,
-      durationText: null,
-      demo: true,
+      durationMinutes: 20,
       version: 2,
     },
     {
@@ -22,8 +21,7 @@ const sheet: TariffSheet = {
       serviceName: 'Battery',
       serviceVisible: true,
       priceRub: null,
-      durationText: null,
-      demo: false,
+      durationMinutes: null,
       version: null,
     },
   ],
@@ -36,26 +34,22 @@ describe('prices table', () => {
     expect(parsePrice('-5')).toBe(BAD_PRICE);
     expect(parsePrice('abc')).toBe(BAD_PRICE);
     expect(parsePrice('1000001')).toBe(BAD_PRICE);
-    expect(hasBadPrice([{ price: '12x', duration: '', demo: false, demoTouched: false }])).toBe(true);
+    expect(hasBadInput([{ price: '12x', duration: '' }])).toBe(true);
+    expect(hasBadInput([{ price: '100', duration: '0' }])).toBe(true);
+    expect(hasBadInput([{ price: '100', duration: '0,5' }])).toBe(false);
   });
 
-  it('a new price clears the demo mark unless it is ticked again', () => {
+  it('sends every row with its version and the time in minutes', () => {
     const drafts = draftsOf(sheet);
-    expect(shownDemo(sheet.rows[0], drafts[0])).toBe(true);
-    const typed = { ...drafts[0], price: '4990' };
-    expect(shownDemo(sheet.rows[0], typed)).toBe(false);
-    expect(shownDemo(sheet.rows[0], { ...typed, demo: true, demoTouched: true })).toBe(true);
-  });
-
-  it('sends every row with its version; the demo flag only when it was clicked', () => {
-    const drafts = draftsOf(sheet);
+    // 20 minutes read back as "0,33" hours is still no change.
+    expect(drafts[0].duration).toBe('0,33');
     expect(hasChanges(sheet, drafts)).toBe(false);
     drafts[0] = { ...drafts[0], price: '4990' };
-    drafts[1] = { ...drafts[1], duration: ' 1 hour ' };
+    drafts[1] = { ...drafts[1], duration: ' 0,5 ' };
     expect(hasChanges(sheet, drafts)).toBe(true);
     expect(updateOf(sheet, drafts).rows).toEqual([
-      { serviceId: 's1', priceRub: 4990, durationText: null, demo: null, version: 2 },
-      { serviceId: 's2', priceRub: null, durationText: '1 hour', demo: null, version: null },
+      { serviceId: 's1', priceRub: 4990, durationMinutes: 20, version: 2 },
+      { serviceId: 's2', priceRub: null, durationMinutes: 30, version: null },
     ]);
   });
 });

@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/brands/{id}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["brandPrices"];
+        put: operations["saveBrandPrices"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tg/requests": {
         parameters: {
             query?: never;
@@ -334,6 +350,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["options"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/prices/sheet/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/prices/sheet/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["apply"];
         delete?: never;
         options?: never;
         head?: never;
@@ -724,22 +772,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["stats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/reviews": {
         parameters: {
             query?: never;
@@ -764,6 +796,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["list_6"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/prices/sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["download"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1015,8 +1063,8 @@ export interface components {
             serviceId: string | null;
             /** Format: int32 */
             priceRub?: number | null;
-            durationText?: string | null;
-            demo?: boolean | null;
+            /** Format: int32 */
+            durationMinutes?: number | null;
             /** Format: int64 */
             version?: number | null;
         };
@@ -1030,8 +1078,8 @@ export interface components {
             serviceVisible: boolean;
             /** Format: int32 */
             priceRub?: number | null;
-            durationText?: string | null;
-            demo: boolean;
+            /** Format: int32 */
+            durationMinutes?: number | null;
             /** Format: int64 */
             version?: number | null;
         };
@@ -1070,6 +1118,51 @@ export interface components {
             visible: boolean;
             /** Format: int64 */
             version: number;
+        };
+        GridCellInput: {
+            /** Format: uuid */
+            modelId: string | null;
+            /** Format: uuid */
+            serviceId: string | null;
+            /** Format: int32 */
+            priceRub?: number | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
+        GridUpdate: {
+            cells: components["schemas"]["GridCellInput"][] | null;
+        };
+        BrandPriceGrid: {
+            /** Format: uuid */
+            brandId: string;
+            brandName: string;
+            groups: components["schemas"]["PriceGridGroup"][];
+        };
+        GridCell: {
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: int32 */
+            priceRub?: number | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
+        GridModel: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            visible: boolean;
+            cells: components["schemas"]["GridCell"][];
+        };
+        GridService: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        PriceGridGroup: {
+            /** @enum {string} */
+            deviceType: "PHONE" | "TABLET" | "LAPTOP" | "WATCH";
+            services: components["schemas"]["GridService"][];
+            models: components["schemas"]["GridModel"][];
         };
         RequestForm: {
             name?: string | null;
@@ -1183,7 +1276,7 @@ export interface components {
         };
         PasskeyRegistration: {
             credential: components["schemas"]["PublicKeyCredentialAuthenticatorAttestationResponse"] | null;
-            label: string;
+            label?: string | null;
         };
         PublicKeyCredentialAuthenticatorAttestationResponse: {
             id?: string;
@@ -1232,6 +1325,49 @@ export interface components {
         };
         ResidentKeyRequirement: {
             value?: string;
+        };
+        SheetChange: {
+            brand: string;
+            model: string;
+            service: string;
+            /** @enum {string} */
+            field: "PRICE" | "DURATION";
+            before?: string | null;
+            after?: string | null;
+        };
+        SheetError: {
+            sheet?: string | null;
+            /** Format: int32 */
+            row?: number | null;
+            column?: string | null;
+            message: string;
+        };
+        SheetFavorites: {
+            before: string[];
+            after: string[];
+        };
+        SheetNewModel: {
+            brand: string;
+            name: string;
+            /** @enum {string} */
+            deviceType: "PHONE" | "TABLET" | "LAPTOP" | "WATCH";
+            newBrand: boolean;
+            similar?: string | null;
+        };
+        SheetReport: {
+            revision: string;
+            changes: components["schemas"]["SheetChange"][];
+            cleared: components["schemas"]["SheetChange"][];
+            newModels: components["schemas"]["SheetNewModel"][];
+            favorites?: components["schemas"]["SheetFavorites"] | null;
+            errors: components["schemas"]["SheetError"][];
+        };
+        SheetApplied: {
+            /** Format: int32 */
+            cells: number;
+            /** Format: int32 */
+            models: number;
+            favorites: boolean;
         };
         OrderCreate: {
             phone: string;
@@ -1441,7 +1577,6 @@ export interface components {
             slug: string;
             name: string;
             brand: string;
-            demo: boolean;
             services: components["schemas"]["PublicPrice"][];
         };
         PublicPrice: {
@@ -1450,8 +1585,8 @@ export interface components {
             name: string;
             /** Format: int32 */
             priceRub?: number | null;
-            duration?: string | null;
-            demo: boolean;
+            /** Format: int32 */
+            durationMinutes?: number | null;
         };
         CatalogView: {
             brands: components["schemas"]["PublicBrand"][];
@@ -1475,10 +1610,6 @@ export interface components {
         CsrfView: {
             headerName: string;
             token: string;
-        };
-        CatalogStats: {
-            /** Format: int64 */
-            demoPrices: number;
         };
         PasskeyView: {
             id: string;
@@ -1919,6 +2050,54 @@ export interface operations {
             };
         };
     };
+    brandPrices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandPriceGrid"];
+                };
+            };
+        };
+    };
+    saveBrandPrices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GridUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandPriceGrid"];
+                };
+            };
+        };
+    };
     submit: {
         parameters: {
             query?: never;
@@ -2249,6 +2428,62 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PublicKeyCredentialCreationOptions"];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SheetReport"];
+                };
+            };
+        };
+    };
+    apply: {
+        parameters: {
+            query: {
+                revision: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SheetApplied"];
                 };
             };
         };
@@ -2902,26 +3137,6 @@ export interface operations {
             };
         };
     };
-    stats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CatalogStats"];
-                };
-            };
-        };
-    };
     list_5: {
         parameters: {
             query?: never;
@@ -2961,6 +3176,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RequestPage"];
+                };
+            };
+        };
+    };
+    download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };

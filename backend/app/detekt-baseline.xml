@@ -9,7 +9,6 @@
     <ID>MaxLineLength:AuthIntegrationTest.kt:AuthIntegrationTest$val blocked = client("10.2.1.1").post("/api/v1/auth/password", mapOf("username" to "vera", "password" to password))</ID>
     <ID>MaxLineLength:AuthIntegrationTest.kt:AuthIntegrationTest$val change = first.post("/api/v1/admin/security/password", mapOf("current" to password, "next" to "Brand-new-pass-7"))</ID>
     <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$"/api/v1/requests"</ID>
-    <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$admin.saveTariffs(modelId, TariffUpdate(listOf(TariffRowInput(screen, (before.priceRub ?: 0) + 1000, null, null, before.version))))</ID>
     <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$assertEquals(201, c.post("/api/v1/requests", mapOf("phone" to "89160000000", "consent" to true), withCsrf = false).status)</ID>
     <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$client("10.3.0.6").post("/api/v1/requests", mapOf("phone" to "89165554433", "consent" to true), withCsrf = false)</ID>
     <ID>MaxLineLength:RequestsIntegrationTest.kt:RequestsIntegrationTest$val item = s.get("/api/v1/admin/requests?status=NEW").json!!["items"].first { it["phone"].asString() == "+79165554433" }</ID>

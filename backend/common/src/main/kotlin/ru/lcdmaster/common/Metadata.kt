@@ -12,6 +12,7 @@ object Metadata {
         const val AUTH_REQUIRED = "error.auth-required"
         const val ACCESS_DENIED = "error.access-denied"
         const val PASSWORD_CHANGE_REQUIRED = "error.password-change-required"
+        const val UPLOAD_TOO_BIG = "error.upload-too-big"
     }
 
     /**

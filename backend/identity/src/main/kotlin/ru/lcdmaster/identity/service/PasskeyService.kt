@@ -1,6 +1,7 @@
 package ru.lcdmaster.identity.service
 
 import jakarta.servlet.http.HttpServletRequest
+import org.springframework.http.HttpHeaders
 import org.springframework.security.core.Authentication
 import org.springframework.security.web.webauthn.api.AuthenticatorAttestationResponse
 import org.springframework.security.web.webauthn.api.PublicKeyCredential
@@ -26,6 +27,7 @@ class PasskeyService(
     private val users: WebAuthnUserRowRepository,
     private val credentials: WebAuthnCredentialRowRepository,
     private val relying: WebAuthnRelyingPartyOperations,
+    private val names: PasskeyNames,
 ) {
     @Transactional(readOnly = true)
     fun count(username: String): Int {
@@ -48,17 +50,38 @@ class PasskeyService(
     }
 
     @Transactional
-    fun register(req: HttpServletRequest, auth: Authentication, credential: PublicKeyCredential<AuthenticatorAttestationResponse>, label: String) {
+    fun register(
+        req: HttpServletRequest,
+        auth: Authentication,
+        credential: PublicKeyCredential<AuthenticatorAttestationResponse>,
+        label: String?,
+    ) {
         val session = req.getSession(false)
         val options = session?.getAttribute(CREATION_OPTIONS) as? PublicKeyCredentialCreationOptions
             ?: badRequest(Metadata.Errors.PASSKEY_ADD_FAILED)
         session.removeAttribute(CREATION_OPTIONS)
         if (options.user.name != auth.name) badRequest(Metadata.Errors.PASSKEY_ADD_FAILED)
+        val name = labelFor(auth.name, credential, label, req.getHeader(HttpHeaders.USER_AGENT))
         try {
-            relying.registerCredential(ImmutableRelyingPartyRegistrationRequest(options, RelyingPartyPublicKey(credential, label.trim())))
+            val key = RelyingPartyPublicKey(credential, name)
+            relying.registerCredential(ImmutableRelyingPartyRegistrationRequest(options, key))
         } catch (_: RuntimeException) {
             badRequest(Metadata.Errors.PASSKEY_ADD_FAILED)
         }
+    }
+
+    /** The name typed by the employee, or one made by [PasskeyNames] that the employee does not have yet. */
+    private fun labelFor(
+        username: String,
+        credential: PublicKeyCredential<AuthenticatorAttestationResponse>,
+        label: String?,
+        userAgent: String?,
+    ): String {
+        val typed = label?.trim().orEmpty()
+        if (typed.isNotEmpty()) return typed
+        val taken = list(username).map { it.label }
+        val made = names.name(credential.response.attestationObject.bytes, userAgent, taken)
+        return made.take(Metadata.Account.PASSKEY_LABEL_MAX)
     }
 
     @Transactional

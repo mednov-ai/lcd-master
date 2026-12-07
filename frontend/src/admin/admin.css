@@ -131,20 +131,49 @@
   justify-items: start;
 }
 
+/*
+ * A row of fields and buttons (specs/admin-workspace, "Uniform form layout"): everything starts at the top,
+ * a button or a check beside labelled fields drops by the label line, so its top and bottom meet the
+ * field's; hints and errors grow downwards and move only the next row.
+ */
 .adm-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: 10px;
+  align-items: flex-start;
+  gap: var(--gap-2);
 }
 
 .adm-row > .field {
   flex: 1 1 200px;
 }
 
+.adm-row:has(> .field) > :not(.field) {
+  margin-top: var(--label-h);
+}
+
+/* A row with no labelled field: a title, a chip, a select and a button share one centre line. */
+.adm-row:not(:has(> .field)) {
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .adm-row:has(> .field) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .adm-row:has(> .field) > :not(.field) {
+    margin-top: 0;
+  }
+
+  .adm-row > .field {
+    flex: none;
+  }
+}
+
 .adm-form {
   display: grid;
-  gap: 14px;
+  gap: var(--gap-3);
   max-width: 640px;
 }
 
@@ -155,7 +184,8 @@
 .adm-grid2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
+  align-items: start;
+  gap: var(--gap-3);
 }
 
 /* Lists: rows divided by lines, not cards; a whole row is the link. */
@@ -167,7 +197,7 @@
 .adm-list__row {
   display: grid;
   gap: 2px 12px;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   padding: 12px 4px;
   min-height: 44px;
   border-bottom: 1px solid var(--line);
@@ -182,8 +212,11 @@ a.adm-list__row:hover {
 }
 
 .adm-list__side {
-  text-align: right;
-  white-space: nowrap;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-1);
 }
 
 .adm-list__sub {
@@ -224,7 +257,7 @@ a.adm-list__row:hover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: var(--control-h);
   padding: 0 12px;
   background: var(--soft);
   font-weight: 600;
@@ -237,11 +270,22 @@ a.adm-list__row:hover {
   accent-color: var(--red);
 }
 
+/* Selects look like the text fields beside them: same height, ground and focus frame. */
 .adm-select {
-  min-height: 48px;
-  padding: 0 12px;
+  --cut: 8px;
+  min-height: var(--control-h);
+  padding: 0 14px;
+  font: inherit;
   font-size: 16px;
-  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--soft);
+  border: 2px solid transparent;
+  border-radius: 0;
+}
+
+.adm-select:focus {
+  outline: none;
+  border-color: var(--ink);
   background: var(--w);
 }
 
@@ -400,21 +444,27 @@ a.adm-list__row:hover {
   }
 }
 
-.adm-master {
-  align-items: center;
-}
-
 .adm-item {
   grid-template-columns: 1fr auto auto auto;
   align-items: center;
 }
 
 .adm-price {
+  --cut: 8px;
   width: 120px;
-  min-height: 44px;
-  padding: 0 10px;
+  min-height: var(--control-h);
+  padding: 0 12px;
+  font: inherit;
   font-size: 16px;
-  border: 1px solid var(--line);
+  background: var(--soft);
+  border: 2px solid transparent;
+  border-radius: 0;
+}
+
+.adm-price:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: var(--w);
 }
 
 .adm-totals {
@@ -492,7 +542,8 @@ a.adm-list__row:hover {
 /* Fields inside grey blocks need their own white ground, or they disappear. */
 .adm-issue .field__input,
 .adm-add .field__input,
-.adm-add .adm-select {
+.adm-add .adm-select,
+.adm-add .adm-price {
   background: var(--w);
 }
 
@@ -519,4 +570,20 @@ a.adm-list__row:hover {
 .adm-filters,
 .adm-history li {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Offer to create a passkey: above the page, until there is one or "Later". */
+.adm-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-3);
+  margin: 0 0 var(--gap-4);
+}
+
+.adm-offer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-2);
 }

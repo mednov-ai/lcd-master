@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 48px;
+  min-height: var(--control-h);
   padding: 0 24px;
   font-weight: 700;
   font-size: 16px;
@@ -143,20 +143,24 @@
   width: 100%;
 }
 
+/* Label, control, then the hint or error: the control sits at the same height in every field of a row. */
 .field {
   display: grid;
-  gap: 6px;
+  align-content: start;
+  gap: var(--label-gap);
 }
 
 .field__label {
+  min-height: var(--label-line);
   font-size: 14px;
+  line-height: var(--label-line);
   font-weight: 600;
 }
 
 .field__input {
   --cut: 8px;
   width: 100%;
-  min-height: 48px;
+  min-height: var(--control-h);
   padding: 10px 14px;
   font-size: 16px;
   background: var(--soft);
@@ -168,6 +172,11 @@
   outline: none;
   border-color: var(--ink);
   background: var(--w);
+}
+
+/* Date and number inputs bring their own taller box in some browsers; a one-line field is exactly one height. */
+input.field__input {
+  height: var(--control-h);
 }
 
 textarea.field__input {

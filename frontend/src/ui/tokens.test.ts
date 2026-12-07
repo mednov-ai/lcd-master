@@ -68,3 +68,32 @@ describe('brand tokens', () => {
     expect(leftovers).toEqual([]);
   });
 });
+
+describe('form tokens (specs/admin-workspace)', () => {
+  it('declare one control height, the label line and the spacing scale', () => {
+    for (const name of [
+      'control-h',
+      'label-line',
+      'label-gap',
+      'label-h',
+      'gap-1',
+      'gap-2',
+      'gap-3',
+      'gap-4',
+    ])
+      expect(base, `--${name}`).toMatch(new RegExp(`--${name}:`));
+  });
+
+  it('give fields, selects, buttons and checks that one height instead of their own numbers', () => {
+    const css = ['src/ui/controls.css', 'src/admin/admin.css', 'src/admin/prices/prices.css']
+      .map((path) => readFileSync(join(ROOT, path), 'utf8'))
+      .join('\n');
+    const own = /min-height:\s*(44|46|48)px/;
+    const blocks = css
+      .split('}')
+      .filter(
+        (block) => own.test(block) && /field__input|adm-select|adm-price|adm-check\b|\.btn\b/.test(block),
+      );
+    expect(blocks).toEqual([]);
+  });
+});

@@ -14,8 +14,17 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import ru.lcdmaster.catalog.service.BrandPriceService
 import ru.lcdmaster.catalog.service.CatalogAdminService
+import ru.lcdmaster.catalog.service.PriceSheetService
 import ru.lcdmaster.catalog.service.PublicCatalogService
+import org.springframework.http.CacheControl
+import org.springframework.http.ContentDisposition
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.web.multipart.MultipartFile
+import ru.lcdmaster.catalog.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
 import java.util.UUID
 
@@ -30,7 +39,7 @@ class PublicCatalogController(private val catalog: PublicCatalogService) {
 @RestController
 @RequestMapping("/api/v1/admin")
 @PreAuthorize(CommonMetadata.Access.ADMIN)
-class CatalogAdminController(private val admin: CatalogAdminService) {
+class CatalogAdminController(private val admin: CatalogAdminService, private val grid: BrandPriceService) {
     @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/brands") fun brands() = admin.brands()
 
@@ -74,10 +83,36 @@ class CatalogAdminController(private val admin: CatalogAdminService) {
     fun saveTariffs(@PathVariable id: UUID, @Valid @RequestBody update: TariffUpdate) = admin.saveTariffs(id, update)
 
     @PreAuthorize(CommonMetadata.Access.STAFF)
+    @GetMapping("/brands/{id}/prices") fun brandPrices(@PathVariable id: UUID) = grid.grid(id)
+
+    @PutMapping("/brands/{id}/prices")
+    fun saveBrandPrices(@PathVariable id: UUID, @Valid @RequestBody update: GridUpdate) = grid.save(id, update)
+
+    @PreAuthorize(CommonMetadata.Access.STAFF)
     @GetMapping("/favorites") fun favorites() = admin.favorites()
 
     @PutMapping("/favorites") fun saveFavorites(@Valid @RequestBody input: FavoritesInput) = admin.saveFavorites(input.modelIds!!)
+}
 
-    @PreAuthorize(CommonMetadata.Access.STAFF)
-    @GetMapping("/stats") fun stats() = admin.stats()
+/** The price sheet .xlsx (specs/price-sheet): administrators only. */
+@RestController
+@RequestMapping("/api/v1/admin/prices/sheet")
+@PreAuthorize(CommonMetadata.Access.ADMIN)
+class PriceSheetController(private val sheet: PriceSheetService) {
+    @GetMapping
+    fun download(): ResponseEntity<ByteArray> {
+        val disposition = ContentDisposition.attachment().filename(Metadata.Sheet.FILE_NAME).build()
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(Metadata.Sheet.CONTENT_TYPE))
+            .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+            .cacheControl(CacheControl.noStore())
+            .body(sheet.download())
+    }
+
+    @PostMapping("/check", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    fun check(@RequestParam("file") file: MultipartFile): SheetReport = sheet.check(file.bytes)
+
+    @PostMapping("/apply", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    fun apply(@RequestParam("file") file: MultipartFile, @RequestParam("revision") revision: String): SheetApplied =
+        sheet.apply(file.bytes, revision)
 }

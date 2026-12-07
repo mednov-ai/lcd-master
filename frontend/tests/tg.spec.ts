@@ -110,10 +110,9 @@ async function stub(page: Page, startParam: string | null): Promise<Stubs> {
         slug: 'apple-iphone-13',
         name: 'iPhone 13',
         brand: 'Apple',
-        demo: false,
         services: [
-          { serviceId: 's1', name: 'Battery', priceRub: 3990, duration: null, demo: false },
-          { serviceId: 's2', name: 'Screen', priceRub: 12990, duration: null, demo: false },
+          { serviceId: 's1', name: 'Battery', priceRub: 3990, durationMinutes: 30 },
+          { serviceId: 's2', name: 'Screen', priceRub: 12990, durationMinutes: null },
         ],
       },
     }),

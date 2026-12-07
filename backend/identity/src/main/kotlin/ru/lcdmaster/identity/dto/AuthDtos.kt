@@ -41,12 +41,12 @@ data class PasskeyLogin(
     val credential: PublicKeyCredential<AuthenticatorAssertionResponse>?,
 )
 
+/** [label] may be left out: the server names the key by its provider or by device and browser, and the date. */
 data class PasskeyRegistration(
     @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
     val credential: PublicKeyCredential<AuthenticatorAttestationResponse>?,
-    @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
     @field:Size(max = Metadata.Account.PASSKEY_LABEL_MAX, message = CommonMetadata.Validation.TOO_LONG)
-    val label: String,
+    val label: String? = null,
 )
 
 data class PasskeyView(val id: String, val label: String, val created: String, val lastUsed: String)

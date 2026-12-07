@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-demo-off-duration-minutes
+      author: lcd-master
+      context: schema
+      comment: >
+        No demo mark on prices (decision of 07.12.2026); the repair time is a number of minutes instead of free text.
+        Text times are not carried over: there were none on the stand or locally. If any appear, the change stops
+        before it drops anything.
+      preConditions:
+        - onFail: HALT
+        - onFailMessage: model_price.duration_text has values; move them to minutes by hand before this change
+        - sqlCheck:
+            expectedResult: 0
+            sql: select count(*) from model_price where duration_text is not null and trim(duration_text) <> ''
+      changes:
+        - dropColumn:
+            tableName: model_price
+            columnName: demo
+        - addColumn:
+            tableName: model_price
+            columns:
+              - column: { name: duration_minutes, type: integer }
+        - dropColumn:
+            tableName: model_price
+            columnName: duration_text

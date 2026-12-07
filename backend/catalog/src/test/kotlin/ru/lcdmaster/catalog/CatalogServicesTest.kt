@@ -27,6 +27,7 @@ import ru.lcdmaster.catalog.repo.ModelPriceRepository
 import ru.lcdmaster.catalog.repo.RepairServiceRepository
 import ru.lcdmaster.catalog.service.CatalogAdminService
 import ru.lcdmaster.catalog.service.PublicCatalogService
+import ru.lcdmaster.catalog.service.PriceWriter
 import ru.lcdmaster.catalog.dto.BrandInput
 import ru.lcdmaster.catalog.dto.ModelInput
 import ru.lcdmaster.catalog.dto.TariffRowInput
@@ -51,7 +52,8 @@ class CatalogServicesTest {
     }
 
     private val public = PublicCatalogService(brands, models, services, prices, favorites)
-    private val admin = CatalogAdminService(brands, models, services, prices, favorites, listOf(usage))
+    private val admin =
+        CatalogAdminService(brands, models, services, prices, favorites, PriceWriter(prices), listOf(usage))
 
     private fun brand(id: UUID, name: String, visible: Boolean = true) = Brand(name, visible = visible).apply { this.id = id }
 
@@ -80,21 +82,20 @@ class CatalogServicesTest {
         }
 
         @Test
-        fun `service without price is shown as price on request and not demo`() {
+        fun `service without price is shown as price on request, the repair time in minutes`() {
             val m = model(uid(1), brand(uid(1), "Apple"), "iPhone 13")
             val screen = service(uid(1), "Screen")
             val battery = service(uid(2), "Battery")
             every { models.findBySlugAndVisibleTrueAndBrandVisibleTrue("iphone-13") } returns m
             every { services.findAllByDeviceTypeAndVisibleTrueOrderBySortAscNameAsc(DeviceType.PHONE) } returns listOf(screen, battery)
-            every { prices.findAllByModelId(uid(1)) } returns listOf(ModelPrice(m, screen, 4990, demo = true))
+            every { prices.findAllByModelId(uid(1)) } returns listOf(ModelPrice(m, screen, 4990, 30))
 
             val view = public.prices("iphone-13")
 
             assertEquals(4990, view.services[0].priceRub)
-            assertTrue(view.services[0].demo)
+            assertEquals(30, view.services[0].durationMinutes)
             assertNull(view.services[1].priceRub)
-            assertFalse(view.services[1].demo)
-            assertTrue(view.demo)
+            assertNull(view.services[1].durationMinutes)
         }
 
         @Test
@@ -186,27 +187,19 @@ class CatalogServicesTest {
         }
 
         @Test
-        fun `changing a demo price clears demo flag`() {
-            val price = ModelPrice(m, screen, 3000, demo = true).apply { id = uid(1); version = 4 }
+        fun `a price and a half-hour repair time are saved`() {
+            val price = ModelPrice(m, screen, 3000).apply { id = uid(1); version = 4 }
             setup(listOf(price))
-            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, null, null, 4))))
+            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, 30, 4))))
             assertEquals(4990, price.priceRub)
-            assertFalse(price.demo)
-        }
-
-        @Test
-        fun `explicit demo flag is kept`() {
-            val price = ModelPrice(m, screen, 3000, demo = true).apply { id = uid(1); version = 4 }
-            setup(listOf(price))
-            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 3500, null, true, 4))))
-            assertTrue(price.demo)
+            assertEquals(30, price.durationMinutes)
         }
 
         @Test
         fun `stale row version is a conflict`() {
             setup(listOf(ModelPrice(m, screen, 3000).apply { id = uid(1); version = 5 }))
             val e = assertThrows<ApiException> {
-                admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, null, null, 4))))
+                admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, null, 4))))
             }
             assertEquals(CommonMetadata.Errors.STALE, e.code)
         }
@@ -214,8 +207,8 @@ class CatalogServicesTest {
         @Test
         fun `new price is created when row had none`() {
             setup(emptyList())
-            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, "1 h", null, null))))
-            verify { prices.save(match { it.priceRub == 4990 && it.durationText == "1 h" && !it.demo }) }
+            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, 60, null))))
+            verify { prices.save(match { it.priceRub == 4990 && it.durationMinutes == 60 }) }
         }
     }
 

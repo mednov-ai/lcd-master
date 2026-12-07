@@ -32,24 +32,27 @@ export const catalog = {
   favorites: ['samsung-galaxy-a55', 'apple-iphone-13'],
 };
 
-const service = (serviceId: string, name: string, priceRub: number | null, demo = false) => ({
+const service = (
+  serviceId: string,
+  name: string,
+  priceRub: number | null,
+  durationMinutes: number | null = null,
+) => ({
   serviceId,
   name,
   priceRub,
-  duration: null,
-  demo,
+  durationMinutes,
 });
 
-export function prices(slug: string, demo = false) {
+export function prices(slug: string) {
   const found = catalog.models.find((m) => m.slug === slug);
   return {
     slug,
     name: found?.name ?? slug,
     brand: brands.find((b) => b.id === found?.brandId)?.name ?? '',
-    demo,
     services: [
-      service('screen', 'Screen', 3000),
-      service('battery', 'Battery', 1500, demo),
+      service('screen', 'Screen', 3000, 90),
+      service('battery', 'Battery', 1500, 30),
       service('glass', 'Back glass', null),
     ],
   };
@@ -98,7 +101,6 @@ export interface Stubs {
   requestAnswer: { status: number; json: unknown };
   /** Delay of the prices answer, ms. */
   pricesDelay: number;
-  demo: boolean;
   mapsKey: string | null;
   /** Slugs of "most repaired"; the default is the catalog's list. */
   favorites: string[];
@@ -114,7 +116,6 @@ export async function stubSite(page: Page, options: Partial<Stubs> = {}): Promis
     requests: [],
     requestAnswer: { status: 201, json: { id: 'req-1', message: 'Accepted' } },
     pricesDelay: 0,
-    demo: false,
     mapsKey: null,
     favorites: catalog.favorites,
     pricesFail: false,
@@ -130,7 +131,7 @@ export async function stubSite(page: Page, options: Partial<Stubs> = {}): Promis
     if (stubs.pricesDelay > 0) await new Promise((done) => setTimeout(done, stubs.pricesDelay));
     if (stubs.pricesFail)
       return route.fulfill({ status: 500, json: { code: 'error.internal', message: 'Failure', fields: {} } });
-    await ok(route, prices(slug, stubs.demo));
+    await ok(route, prices(slug));
   });
   await page.route('**/api/v1/requests', (route) => {
     stubs.requests.push(route.request().postDataJSON());

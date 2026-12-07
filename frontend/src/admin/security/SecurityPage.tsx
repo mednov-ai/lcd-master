@@ -7,43 +7,59 @@ import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
 import { useToast } from '../../ui/Toast';
 import { useAuth } from '../auth/auth';
-import { createCredential, passkeysSupported } from '../auth/webauthn';
+import { useAddPasskey } from './useAddPasskey';
 
 const loadPasskeys = (signal: AbortSignal) => unwrap(api.GET('/api/v1/admin/security/passkeys', { signal }));
 
 function AddPasskey({ onAdded }: { onAdded: () => Promise<void> }) {
-  const { showMessage } = useToast();
-  const submit = useSubmit();
-  const [label, setLabel] = useState('');
+  const { supported, add, busy } = useAddPasskey(onAdded);
+  if (!supported) return null;
+  return (
+    <div className="adm-row">
+      <Button busy={busy} onClick={() => void add()}>
+        {t('admin.security.add')}
+      </Button>
+      <span className="muted adm-small">{t('admin.security.addHint')}</span>
+    </div>
+  );
+}
 
-  async function add(event: FormEvent) {
+interface PasskeyItem {
+  id: string;
+  label: string;
+  lastUsed: string;
+}
+
+/** The name the server gave can be changed: the row turns into a field with "Save" and "Cancel". */
+function Rename({ item, onDone }: { item: PasskeyItem; onDone: (saved: boolean) => Promise<void> }) {
+  const submit = useSubmit();
+  const [label, setLabel] = useState(item.label);
+
+  async function save(event: FormEvent) {
     event.preventDefault();
     const done = await submit.run(async () => {
-      const options = await unwrap(api.POST('/api/v1/admin/security/passkeys/options'));
-      const credential = await createCredential(options as unknown as Record<string, unknown>);
-      const body = { credential, label } as never;
-      await unwrap(api.POST('/api/v1/admin/security/passkeys', { body }));
+      const params = { path: { id: item.id } };
+      await unwrap(api.PATCH('/api/v1/admin/security/passkeys/{id}', { params, body: { label } }));
       return true;
     });
-    if (!done) return;
-    setLabel('');
-    showMessage(t('admin.security.added'));
-    await onAdded();
+    if (done) await onDone(true);
   }
 
-  if (!passkeysSupported()) return null;
   return (
-    <form className="adm-row" onSubmit={add}>
+    <form className="adm-row adm-list__edit" onSubmit={save}>
       <Field
         label={t('admin.security.label')}
-        hint={t('admin.security.labelHint')}
         value={label}
         onChange={(e) => setLabel(e.target.value)}
         error={submit.fieldErrors.label}
         required
+        autoFocus
       />
       <Button type="submit" busy={submit.busy}>
-        {t('admin.security.add')}
+        {t('admin.security.save')}
+      </Button>
+      <Button variant="ghost" onClick={() => void onDone(false)}>
+        {t('admin.security.cancel')}
       </Button>
     </form>
   );
@@ -55,12 +71,20 @@ function Passkeys() {
   const query = useQuery(loadPasskeys);
   const submit = useSubmit();
   const [password, setPassword] = useState('');
+  const [editing, setEditing] = useState<string>();
   const keys = query.data ?? [];
   const last = keys.length === 1;
 
   async function changed() {
     query.reload();
     await refresh();
+  }
+
+  async function renamed(saved: boolean) {
+    setEditing(undefined);
+    if (!saved) return;
+    showMessage(t('admin.security.renamed'));
+    query.reload();
   }
 
   async function remove(id: string) {
@@ -81,17 +105,28 @@ function Passkeys() {
       <p className="muted">{t('admin.security.passkeysText')}</p>
       {query.data && keys.length === 0 && <p>{t('admin.security.none')}</p>}
       <ul className="adm-list">
-        {keys.map((key) => (
-          <li key={key.id} className="adm-list__row">
-            <span className="adm-list__main">{key.label}</span>
-            <Button variant="ghost" busy={submit.busy} onClick={() => void remove(key.id)}>
-              {t('admin.security.delete')}
-            </Button>
-            <span className="adm-list__sub">
-              {t('admin.security.lastUsed', { date: formatDay(key.lastUsed) })}
-            </span>
-          </li>
-        ))}
+        {keys.map((key) =>
+          editing === key.id ? (
+            <li key={key.id}>
+              <Rename item={key} onDone={renamed} />
+            </li>
+          ) : (
+            <li key={key.id} className="adm-list__row">
+              <span className="adm-list__main">{key.label}</span>
+              <span className="adm-list__side">
+                <Button variant="ghost" onClick={() => setEditing(key.id)}>
+                  {t('admin.security.rename')}
+                </Button>
+                <Button variant="ghost" busy={submit.busy} onClick={() => void remove(key.id)}>
+                  {t('admin.security.delete')}
+                </Button>
+              </span>
+              <span className="adm-list__sub">
+                {t('admin.security.lastUsed', { date: formatDay(key.lastUsed) })}
+              </span>
+            </li>
+          ),
+        )}
       </ul>
       {last && (
         <Field

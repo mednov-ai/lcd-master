@@ -1,0 +1,99 @@
+/* Price sheet tab: download, upload, the report of what changes. */
+.adm-sheet {
+  display: grid;
+  gap: var(--gap-4);
+  max-width: 980px;
+}
+
+.adm-sheet__intro {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.adm-sheet__file {
+  padding-top: 10px;
+  cursor: pointer;
+}
+
+.adm-sheet__report {
+  display: grid;
+  gap: var(--gap-4);
+}
+
+.adm-sheet__group {
+  display: grid;
+  gap: var(--gap-2);
+}
+
+.adm-sheet__errors,
+.adm-sheet__list {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+}
+
+.adm-sheet__errors li {
+  color: var(--accent-main);
+}
+
+.adm-sheet__place {
+  font-weight: 700;
+}
+
+.adm-sheet__similar {
+  color: var(--accent-main);
+  font-weight: 600;
+}
+
+.adm-sheet__scroll {
+  overflow-x: auto;
+}
+
+.adm-sheet__table {
+  width: 100%;
+  min-width: 560px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-sheet__table th,
+.adm-sheet__table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+/* Same column widths in every group, so "before" and "after" line up from table to table. */
+.adm-sheet__table th:nth-child(-n + 2) {
+  width: 34%;
+}
+
+.adm-sheet__table th {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.adm-sheet__favs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-4);
+}
+
+.adm-sheet__apply {
+  display: grid;
+  gap: var(--gap-2);
+  justify-items: start;
+}
+
+@media (max-width: 640px) {
+  .adm-sheet__favs {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adm-sheet__table td:nth-child(n + 3) {
+  white-space: nowrap;
+}

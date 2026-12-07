@@ -24,4 +24,6 @@ dependencies {
     testImplementation("org.springframework.security:spring-security-test")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+    // Price sheet tests read and edit the downloaded .xlsx.
+    testImplementation(libs.poi.ooxml)
 }

@@ -7,7 +7,6 @@ import { formatDayTime, formatPhone, formatRub } from '../../track/format';
 import { Button } from '../../ui/Button';
 import { LcdLoader } from '../../ui/LcdLogo';
 import { orderPath, type RequestView } from '../orders/model';
-import { DemoBanner } from '../prices/common';
 
 type RequestStatus = RequestView['status'];
 
@@ -100,7 +99,6 @@ export function RequestsPage() {
   return (
     <section className="adm-page">
       <h1 className="disp adm-title">{t('admin.requests.title')}</h1>
-      <DemoBanner />
       <select
         className="adm-select cut"
         aria-label={t('admin.orders.status')}

@@ -3,7 +3,8 @@ import ru from '../../src/i18n/ru.json' with { type: 'json' };
 
 // Read-only checks against the real API of the stand: nothing is written there.
 const site = ru.site;
-const IPHONE_13_RU = 'айфон 13';
+// "aifon 13": iPhone 13 typed in Russian.
+const IPHONE_13_RU = '\u0430\u0439\u0444\u043E\u043D 13';
 
 interface Catalog {
   models: { slug: string; name: string }[];

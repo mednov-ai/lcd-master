@@ -1,4 +1,5 @@
 import type { components } from '../../api/schema';
+import { BAD_DURATION, hoursText, parseHours } from '../../site/duration';
 import { LIMITS, type TariffRow, type TariffSheet } from './catalogApi';
 
 type TariffUpdate = components['schemas']['TariffUpdate'];
@@ -6,10 +7,8 @@ type TariffUpdate = components['schemas']['TariffUpdate'];
 /** What the administrator typed in one row of the prices table. */
 export interface Draft {
   price: string;
+  /** Repair time in hours, as typed: "0,5". */
   duration: string;
-  demo: boolean;
-  /** The demo box was clicked: its value is sent as is; otherwise the server decides. */
-  demoTouched: boolean;
 }
 
 export const BAD_PRICE = 'bad';
@@ -26,33 +25,25 @@ export function parsePrice(text: string): number | null | typeof BAD_PRICE {
 export function draftsOf(sheet: TariffSheet): Draft[] {
   return sheet.rows.map((row) => ({
     price: row.priceRub == null ? '' : String(row.priceRub),
-    duration: row.durationText ?? '',
-    demo: row.demo,
-    demoTouched: false,
+    duration: hoursText(row.durationMinutes),
   }));
-}
-
-/**
- * Demo mark the row will have after saving: a new price clears it (specs/catalog-admin),
- * unless the administrator ticked it again.
- */
-export function shownDemo(row: TariffRow, draft: Draft): boolean {
-  if (draft.demoTouched) return draft.demo;
-  return row.demo && parsePrice(draft.price) === (row.priceRub ?? null);
 }
 
 function rowChanged(row: TariffRow, draft: Draft): boolean {
   if (parsePrice(draft.price) !== (row.priceRub ?? null)) return true;
-  if (draft.duration.trim() !== (row.durationText ?? '')) return true;
-  return shownDemo(row, draft) !== row.demo;
+  // Minutes are compared, so "0,33" read back for 20 minutes is no change.
+  return parseHours(draft.duration) !== (row.durationMinutes ?? null);
 }
 
 export function hasChanges(sheet: TariffSheet, drafts: Draft[]): boolean {
   return sheet.rows.some((row, i) => rowChanged(row, drafts[i]));
 }
 
-export function hasBadPrice(drafts: Draft[]): boolean {
-  return drafts.some((draft) => parsePrice(draft.price) === BAD_PRICE);
+/** A price or a repair time the server would refuse: the form is not sent. */
+export function hasBadInput(drafts: Draft[]): boolean {
+  return drafts.some(
+    (draft) => parsePrice(draft.price) === BAD_PRICE || parseHours(draft.duration) === BAD_DURATION,
+  );
 }
 
 /**
@@ -63,11 +54,11 @@ export function updateOf(sheet: TariffSheet, drafts: Draft[]): TariffUpdate {
   const rows = sheet.rows.map((row, i) => {
     const draft = drafts[i];
     const price = parsePrice(draft.price);
+    const minutes = parseHours(draft.duration);
     return {
       serviceId: row.serviceId,
       priceRub: price === BAD_PRICE ? null : price,
-      durationText: draft.duration.trim() || null,
-      demo: draft.demoTouched ? draft.demo : null,
+      durationMinutes: minutes === BAD_DURATION ? null : minutes,
       version: row.version ?? null,
     };
   });
