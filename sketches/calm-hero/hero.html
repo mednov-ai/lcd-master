@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Эскиз Б: сначала первый экран — LCD-Master</title>
+<!--
+  Вариант Б (08.12.2026, просьба после варианта А index.html):
+  первым грузится большой первый экран (место под фото мастерской), цены свёрнуты,
+  пока посетитель не выбрал модель. Напоминание «Цена за 1 нажатие» плавает внизу,
+  когда поиск ушёл с экрана; после выбора услуг в нём итог и «Записаться».
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="sketch.css" />
+<link rel="stylesheet" href="hero.css" />
+</head>
+<body class="b">
+
+<header class="hd">
+  <div class="wrap hd__row">
+    <a class="hd__brand" href="#" aria-label="LCD-Master"><img src="../logo/lcd-master-full-flat.svg" alt="" /></a>
+    <nav class="hd__nav" aria-label="Разделы">
+      <a href="#prices">Цены</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#visit">Мастерская</a>
+      <a href="#contacts">Адреса</a>
+    </nav>
+    <a class="hd__phone" href="tel:+79636564312">+7 (963) 656-43-12</a>
+    <a class="btn btn--main btn--sm hd__cta" href="#book">Записаться −10%</a>
+  </div>
+</header>
+
+<main>
+  <!-- Первый экран: фото мастерской на весь экран, вопрос и поиск цены. -->
+  <section class="top">
+    <div class="top__photo" aria-hidden="true"></div>
+    <div class="wrap top__in">
+      <p class="eyebrow eyebrow--light">Ремонт телефонов, планшетов, ноутбуков · Химки</p>
+      <h1 class="top__title">Сломался телефон?<br />Посмотрим бесплатно.</h1>
+      <p class="top__sub">Ремонт от 15 минут, гарантия до 180 дней, −10% по заявке с сайта.</p>
+
+      <div class="top__find" id="find">
+        <p class="top__hint"><span class="top__dot"></span>Цена ремонта — за одно нажатие</p>
+        <label class="search search--dark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+          <input type="search" id="q" placeholder="Модель: айфон 13, galaxy a55…" />
+        </label>
+        <div class="chips chips--dark">
+          <button class="chip" type="button">iPhone 11</button>
+          <button class="chip" type="button">iPhone 13</button>
+          <button class="chip" type="button">iPhone 14 Pro</button>
+          <button class="chip" type="button">iPhone 15</button>
+          <button class="chip" type="button">Galaxy A55</button>
+          <button class="chip" type="button">Redmi Note 13</button>
+        </div>
+        <p class="top__brands">Другой бренд:
+          <a href="#">Apple</a> <a href="#">Samsung</a> <a href="#">Xiaomi</a> <a href="#">Honor</a> <a href="#">HUAWEI</a> <a href="#">realme</a> <a href="#" class="top__all">все →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Цены: свёрнуты до выбора модели. -->
+  <section class="prices" id="prices" data-open="false">
+    <div class="wrap">
+      <button class="prices__bar" type="button" id="prices-bar">
+        <span class="prices__bar-title">Цены на ремонт</span>
+        <span class="prices__bar-text">Выберите модель — покажем все работы и цены</span>
+        <span class="prices__bar-go">Выбрать модель ↑</span>
+      </button>
+    </div>
+    <div class="prices__body">
+      <div class="prices__clip">
+        <div class="wrap">
+          <div class="panel">
+            <div class="panel__side">
+              <div class="panel__head">
+                <p class="eyebrow eyebrow--red" id="panel-tag">Цены на ремонт</p>
+                <h2 class="panel__model" id="model">iPhone 11</h2>
+                <button type="button" class="link panel__other" id="other">← Другая модель</button>
+              </div>
+              <p class="panel__ask">Что случилось?</p>
+              <div class="symptoms" id="symptoms">
+                <button type="button" data-svc="display">Разбит экран</button>
+                <button type="button" data-svc="battery">Быстро садится</button>
+                <button type="button" data-svc="port">Не заряжается</button>
+                <button type="button" data-svc="boot">Не включается</button>
+                <button type="button" data-svc="water">Попала вода</button>
+              </div>
+              <p class="panel__note">Точную цену назовём после бесплатной диагностики. Чиним на <a class="link" href="#contacts">Совхозной, 18</a>, сдать устройство можно и на 4 с1.</p>
+              <p class="panel__sketch" id="sketch-note" hidden>В эскизе у всех моделей цены iPhone 11</p>
+            </div>
+            <div class="panel__main">
+              <ul class="rows" id="rows"></ul>
+              <details class="more">
+                <summary id="more-sum">Ещё работы</summary>
+                <ul class="rows rows--quiet" id="rows-quiet"></ul>
+              </details>
+              <div class="total" id="total" hidden>
+                <span id="total-count"></span>
+                <strong id="total-sum"></strong>
+              </div>
+              <div class="panel__actions">
+                <a class="btn btn--steel" href="tel:+79636564312">Позвонить</a>
+                <a class="btn btn--main" href="#book" id="book">Записаться −10%</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews wrap" id="reviews">
+    <div class="reviews__head">
+      <h2 class="h2">Что пишут<br />на Яндекс Картах</h2>
+      <div class="rating">
+        <p><strong>5,0</strong> Совхозная, 18 · 349 отзывов</p>
+        <p><strong>5,0</strong> Совхозная, 4 с1 · 115 отзывов</p>
+        <p class="rating__award">«Хорошее место 2026»</p>
+      </div>
+    </div>
+    <div class="quotes">
+      <blockquote>
+        <p>«Менял аккумулятор на iPhone 13. Всё было в наличии, по времени работа заняла минут 20–30… Есть зона ожидания с диванчиком — можно подождать на месте.»</p>
+        <footer>Андрей Снопко · Совхозная, 18</footer>
+      </blockquote>
+      <blockquote>
+        <p>«Меняла дисплей и аккумулятор на iPhone 15 Pro Max, сделали за полчаса, дали гарантию, наклеили бесплатно защитное стекло.»</p>
+        <footer>Оксана Б. · Совхозная, 18</footer>
+      </blockquote>
+      <blockquote>
+        <p>«Не могла подключить зарядку к телефону… Мастер Марат решил вопрос за минуту, проверил и вытащил. Предупредил и дал рекомендации на будущее.»</p>
+        <footer>В. · Совхозная, 4 с1</footer>
+      </blockquote>
+    </div>
+    <a class="link" href="#">Все отзывы на Яндекс Картах →</a>
+  </section>
+
+  <section class="visit" id="visit">
+    <div class="wrap visit__grid">
+      <div class="visit__text">
+        <p class="eyebrow eyebrow--light">Две точки на Совхозной</p>
+        <h2 class="h2">Принимаем на обеих.<br />Чиним на 18.</h2>
+        <dl class="points">
+          <div>
+            <dt>Совхозная, 18</dt>
+            <dd>Ремонт и диагностика · Левобережный</dd>
+          </div>
+          <div>
+            <dt>Совхозная, 4 с1</dt>
+            <dd>Приём в ремонт, аксессуары и защитные стёкла · стойка у «Пятёрочки»</dd>
+          </div>
+        </dl>
+        <a class="link link--light" href="#contacts">Как добраться →</a>
+      </div>
+      <figure class="photo photo--tall photo--img photo--kiosk">
+        <img src="img/kiosk.webp" alt="Стойка LCD Master на Совхозной 4 с1: чехлы, зарядки, защитные стёкла" loading="lazy" />
+        <figcaption><span>Стойка на Совхозной, 4 с1</span></figcaption>
+      </figure>
+      <figure class="photo">
+        <span>Мастер за работой</span>
+        <figcaption>нужно от заказчика</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="end" id="contacts">
+    <svg class="end__arc" viewBox="0 0 264 160" aria-hidden="true"><path d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" transform="translate(0 70)" /></svg>
+    <div class="wrap end__grid">
+      <div>
+        <p class="eyebrow eyebrow--light">Химки, Левобережный</p>
+        <h2 class="end__title">Приносите<br />на Совхозную, 18.</h2>
+        <div class="end__actions">
+          <a class="btn btn--white" href="#book">Записаться −10%</a>
+          <a class="btn btn--ghost" href="tel:+79636564312">Позвонить</a>
+        </div>
+      </div>
+      <div class="end__info">
+        <p class="end__addr">Совхозная, 18</p>
+        <p>Ремонт и диагностика</p>
+        <p class="end__todo">Часы работы — уточнить у заказчика</p>
+        <p class="end__phones">+7 (963) 656-43-12<br />+7 (968) 610-20-10<br />+7 (925) 358-66-89</p>
+        <a class="link link--light" href="https://yandex.ru/maps/-/CHVZuT6U">Маршрут на Яндекс Картах →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ft wrap">
+  <img src="../logo/lcd-master-full-flat.svg" alt="LCD-Master" />
+  <span>Ремонт · продажа · аксессуары</span>
+  <a href="#">Вход для сотрудников</a>
+</footer>
+
+<!-- Напоминание: пока поиск и цены не на экране. -->
+<div class="nudge" id="nudge" aria-live="polite">
+  <button type="button" class="nudge__ask" id="nudge-ask">
+    <span class="top__dot"></span>
+    <span class="nudge__text"><span class="nudge__q">Сколько стоит ремонт? </span><b>Узнать цену за 1 нажатие</b></span>
+    <span class="nudge__arrow">↑</span>
+  </button>
+  <div class="nudge__sum" id="nudge-sum" hidden>
+    <button type="button" class="nudge__back" id="nudge-back">
+      <span id="nudge-model">iPhone 11</span>
+      <b id="nudge-total"></b>
+    </button>
+    <a class="btn btn--main btn--sm" href="#book">Записаться</a>
+  </div>
+</div>
+
+<div class="dock">
+  <a class="btn btn--steel" href="tel:+79636564312">Позвонить</a>
+  <a class="btn btn--main" href="#book">Записаться</a>
+</div>
+
+<script src="sketch.js"></script>
+<script src="hero.js"></script>
+</body>
+</html>

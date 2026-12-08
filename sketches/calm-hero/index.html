@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Эскиз: спокойная подача — LCD-Master</title>
+<!--
+  Эскиз 08.12.2026 по мотивам ihelp.moscow (заказчик сказал, что тот сайт выглядит лучше).
+  Что взято: воздух, одна мысль на экран, заголовки обычными буквами, мало цветов,
+  крупные блоки цвета вместо листов и дуг, место под настоящие фото, вход через проблему.
+  Что оставлено своим: цены на первом экране, палитра «Бордо + стальной», логотип, срезанные углы.
+  Цены — пример iPhone 11 со стенда, отзывы — настоящие с Яндекс Карт (сокращены).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="sketch.css" />
+</head>
+<body>
+
+<header class="hd">
+  <div class="wrap hd__row">
+    <a class="hd__brand" href="#" aria-label="LCD-Master"><img src="../logo/lcd-master-full-flat.svg" alt="" /></a>
+    <nav class="hd__nav" aria-label="Разделы">
+      <a href="#prices" class="is-on">Цены</a>
+      <a href="#visit">Мастерская</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#contacts">Адреса</a>
+    </nav>
+    <a class="hd__phone" href="tel:+79636564312">+7 (963) 656-43-12</a>
+    <a class="btn btn--main btn--sm hd__cta" href="#book">Записаться −10%</a>
+  </div>
+</header>
+
+<main>
+  <!-- Первый экран: вопрос, поиск, быстрый выбор и цены рядом. -->
+  <section class="hero wrap" id="prices">
+    <div class="hero__left">
+      <p class="eyebrow">Ремонт телефонов · Химки, Совхозная 18</p>
+      <h1 class="hero__title">Сколько стоит<br />ремонт?</h1>
+      <p class="hero__sub">Бесплатная диагностика, ремонт от&nbsp;15&nbsp;минут, гарантия до&nbsp;180&nbsp;дней.</p>
+
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+        <input type="search" placeholder="Модель: айфон 13, galaxy a55…" />
+      </label>
+
+      <div class="pick">
+        <p class="pick__label">Чаще всего чиним</p>
+        <div class="chips">
+          <button class="chip is-on" type="button">iPhone 11</button>
+          <button class="chip" type="button">iPhone 13</button>
+          <button class="chip" type="button">iPhone 14 Pro</button>
+          <button class="chip" type="button">iPhone 15</button>
+          <button class="chip" type="button">Galaxy A55</button>
+          <button class="chip" type="button">Redmi Note 13</button>
+        </div>
+      </div>
+
+      <div class="pick">
+        <p class="pick__label">Другой бренд <a class="link pick__hint" href="#">Не знаю модель</a></p>
+        <div class="brands">
+          <a href="#">Apple</a><a href="#">Samsung</a><a href="#">Xiaomi</a><a href="#">Honor</a><a href="#">HUAWEI</a><a href="#">realme</a><a href="#">Google</a><a href="#">OnePlus</a><a href="#">vivo</a><a href="#">Tecno</a><a href="#" class="brands__more">Ноутбуки, планшеты, часы →</a>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Цены">
+      <div class="panel__head">
+        <p class="eyebrow eyebrow--red" id="panel-tag">Например</p>
+        <h2 class="panel__model">iPhone 11</h2>
+      </div>
+
+      <p class="panel__ask">Что случилось?</p>
+      <div class="symptoms" id="symptoms">
+        <button type="button" data-svc="display">Разбит экран</button>
+        <button type="button" data-svc="battery">Быстро садится</button>
+        <button type="button" data-svc="port">Не заряжается</button>
+        <button type="button" data-svc="boot">Не включается</button>
+        <button type="button" data-svc="water">Попала вода</button>
+      </div>
+
+      <ul class="rows" id="rows"></ul>
+
+      <details class="more">
+        <summary id="more-sum">Ещё работы — цену скажем после диагностики</summary>
+        <ul class="rows rows--quiet" id="rows-quiet"></ul>
+      </details>
+
+      <div class="total" id="total" hidden>
+        <span id="total-count"></span>
+        <strong id="total-sum"></strong>
+      </div>
+
+      <div class="panel__actions">
+        <a class="btn btn--steel" href="tel:+79636564312">Позвонить</a>
+        <a class="btn btn--main" href="#book" id="book">Записаться</a>
+      </div>
+      <p class="panel__note">Чиним на <a class="link" href="#contacts">Совхозной, 18</a>, сдать устройство можно и на 4 с1. По заявке с сайта −10%.</p>
+    </aside>
+  </section>
+
+  <!-- Настоящее место. Фото нужны от заказчика, пока честные заглушки. -->
+  <section class="visit" id="visit">
+    <div class="wrap visit__grid">
+      <div class="visit__text">
+        <p class="eyebrow eyebrow--light">Мастерская · Совхозная 18</p>
+        <h2 class="h2">Чиним при вас.<br />Детали на месте.</h2>
+        <p class="visit__lead">Мастерская в Левобережном. Большинство ремонтов делаем, пока вы ждёте: замена аккумулятора — около получаса.</p>
+        <dl class="points">
+          <div>
+            <dt>Совхозная, 18</dt>
+            <dd>Ремонт и диагностика</dd>
+          </div>
+          <div>
+            <dt>Совхозная, 4 с1</dt>
+            <dd>Приём в ремонт, аксессуары и защитные стёкла · стойка у «Пятёрочки»</dd>
+          </div>
+        </dl>
+        <a class="link link--light" href="#contacts">Как добраться →</a>
+      </div>
+      <figure class="photo photo--tall photo--img">
+        <img src="img/studio.webp" alt="Мастерская на Совхозной 18: рабочие столы, микроскоп, ящики с запчастями" loading="lazy" />
+        <figcaption><span>Мастерская на Совхозной 18</span></figcaption>
+      </figure>
+      <figure class="photo">
+        <span>Мастер за работой</span>
+        <figcaption>нужно от заказчика</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Отзывы: без карточек, цитаты в колонках. -->
+  <section class="reviews wrap" id="reviews">
+    <div class="reviews__head">
+      <h2 class="h2">Что пишут<br />на Яндекс Картах</h2>
+      <div class="rating">
+        <p><strong>5,0</strong> Совхозная, 18 · 349 отзывов</p>
+        <p><strong>5,0</strong> Совхозная, 4 с1 · 115 отзывов</p>
+        <p class="rating__award">«Хорошее место 2026»</p>
+      </div>
+    </div>
+    <div class="quotes">
+      <blockquote>
+        <p>«Менял аккумулятор на iPhone 13. Всё было в наличии, по времени работа заняла минут 20–30… Есть зона ожидания с диванчиком — можно подождать на месте.»</p>
+        <footer>Андрей Снопко · Совхозная, 18</footer>
+      </blockquote>
+      <blockquote>
+        <p>«Меняла дисплей и аккумулятор на iPhone 15 Pro Max, сделали за полчаса, дали гарантию, наклеили бесплатно защитное стекло.»</p>
+        <footer>Оксана Б. · Совхозная, 18</footer>
+      </blockquote>
+      <blockquote>
+        <p>«Не могла подключить зарядку к телефону… Мастер Марат решил вопрос за минуту, проверил и вытащил. Предупредил и дал рекомендации на будущее.»</p>
+        <footer>В. · Совхозная, 4 с1</footer>
+      </blockquote>
+    </div>
+    <a class="link" href="#">Все отзывы на Яндекс Картах →</a>
+  </section>
+
+  <!-- Финал: один цветной блок с адресом и действиями. -->
+  <section class="end" id="contacts">
+    <svg class="end__arc" viewBox="0 0 264 160" aria-hidden="true"><path d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" transform="translate(0 70)" /></svg>
+    <div class="wrap end__grid">
+      <div>
+        <p class="eyebrow eyebrow--light">Химки, Левобережный</p>
+        <h2 class="end__title">Приносите.<br />Посмотрим бесплатно.</h2>
+        <div class="end__actions">
+          <a class="btn btn--white" href="#book">Записаться −10%</a>
+          <a class="btn btn--ghost" href="tel:+79636564312">Позвонить</a>
+        </div>
+      </div>
+      <div class="end__info">
+        <p class="end__addr">Совхозная, 18</p>
+        <p>Ремонт и диагностика</p>
+        <p class="end__todo">Часы работы — уточнить у заказчика</p>
+        <p class="end__phones">+7 (963) 656-43-12<br />+7 (968) 610-20-10<br />+7 (925) 358-66-89</p>
+        <a class="link link--light" href="https://yandex.ru/maps/-/CHVZuT6U">Маршрут на Яндекс Картах →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ft wrap">
+  <img src="../logo/lcd-master-full-flat.svg" alt="LCD-Master" />
+  <span>Ремонт · продажа · аксессуары</span>
+  <a href="#">Вход для сотрудников</a>
+</footer>
+
+<div class="dock">
+  <a class="btn btn--steel" href="tel:+79636564312">Позвонить</a>
+  <a class="btn btn--main" href="#book">Записаться</a>
+</div>
+
+<script src="sketch.js"></script>
+</body>
+</html>
