@@ -138,12 +138,12 @@
 - SSH к серверу иногда зависает: открывать одно постоянное соединение (`ssh -M -S <сокет>`) и выполнять команды через него.
 - На сервере уже работают RepairDevice (`/repair_demo`, Spring на 127.0.0.1:8080, PostgreSQL), сайт Play&Say (Node на 127.0.0.1:3000) и AWG relay. Их не трогать. В сервере 2 ГБ памяти: следить за потреблением.
 - **Выкладка — `deploy/`** (README, `publish.sh`, `lcd.service`, `lcd-preview.conf`, образец `lcd.env.example`). Сборка локальная, на сервере — релизы с переключением ссылки `current` и откатом `deploy/publish.sh rollback`. Перед каждой выкладкой делается `pg_dump`.
-- **Состояние стенда (06.12.2026, вечер):**
+- **Состояние стенда (08.12.2026):**
   - служба `lcd` (Java 25 в `/opt/lcd/jre`, порт 127.0.0.1:8090), база `lcd`, администраторы `marat` (все роли, пароль у заказчика) и служебный `admin` (пароль в `/root/lcd-admin.pw` на сервере);
   - RSS около 370 МБ, доступно около 775 МБ;
   - `-XX:MaxMetaspaceSize` не ниже 192m: при 128m приложение падает;
-  - главная `/lcd/` — React-приложение (с 06.12.2026), релиз `5b516a63d1a6` (палитра «Бордо + стальной», движение «Много», фон A + C, точки по услугам, лента отзывов, ссылка «Вход для сотрудников»); предыдущий — `771540aff883`. Эскиз `/var/www/lcd/` на сервере остался, но nginx его не отдаёт;
-  - отчёты: `deploy/reports/2026-12-05-repair-orders.md`, `deploy/reports/2026-12-06-site-v1.md`, `deploy/reports/2026-12-06-site-v2.md`.
+  - главная `/lcd/` — React-приложение (с 06.12.2026), релиз `320be39d78c1` (цены «от» и прайс lcd-master.ru: 882 цены, планшеты, ноутбуки, часы); предыдущий — `c238cddbdc27`. Эскиз `/var/www/lcd/` на сервере остался, но nginx его не отдаёт;
+  - отчёты: `deploy/reports/2026-12-05-repair-orders.md`, `deploy/reports/2026-12-06-site-v1.md`, `deploy/reports/2026-12-06-site-v2.md`, `deploy/reports/2026-12-08-old-site-prices.md`.
 - **Проверка стенда после выкладки:** `npx playwright test -c playwright.stand.config.ts` в `frontend/` (Chromium и WebKit, 375 и 1440 px). Тесты `tests/stand/site.spec.ts` только читают данные стенда. `tests/stand/admin.spec.ts` (вход с ключом, правка цены) запускается только с тестовым администратором (`LCD_STAND_ADMIN`, `LCD_STAND_PASSWORD_FILE`) и возвращает всё, что изменил. Настоящие учётные записи для автотестов не использовать. Администратор `e2e` на стенде отключён.
 - `Referrer-Policy` сайта — `strict-origin-when-cross-origin`, не `no-referrer`: ключ Яндекс Карт, ограниченный доменом, проверяет адрес сайта.
 - Nginx: блок `/lcd` подключается файлом `/etc/nginx/snippets/lcd-preview.conf` из `/etc/nginx/sites-available/play-and-say`. Тестовая версия закрыта от индексации (`noindex`).

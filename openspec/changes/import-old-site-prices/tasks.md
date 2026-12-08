@@ -77,4 +77,4 @@
 
   Проверка: раздел «Поиск цены» и описание таблицы .xlsx упоминают «от».
 - [x] 4.3 Полная проверка локально: `./gradlew build`, `npm run build`, Vitest, Playwright сайта и админки. Проверка: все команды зелёные.
-- [ ] 4.4 Перед выкладкой — список цен стенда с `version > 0` (изменённых в админке), показать заказчику. Выкладка `deploy/publish.sh`, проверка по Migration Plan design.md, отчёт `deploy/reports/<дата>-old-site-prices.md`. Проверка: `tests/stand/site.spec.ts` зелёный, на стенде у iPhone 13 «от 5 490 ₽».
+- [x] 4.4 Перед выкладкой — список цен стенда с `version > 0` (изменённых в админке), показать заказчику. Выкладка `deploy/publish.sh`, проверка по Migration Plan design.md, отчёт `deploy/reports/<дата>-old-site-prices.md`. Проверка: `tests/stand/site.spec.ts` зелёный, на стенде у iPhone 13 «от 5 490 ₽».
