@@ -23,7 +23,7 @@ class RequestOrders(private val requests: RepairRequestRepository, private val c
         val items = mutableListOf<SnapshotItem>()
         for (item in request.items) {
             val serviceId = item.serviceId ?: continue
-            items.add(SnapshotItem(serviceId, item.serviceName, item.priceRub))
+            items.add(SnapshotItem(serviceId, item.serviceName, item.priceRub, item.fromPrice))
         }
         return RequestDraft(request.id!!, request.phone, request.customerName, request.modelId, request.comment, items)
     }

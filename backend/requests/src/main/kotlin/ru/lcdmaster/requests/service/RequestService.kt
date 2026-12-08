@@ -68,7 +68,9 @@ class RequestService(
         request.source = source
         if (snapshot != null) {
             for ((index, item) in snapshot.items.withIndex()) {
-                request.items.add(RepairRequestItem(request, item.serviceId, item.serviceName, item.priceRub, index))
+                val saved = RepairRequestItem(request, item.serviceId, item.serviceName, item.priceRub, index)
+                saved.fromPrice = item.fromPrice
+                request.items.add(saved)
             }
         }
         return RequestAccepted(requests.save(request).id, messages.get(Metadata.Errors.ACCEPTED))
@@ -110,8 +112,9 @@ class RequestService(
         modelName = modelName,
         source = source,
         orderId = orderId,
-        items = items.map { RequestItemView(it.serviceId, it.serviceName, it.priceRub) },
+        items = items.map { RequestItemView(it.serviceId, it.serviceName, it.priceRub, it.fromPrice) },
         totalRub = items.sumOf { it.priceRub ?: 0 },
+        totalFrom = items.any { it.fromPrice },
         createdAt = createdAt.toString(),
         statusChangedAt = statusChangedAt.toString(),
         version = version,

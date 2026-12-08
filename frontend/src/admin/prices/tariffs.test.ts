@@ -12,7 +12,7 @@ const sheet: TariffSheet = {
       serviceId: 's1',
       serviceName: 'Screen',
       serviceVisible: true,
-      priceRub: 3000,
+      priceRub: 3000, fromPrice: false,
       durationMinutes: 20,
       version: 2,
     },
@@ -20,7 +20,7 @@ const sheet: TariffSheet = {
       serviceId: 's2',
       serviceName: 'Battery',
       serviceVisible: true,
-      priceRub: null,
+      priceRub: null, fromPrice: false,
       durationMinutes: null,
       version: null,
     },
@@ -34,9 +34,12 @@ describe('prices table', () => {
     expect(parsePrice('-5')).toBe(BAD_PRICE);
     expect(parsePrice('abc')).toBe(BAD_PRICE);
     expect(parsePrice('1000001')).toBe(BAD_PRICE);
-    expect(hasBadInput([{ price: '12x', duration: '' }])).toBe(true);
-    expect(hasBadInput([{ price: '100', duration: '0' }])).toBe(true);
-    expect(hasBadInput([{ price: '100', duration: '0,5' }])).toBe(false);
+    expect(hasBadInput([{ price: '12x', from: false, duration: '' }])).toBe(true);
+    expect(hasBadInput([{ price: '100', from: false, duration: '0' }])).toBe(true);
+    expect(hasBadInput([{ price: '100', from: false, duration: '0,5' }])).toBe(false);
+    // "From" alone means nothing: it needs a price.
+    expect(hasBadInput([{ price: '', from: true, duration: '' }])).toBe(true);
+    expect(hasBadInput([{ price: '2500', from: true, duration: '' }])).toBe(false);
   });
 
   it('sends every row with its version and the time in minutes', () => {
@@ -44,12 +47,12 @@ describe('prices table', () => {
     // 20 minutes read back as "0,33" hours is still no change.
     expect(drafts[0].duration).toBe('0,33');
     expect(hasChanges(sheet, drafts)).toBe(false);
-    drafts[0] = { ...drafts[0], price: '4990' };
+    drafts[0] = { ...drafts[0], price: '4990', from: true };
     drafts[1] = { ...drafts[1], duration: ' 0,5 ' };
     expect(hasChanges(sheet, drafts)).toBe(true);
     expect(updateOf(sheet, drafts).rows).toEqual([
-      { serviceId: 's1', priceRub: 4990, durationMinutes: 20, version: 2 },
-      { serviceId: 's2', priceRub: null, durationMinutes: 30, version: null },
+      { serviceId: 's1', priceRub: 4990, fromPrice: true, durationMinutes: 20, version: 2 },
+      { serviceId: 's2', priceRub: null, fromPrice: false, durationMinutes: 30, version: null },
     ]);
   });
 });

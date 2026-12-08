@@ -15,6 +15,7 @@ const base: TrackView = {
     { status: 'IN_REPAIR', at: '2026-12-02T10:00:00Z' },
   ],
   preliminaryRub: 5000,
+  preliminaryFrom: false,
   agreedRub: 7500,
 };
 

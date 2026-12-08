@@ -30,7 +30,7 @@ data class RequestForm(
 
 data class RequestAccepted(val id: UUID?, val message: String)
 
-data class RequestItemView(val serviceId: UUID?, val serviceName: String, val priceRub: Int?)
+data class RequestItemView(val serviceId: UUID?, val serviceName: String, val priceRub: Int?, val fromPrice: Boolean)
 
 data class RequestView(
     val id: UUID,
@@ -44,6 +44,8 @@ data class RequestView(
     val orderId: UUID?,
     val items: List<RequestItemView>,
     val totalRub: Int,
+    /** Some price in the total is "from", so the total is "from" too. */
+    val totalFrom: Boolean,
     val createdAt: String,
     val statusChangedAt: String,
     val version: Long,

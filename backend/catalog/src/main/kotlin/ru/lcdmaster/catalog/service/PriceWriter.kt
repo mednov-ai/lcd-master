@@ -11,7 +11,10 @@ import ru.lcdmaster.common.error.stale
  * One cell of the price table as an editor wants it to be.
  * [version] is what the editor saw: null when the cell had no price row yet.
  */
-data class PriceCell(val priceRub: Int?, val durationMinutes: Int?, val version: Long?)
+data class PriceCell(val priceRub: Int?, val fromPrice: Boolean, val durationMinutes: Int?, val version: Long?) {
+    /** "From" means nothing without a price, so an empty price drops the mark. */
+    val from: Boolean get() = fromPrice && priceRub != null
+}
 
 /**
  * The single place that writes model prices: the model page, the brand grid and the price sheet
@@ -26,8 +29,10 @@ class PriceWriter(private val prices: ModelPriceRepository) {
             return
         }
         if (cell.version != current.version) stale()
-        if (current.priceRub == cell.priceRub && current.durationMinutes == cell.durationMinutes) return
+        val same = current.priceRub == cell.priceRub && current.fromPrice == cell.from
+        if (same && current.durationMinutes == cell.durationMinutes) return
         current.priceRub = cell.priceRub
+        current.fromPrice = cell.from
         current.durationMinutes = cell.durationMinutes
     }
 
@@ -36,6 +41,6 @@ class PriceWriter(private val prices: ModelPriceRepository) {
     private fun add(model: DeviceModel, service: RepairService, cell: PriceCell) {
         if (cell.version != null) stale()
         if (cell.priceRub == null && cell.durationMinutes == null) return
-        prices.save(ModelPrice(model, service, cell.priceRub, cell.durationMinutes))
+        prices.save(ModelPrice(model, service, cell.priceRub, cell.from, cell.durationMinutes))
     }
 }

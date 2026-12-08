@@ -84,14 +84,20 @@ class PriceSheetPlanner(private val catalogs: PriceSheetCatalogs) {
         val out = mutableListOf<CellPlan>()
         for (service in LinkedHashSet(source.prices.keys + source.durations.keys)) {
             val current = if (existing == null) null else catalog.price(existing, service)
-            val oldPrice = current?.priceRub
+            val oldPrice = storedPrice(current)
             val oldDuration = current?.durationMinutes
             val price = if (service in source.prices) source.prices[service] else oldPrice
             val duration = if (service in source.durations) source.durations[service] else oldDuration
             if (price == oldPrice && duration == oldDuration) continue
-            out.add(CellPlan(service, current, PriceCell(price, duration, current?.version)))
+            val cell = PriceCell(price?.rub, price?.from ?: false, duration, current?.version)
+            out.add(CellPlan(service, current, cell))
         }
         return out
+    }
+
+    private fun storedPrice(current: ModelPrice?): SheetPrice? {
+        val rub = current?.priceRub ?: return null
+        return SheetPrice(rub, current.fromPrice)
     }
 
     private fun record(plan: ModelPlan, changes: MutableList<SheetChange>) {
@@ -99,7 +105,18 @@ class PriceSheetPlanner(private val catalogs: PriceSheetCatalogs) {
         for (cell in plan.cells) {
             val current = cell.current
             val target = cell.cell
-            addChange(changes, model, cell.service, SheetField.PRICE, current?.priceRub, target.priceRub)
+            val before = storedPrice(current)
+            val after = if (target.priceRub == null) null else SheetPrice(target.priceRub, target.from)
+            if (before != after) {
+                val brand = model.brand.name
+                changes.add(
+                    SheetChange(
+                        brand, model.name, cell.service.name, SheetField.PRICE,
+                        before?.rub?.toString(), after?.rub?.toString(),
+                        beforeFrom = before?.from ?: false, afterFrom = after?.from ?: false,
+                    ),
+                )
+            }
             val duration = target.durationMinutes
             addChange(changes, model, cell.service, SheetField.DURATION, current?.durationMinutes, duration)
         }

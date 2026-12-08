@@ -137,13 +137,14 @@ class SheetTableReader(private val catalogs: PriceSheetCatalogs) {
         parsed: ParsedSheet,
     ) {
         val line = row.rowNum + 1
+        val fromPrefix = catalogs.text(Metadata.Sheet.FROM)
         for ((column, service) in columns.services) {
             val cell = row.getCell(column)
-            val read: CellRead<*> = if (kind.prices) readPrice(cell) else readDuration(cell)
+            val read: CellRead<*> = if (kind.prices) readMarkedPrice(cell, fromPrefix) else readDuration(cell)
             if (read.error != null) {
                 parsed.errors.add(error(title, line, service.name, read.error, *read.args.toTypedArray()))
             } else if (kind.prices) {
-                into.prices[service] = read.value as Int?
+                into.prices[service] = read.value as SheetPrice?
             } else {
                 into.durations[service] = read.value as Int?
             }

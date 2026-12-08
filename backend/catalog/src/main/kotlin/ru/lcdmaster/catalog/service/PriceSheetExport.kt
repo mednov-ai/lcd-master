@@ -68,7 +68,7 @@ class PriceSheetExport(private val catalogs: PriceSheetCatalogs) {
 
     private fun cellKey(catalog: PriceSheetCatalog, model: DeviceModel, service: RepairService): List<Any?> {
         val price = catalog.price(model, service)
-        return listOf(price?.priceRub, price?.durationMinutes)
+        return listOf(price?.priceRub, price?.fromPrice, price?.durationMinutes)
     }
 
     private fun pricesSheet(
@@ -80,14 +80,18 @@ class PriceSheetExport(private val catalogs: PriceSheetCatalogs) {
     ) {
         val titles = listOf(Metadata.Sheet.BRAND, Metadata.Sheet.MODELS).map { catalogs.text(it) }
         header(sheet, titles + columns.map { it.name }, styles)
+        val fromPrefix = catalogs.text(Metadata.Sheet.FROM)
         for ((index, row) in rows.withIndex()) {
             val line = sheet.createRow(index + 1)
             names(line, row, styles)
             for ((column, service) in columns.withIndex()) {
                 val cell = line.createCell(column + NAME_COLUMNS)
                 cell.cellStyle = styles.pick(row.favorite)
-                val price = catalog.price(row.first, service)?.priceRub
-                if (price != null) cell.setCellValue(price.toDouble())
+                val price = catalog.price(row.first, service)
+                val rub = price?.priceRub
+                if (rub == null) continue
+                // A "from" price is text, so the mark stays readable: "from 4500".
+                if (price.fromPrice) cell.setCellValue(fromPrefix + " " + rub) else cell.setCellValue(rub.toDouble())
             }
         }
         layout(sheet, NAME_COLUMNS, columns.size)

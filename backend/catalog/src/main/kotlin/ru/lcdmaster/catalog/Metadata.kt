@@ -17,6 +17,7 @@ object Metadata {
         const val GRID_DUPLICATE_CELL = "catalog.grid.duplicate-cell"
         /** Repair time out of range: from 1 minute to [Limits.DURATION_MAX_HOURS] hours. */
         const val DURATION_RANGE = "catalog.duration.range"
+        const val FROM_WITHOUT_PRICE = "catalog.price.from-without-price"
         const val SHEET_UNREADABLE = "catalog.sheet.error.unreadable"
         const val SHEET_TOO_BIG = "catalog.sheet.error.too-big"
         const val SHEET_TOO_MANY_ROWS = "catalog.sheet.error.too-many-rows"
@@ -69,6 +70,8 @@ object Metadata {
         const val MODEL = "catalog.sheet.column.model"
         /** A column of files downloaded before the demo mark was dropped: skipped on upload. */
         const val LEGACY_DEMO_COLUMN = "catalog.sheet.column.legacy-demo"
+        /** The word of the "from" mark before a price: "from 4500". */
+        const val FROM = "catalog.sheet.from"
         /** Number format of the hours on a time sheet: 0.5, 2. */
         const val HOURS_FORMAT = "0.##"
         /** Device type names in sheet titles: the prefix is completed with the type, e.g. PHONE. */

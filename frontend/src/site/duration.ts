@@ -7,7 +7,7 @@ const MAX_HOURS = 720;
 export const BAD_DURATION = 'bad';
 
 /** "ch" (hours) after a number: "1,5 ch". */
-const HOURS_MARK = 'ч';
+const HOURS_MARK = '\u0447';
 const HOURS = /^\d+(\.\d+)?$/;
 
 /** Repair time for people: 30 -> "30 min", 120 -> "2 h", 90 -> "1 h 30 min" (in Russian). */

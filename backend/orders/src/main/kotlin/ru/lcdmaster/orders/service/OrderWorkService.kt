@@ -63,6 +63,9 @@ class OrderWorkService(
         val order = access.editable(id, actor, change.version)
         val item = item(order, itemId)
         item.priceRub = change.priceRub
+        val from = change.fromPrice
+        if (from != null) item.fromPrice = from
+        if (change.priceRub == null) item.fromPrice = false
         changed(order, item, actor)
         return journal.view(orders.saveAndFlush(order))
     }
@@ -100,8 +103,13 @@ class OrderWorkService(
         }
         val modelId = order.modelId ?: fieldError("serviceId", Metadata.Errors.SERVICES_NEED_MODEL)
         val frozen = catalog.snapshotById(modelId, listOf(serviceId)).items.single()
-        val price = form.priceRub ?: frozen.priceRub
-        return RepairOrderItem(order, serviceId, frozen.serviceName, frozen.priceRub, price, position)
+        val work = RepairOrderItem(order, serviceId, frozen.serviceName, frozen.priceRub, frozen.priceRub, position)
+        work.fromPrice = frozen.fromPrice
+        if (form.priceRub != null) {
+            work.priceRub = form.priceRub
+            work.fromPrice = false
+        }
+        return work
     }
 
     /** History record for the work and, if the total grew above the agreed sum, a move to awaiting approval. */

@@ -13,6 +13,7 @@ import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.util.normalizeRussianPhone
 import ru.lcdmaster.dto.PriceSnapshot
 import ru.lcdmaster.dto.RequestDraft
+import ru.lcdmaster.dto.SnapshotItem
 import ru.lcdmaster.orders.Metadata
 import ru.lcdmaster.orders.dto.CustomerLookup
 import ru.lcdmaster.orders.dto.OrderCreate
@@ -104,16 +105,17 @@ class OrderService(
     }
 
     /** Catalog works with frozen prices; a price promised in the request wins over today's catalog price. */
-    private fun addWorks(order: RepairOrder, snapshot: PriceSnapshot, promised: Map<UUID, Int?>) {
+    private fun addWorks(order: RepairOrder, snapshot: PriceSnapshot, promised: Map<UUID, SnapshotItem>) {
         for ((index, item) in snapshot.items.withIndex()) {
-            var price = item.priceRub
-            if (promised.containsKey(item.serviceId)) price = promised[item.serviceId]
-            order.items.add(RepairOrderItem(order, item.serviceId, item.serviceName, price, price, index))
+            val price = promised[item.serviceId] ?: item
+            val work = RepairOrderItem(order, item.serviceId, item.serviceName, price.priceRub, price.priceRub, index)
+            work.fromPrice = price.fromPrice
+            order.items.add(work)
         }
         if (order.items.isNotEmpty()) order.preliminaryRub = order.total()
     }
 
-    private fun prices(draft: RequestDraft): Map<UUID, Int?> = draft.items.associate { it.serviceId to it.priceRub }
+    private fun prices(draft: RequestDraft): Map<UUID, SnapshotItem> = draft.items.associateBy { it.serviceId }
 
     private fun device(form: OrderCreate): Device {
         val modelId = form.modelId

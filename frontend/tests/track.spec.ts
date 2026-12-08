@@ -15,6 +15,7 @@ const order = {
     { status: 'READY', at: '2026-12-03T10:00:00Z' },
   ],
   preliminaryRub: 12990,
+  preliminaryFrom: true,
   agreedRub: null,
   dueAt: '2026-12-04T10:00:00Z',
   pickup: { name: 'Sovkhoznaya 18', address: 'Khimki, Levoberezhny', phone: '+79636564312' },
@@ -40,6 +41,9 @@ test.describe('order tracking page', () => {
     await page.goto('o/known-code');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(track.status.READY);
     await expect(page.getByText('Sovkhoznaya 18')).toBeVisible();
+    // The preliminary sum of a "from" price reads "from".
+    const from = ru.common.price.from.replace('{price}', track.rub.replace('{sum}', '12\u00a0990'));
+    await expect(page.getByText(from)).toBeVisible();
     const telegram = page.getByRole('link', { name: track.telegram });
     await expect(telegram).toHaveAttribute('href', 'https://t.me/lcd_master_bot?startapp=known-code');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

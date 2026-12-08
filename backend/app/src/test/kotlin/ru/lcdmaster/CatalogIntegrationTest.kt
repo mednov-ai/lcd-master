@@ -43,12 +43,13 @@ class CatalogIntegrationTest : IntegrationTest() {
     @Test
     fun `liquibase creates schema and the starting catalog that hibernate validates`() {
         // The context started with ddl-auto=validate, so the schema matches the entities.
-        // Seeded phone services sorted by position: 0 diagnostics, 1 screen, 3 battery.
+        // Old site prices (changelog 014): the first phone service is the screen, "from" its cheapest kind.
         val catalog = publicCatalog.catalog()
         assertTrue(catalog.models.size > 40)
         assertEquals("apple-iphone-13", catalog.favorites.first())
         val view = publicCatalog.prices("apple-iphone-13")
-        assertEquals(0, view.services[0].priceRub)
+        assertEquals(5490, view.services[0].priceRub)
+        assertTrue(view.services[0].fromPrice)
     }
 
     @Test
@@ -65,10 +66,10 @@ class CatalogIntegrationTest : IntegrationTest() {
         val tabA = admin.tariffs(id)
         val tabB = admin.tariffs(id)
         val screen = tabA.rows[1]
-        admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(screen.serviceId, 7777, null, screen.version))))
+        admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(screen.serviceId, 7777, false, null, screen.version))))
         val rowB = tabB.rows.first { it.serviceId == screen.serviceId }
         val e = runCatching {
-            admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(rowB.serviceId, 1111, null, rowB.version))))
+            admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(rowB.serviceId, 1111, false, null, rowB.version))))
         }.exceptionOrNull()
         assertEquals(Metadata.Errors.STALE, (e as ApiException).code)
         val after = admin.tariffs(id).rows.first { it.serviceId == screen.serviceId }
@@ -79,7 +80,7 @@ class CatalogIntegrationTest : IntegrationTest() {
     fun `rerunning liquibase does not overwrite admin changes`() {
         val id = models.findBySlugAndVisibleTrueAndBrandVisibleTrue("apple-iphone-15")!!.id!!
         val row = admin.tariffs(id).rows[3]
-        admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(row.serviceId, 5555, 90, row.version))))
+        admin.saveTariffs(id, TariffUpdate(listOf(TariffRowInput(row.serviceId, 5555, false, 90, row.version))))
         liquibase.afterPropertiesSet()
         val after = admin.tariffs(id).rows.first { it.serviceId == row.serviceId }
         assertEquals(5555, after.priceRub)
@@ -91,7 +92,7 @@ class CatalogIntegrationTest : IntegrationTest() {
         val samsung = models.findBySlugAndVisibleTrueAndBrandVisibleTrue("samsung-galaxy-a55")!!.brand
         models.saveAndFlush(DeviceModel(samsung, DeviceType.TABLET, "Galaxy Tab S9", "samsung-galaxy-tab-s9-grid"))
         val view = grid.grid(samsung.id!!)
-        assertEquals(listOf(DeviceType.PHONE, DeviceType.TABLET), view.groups.map { it.deviceType })
+        assertEquals(listOf(DeviceType.PHONE, DeviceType.TABLET, DeviceType.LAPTOP), view.groups.map { it.deviceType })
         val phoneServices = view.groups[0].services.map { it.id }.toSet()
         assertTrue(view.groups[1].services.none { it.id in phoneServices }, "tablet services differ")
         assertTrue(view.groups[0].models.size > 3)
@@ -109,11 +110,11 @@ class CatalogIntegrationTest : IntegrationTest() {
         val cellA = a.cells[1]
         val cellB = b.cells[1]
         // Someone saves model B on its own page after the grid was opened.
-        admin.saveTariffs(b.id, TariffUpdate(listOf(TariffRowInput(service, 4321, null, cellB.version))))
+        admin.saveTariffs(b.id, TariffUpdate(listOf(TariffRowInput(service, 4321, false, null, cellB.version))))
         val e = runCatching {
             grid.save(apple, GridUpdate(listOf(
-                GridCellInput(a.id, service, 1111, cellA.version),
-                GridCellInput(b.id, service, 2222, cellB.version),
+                GridCellInput(a.id, service, 1111, false, cellA.version),
+                GridCellInput(b.id, service, 2222, false, cellB.version),
             )))
         }.exceptionOrNull()
         assertEquals(Metadata.Errors.STALE, (e as ApiException).code)
@@ -122,7 +123,7 @@ class CatalogIntegrationTest : IntegrationTest() {
         assertEquals(4321, after.models[1].cells[1].priceRub)
 
         val fresh = after.models[0].cells[1]
-        grid.save(apple, GridUpdate(listOf(GridCellInput(a.id, service, 1111, fresh.version))))
+        grid.save(apple, GridUpdate(listOf(GridCellInput(a.id, service, 1111, false, fresh.version))))
         val saved = grid.grid(apple).groups.first().models[0].cells[1]
         assertEquals(1111, saved.priceRub)
     }

@@ -958,6 +958,7 @@ export interface components {
             catalogPriceRub?: number | null;
             /** Format: int32 */
             priceRub?: number | null;
+            fromPrice: boolean;
             fromCatalog: boolean;
             manualPrice: boolean;
         };
@@ -992,6 +993,7 @@ export interface components {
             items: components["schemas"]["OrderItemView"][];
             /** Format: int32 */
             totalRub: number;
+            totalFrom: boolean;
             /** Format: int32 */
             preliminaryRub?: number | null;
             /** Format: int32 */
@@ -1024,6 +1026,7 @@ export interface components {
         ItemPrice: {
             /** Format: int32 */
             priceRub?: number | null;
+            fromPrice?: boolean | null;
             /** Format: int64 */
             version?: number | null;
         };
@@ -1063,6 +1066,7 @@ export interface components {
             serviceId: string | null;
             /** Format: int32 */
             priceRub?: number | null;
+            fromPrice: boolean | null;
             /** Format: int32 */
             durationMinutes?: number | null;
             /** Format: int64 */
@@ -1078,6 +1082,7 @@ export interface components {
             serviceVisible: boolean;
             /** Format: int32 */
             priceRub?: number | null;
+            fromPrice: boolean;
             /** Format: int32 */
             durationMinutes?: number | null;
             /** Format: int64 */
@@ -1126,6 +1131,7 @@ export interface components {
             serviceId: string | null;
             /** Format: int32 */
             priceRub?: number | null;
+            fromPrice: boolean | null;
             /** Format: int64 */
             version?: number | null;
         };
@@ -1143,6 +1149,7 @@ export interface components {
             serviceId: string;
             /** Format: int32 */
             priceRub?: number | null;
+            fromPrice: boolean;
             /** Format: int64 */
             version?: number | null;
         };
@@ -1334,6 +1341,8 @@ export interface components {
             field: "PRICE" | "DURATION";
             before?: string | null;
             after?: string | null;
+            beforeFrom: boolean;
+            afterFrom: boolean;
         };
         SheetError: {
             sheet?: string | null;
@@ -1473,6 +1482,7 @@ export interface components {
             serviceName: string;
             /** Format: int32 */
             priceRub?: number | null;
+            fromPrice: boolean;
         };
         RequestView: {
             /** Format: uuid */
@@ -1492,6 +1502,7 @@ export interface components {
             items: components["schemas"]["RequestItemView"][];
             /** Format: int32 */
             totalRub: number;
+            totalFrom: boolean;
             createdAt: string;
             statusChangedAt: string;
             /** Format: int64 */
@@ -1520,6 +1531,7 @@ export interface components {
             history: components["schemas"]["TrackStep"][];
             /** Format: int32 */
             preliminaryRub?: number | null;
+            preliminaryFrom: boolean;
             /** Format: int32 */
             agreedRub?: number | null;
             /** Format: date-time */
@@ -1585,6 +1597,7 @@ export interface components {
             name: string;
             /** Format: int32 */
             priceRub?: number | null;
+            fromPrice: boolean;
             /** Format: int32 */
             durationMinutes?: number | null;
         };

@@ -89,7 +89,8 @@ class UuidMigrationTest : IntegrationTest() {
             migrate(connection, "db/before-uuid.yaml", "schema,demo-seed")
             fill(connection)
             val before = checks.mapValues { rows(connection, it.value) }
-            migrate(connection, "db/changelog/db.changelog-master.yaml", "schema,demo-seed")
+            // Without demo-seed: 014 replaces the prices and is checked by OldSitePricesTest.
+            migrate(connection, "db/changelog/db.changelog-master.yaml", "schema")
             for ((name, sql) in checks) {
                 assertTrue(before.getValue(name).isNotEmpty(), "No rows to compare: $name")
                 assertEquals(before.getValue(name), rows(connection, sql), name)

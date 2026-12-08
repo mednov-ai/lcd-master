@@ -77,9 +77,9 @@ class BrandPriceServiceTest {
     inner class Saving {
         @Test
         fun `a new price keeps the repair time`() {
-            val price = ModelPrice(phone, screen, 3000, 90).apply { version = 2 }
+            val price = ModelPrice(phone, screen, 3000, false, 90).apply { version = 2 }
             stored(price)
-            save(GridCellInput(uid(1), uid(1), 4990, 2))
+            save(GridCellInput(uid(1), uid(1), 4990, false, 2))
             assertEquals(4990, price.priceRub)
             assertEquals(90, price.durationMinutes)
         }
@@ -87,21 +87,21 @@ class BrandPriceServiceTest {
         @Test
         fun `a cell without a stored row creates one`() {
             stored()
-            save(GridCellInput(uid(2), uid(3), 2500, null))
+            save(GridCellInput(uid(2), uid(3), 2500, false, null))
             verify { prices.save(match { it.priceRub == 2500 && it.model === tablet && it.service === glass }) }
         }
 
         @Test
         fun `one stale cell fails the whole save`() {
             stored(ModelPrice(phone, screen, 3000).apply { version = 5 })
-            val e = assertThrows<ApiException> { save(GridCellInput(uid(1), uid(1), 4990, 4)) }
+            val e = assertThrows<ApiException> { save(GridCellInput(uid(1), uid(1), 4990, false, 4)) }
             assertEquals(CommonMetadata.Errors.STALE, e.code)
         }
 
         @Test
         fun `a model of another brand is refused at its cell`() {
             stored()
-            val e = assertThrows<ApiException> { save(GridCellInput(uid(9), uid(1), 100, null)) }
+            val e = assertThrows<ApiException> { save(GridCellInput(uid(9), uid(1), 100, false, null)) }
             assertEquals(Metadata.Errors.GRID_MODEL_OTHER_BRAND, e.code)
             assertEquals(setOf("cells[0].modelId"), e.fields.keys)
         }
@@ -109,7 +109,7 @@ class BrandPriceServiceTest {
         @Test
         fun `a service of another device type is refused`() {
             stored()
-            val e = assertThrows<ApiException> { save(GridCellInput(uid(1), uid(3), 100, null)) }
+            val e = assertThrows<ApiException> { save(GridCellInput(uid(1), uid(3), 100, false, null)) }
             assertEquals(Metadata.Errors.GRID_SERVICE_OTHER_TYPE, e.code)
         }
 
@@ -117,7 +117,7 @@ class BrandPriceServiceTest {
         fun `the same cell twice is refused`() {
             stored()
             val e = assertThrows<ApiException> {
-                save(GridCellInput(uid(1), uid(1), 100, null), GridCellInput(uid(1), uid(1), 200, null))
+                save(GridCellInput(uid(1), uid(1), 100, false, null), GridCellInput(uid(1), uid(1), 200, false, null))
             }
             assertEquals(Metadata.Errors.GRID_DUPLICATE_CELL, e.code)
             assertEquals(setOf("cells[1].serviceId"), e.fields.keys)
@@ -129,30 +129,40 @@ class BrandPriceServiceTest {
         @Test
         fun `the price and the repair time are written, an unchanged cell is left alone`() {
             val changed = ModelPrice(phone, screen, 3000).apply { version = 1 }
-            writer.write(phone, screen, changed, PriceCell(3500, 30, 1))
+            writer.write(phone, screen, changed, PriceCell(3500, false, 30, 1))
             assertEquals(3500, changed.priceRub)
             assertEquals(30, changed.durationMinutes)
-            val same = ModelPrice(phone, screen, 3000, 30).apply { version = 1 }
-            writer.write(phone, screen, same, PriceCell(3000, 30, 1))
+            val same = ModelPrice(phone, screen, 3000, false, 30).apply { version = 1 }
+            writer.write(phone, screen, same, PriceCell(3000, false, 30, 1))
             assertEquals(30, same.durationMinutes)
         }
 
         @Test
+        fun `the from mark is written with the price and dropped with it`() {
+            val price = ModelPrice(phone, screen, 3000).apply { version = 1 }
+            writer.write(phone, screen, price, PriceCell(3000, true, null, 1))
+            assertTrue(price.fromPrice)
+            writer.write(phone, screen, price, PriceCell(null, true, null, 1))
+            assertEquals(null, price.priceRub)
+            assertFalse(price.fromPrice)
+        }
+
+        @Test
         fun `an empty new cell creates no row`() {
-            writer.write(phone, screen, null, PriceCell(null, null, null))
+            writer.write(phone, screen, null, PriceCell(null, false, null, null))
             verify(exactly = 0) { prices.save(any()) }
         }
 
         @Test
         fun `a version that does not match is stale`() {
             val price = ModelPrice(phone, screen, 3000).apply { version = 7 }
-            val e = assertThrows<ApiException> { writer.write(phone, screen, price, PriceCell(1, null, 6)) }
+            val e = assertThrows<ApiException> { writer.write(phone, screen, price, PriceCell(1, false, null, 6)) }
             assertEquals(CommonMetadata.Errors.STALE, e.code)
         }
 
         @Test
         fun `a cell that appeared meanwhile is stale too`() {
-            val e = assertThrows<ApiException> { writer.write(phone, screen, null, PriceCell(1, null, 0)) }
+            val e = assertThrows<ApiException> { writer.write(phone, screen, null, PriceCell(1, false, null, 0)) }
             assertEquals(CommonMetadata.Errors.STALE, e.code)
         }
     }

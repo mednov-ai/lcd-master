@@ -9,7 +9,16 @@ import { useToast } from '../../ui/Toast';
 import { loadTariffs, PRICES_ROOT, siteLink, type TariffRow, type TariffSheet } from './catalogApi';
 import { BAD_DURATION, parseHours } from '../../site/duration';
 import { useCanEdit } from './common';
-import { BAD_PRICE, draftsOf, hasBadInput, hasChanges, parsePrice, updateOf, type Draft } from './tariffs';
+import {
+  BAD_PRICE,
+  draftsOf,
+  fromWithoutPrice,
+  hasBadInput,
+  hasChanges,
+  parsePrice,
+  updateOf,
+  type Draft,
+} from './tariffs';
 
 interface RowProps {
   index: number;
@@ -21,8 +30,14 @@ interface RowProps {
   onChange: (patch: Partial<Draft>) => void;
 }
 
+function priceErrorOf(draft: Draft, serverError?: string): string | undefined {
+  if (parsePrice(draft.price) === BAD_PRICE) return t('admin.prices.priceBad');
+  if (fromWithoutPrice(draft)) return t('admin.prices.fromWithoutPrice');
+  return serverError;
+}
+
 function PriceRow({ index, row, draft, priceServerError, timeServerError, canEdit, onChange }: RowProps) {
-  const priceError = parsePrice(draft.price) === BAD_PRICE ? t('admin.prices.priceBad') : priceServerError;
+  const priceError = priceErrorOf(draft, priceServerError);
   const timeError =
     parseHours(draft.duration) === BAD_DURATION ? t('admin.prices.durationBad') : timeServerError;
   const priceErrorId = `price-error-${index}`;
@@ -33,6 +48,16 @@ function PriceRow({ index, row, draft, priceServerError, timeServerError, canEdi
         {row.serviceName}
         {!row.serviceVisible && <span className="adm-chip">{t('admin.prices.hiddenService')}</span>}
       </span>
+      <label className="adm-check adm-tariff__from" title={t('admin.prices.fromLabel')}>
+        <input
+          type="checkbox"
+          aria-label={`${row.serviceName}: ${t('admin.prices.fromLabel')}`}
+          checked={draft.from}
+          disabled={!canEdit}
+          onChange={(e) => onChange({ from: e.target.checked })}
+        />
+        {t('admin.prices.from')}
+      </label>
       <input
         className="field__input cut adm-tariff__price"
         aria-label={`${row.serviceName}: ${t('admin.prices.price')}`}
@@ -116,6 +141,7 @@ function TariffForm({ sheet, onSaved, onRefresh }: FormProps) {
       {canEdit && <p className="muted adm-small">{t('admin.prices.durationHint')}</p>}
       <div className="adm-tariff adm-tariff--head" aria-hidden="true">
         <span>{t('admin.prices.service')}</span>
+        <span />
         <span>{t('admin.prices.price')}</span>
         <span>{t('admin.prices.duration')}</span>
       </div>

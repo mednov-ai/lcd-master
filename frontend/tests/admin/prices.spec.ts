@@ -130,6 +130,13 @@ test.describe('prices section', () => {
     await expect(page.getByText(p.priceBad)).toBeVisible();
     await expect(page.getByRole('button', { name: p.saveAll })).toBeDisabled();
 
+    // "From" alone is refused at the price: it needs a price.
+    const from = page.getByLabel(`${service}: ${p.fromLabel}`);
+    await priceField(page, service).fill('');
+    await from.check();
+    await expect(page.getByText(p.fromWithoutPrice)).toBeVisible();
+    await expect(page.getByRole('button', { name: p.saveAll })).toBeDisabled();
+
     await priceField(page, service).fill('4 990');
     const time = page.getByLabel(`${service}: ${p.duration}`);
     await time.fill('0');
@@ -143,7 +150,7 @@ test.describe('prices section', () => {
 
     await page.goto(`./?model=${model.slug}`);
     const row = page.getByRole('checkbox', { name: new RegExp(`^${service},`) });
-    await expect(row).toContainText(rub(4990));
+    await expect(row).toContainText(ru.common.price.from.replace('{price}', rub(4990)));
     // "30 min" (in Russian).
     await expect(row).toContainText('30 \u043c\u0438\u043d');
     await api.dispose();

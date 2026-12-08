@@ -74,6 +74,8 @@ data class ItemPrice(
     @field:Min(value = Metadata.Limits.PRICE_MIN, message = CommonMetadata.Validation.PRICE_MIN)
     @field:Max(value = Metadata.Limits.PRICE_MAX, message = CommonMetadata.Validation.PRICE_MAX)
     val priceRub: Int? = null,
+    /** "From" mark of the price; null keeps it as it is. A work without a price never keeps it. */
+    val fromPrice: Boolean? = null,
     val version: Long? = null,
 )
 
@@ -149,6 +151,7 @@ data class OrderItemView(
     val serviceName: String,
     val catalogPriceRub: Int?,
     val priceRub: Int?,
+    val fromPrice: Boolean,
     val fromCatalog: Boolean,
     val manualPrice: Boolean,
 )
@@ -184,6 +187,8 @@ data class OrderView(
     val dueAt: Instant?,
     val items: List<OrderItemView>,
     val totalRub: Int,
+    /** Some work has a "from" price, so the total is "from" too. */
+    val totalFrom: Boolean,
     val preliminaryRub: Int?,
     val agreedRub: Int?,
     val agreedAt: Instant?,

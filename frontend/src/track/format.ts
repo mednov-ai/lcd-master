@@ -23,6 +23,12 @@ export function formatRub(sum: number): string {
   return t('track.rub', { sum: money.format(sum) });
 }
 
+/** A price or a total; [from] marks the least price, exact after diagnostics: "from 4 500 rub". */
+export function formatPrice(sum: number, from: boolean | undefined): string {
+  if (!from) return formatRub(sum);
+  return t('common.price.from', { price: formatRub(sum) });
+}
+
 /** Last day of the warranty: the issue date plus [days]. */
 export function warrantyEnd(issuedAt: string, days: number): string {
   return new Date(new Date(issuedAt).getTime() + days * DAY_MS).toISOString();

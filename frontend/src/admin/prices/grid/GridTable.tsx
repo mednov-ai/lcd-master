@@ -38,7 +38,6 @@ function PriceCellView({ model, cell, serviceName, row, col, drafts, canEdit, on
         className="adm-grid__input"
         aria-label={`${model.name}, ${serviceName}`}
         aria-invalid={bad ? true : undefined}
-        inputMode="numeric"
         autoComplete="off"
         data-row={row}
         data-col={col}

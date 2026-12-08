@@ -100,6 +100,8 @@ class RepairOrderItem(
     @Column(name = "catalog_price_rub") var catalogPriceRub: Int?,
     @Column(name = "price_rub") var priceRub: Int?,
     @Column(nullable = false) var position: Int,
+    /** The price is the least one, shown as "from". */
+    @Column(name = "from_price", nullable = false) var fromPrice: Boolean = false,
 ) {
     @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
 

@@ -86,7 +86,8 @@ test.describe('brand price grid', () => {
     await page.getByLabel(`${a.name}, ${service}`).fill('4 990');
     await page.getByLabel(`${a.name}, ${service}`).press('Enter');
     await expect(page.getByLabel(`${b.name}, ${service}`)).toBeFocused();
-    await page.keyboard.type('5990');
+    // "From" is typed right in the cell, as in the .xlsx file.
+    await page.keyboard.type(`${ru.common.price.fromWord} 5990`);
     await expect(page.getByText(ru.admin.prices.grid.changed.few.replace('{n}', '2'))).toBeVisible();
     await page.getByRole('button', { name: p.saveAll }).click();
     await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
@@ -94,7 +95,9 @@ test.describe('brand price grid', () => {
 
     await page.goto(`./?model=${b.slug}`);
     const row = page.getByRole('checkbox', { name: new RegExp(`^${service},`) });
-    await expect(row).toContainText(rub(5990));
+    await expect(row).toContainText(ru.common.price.from.replace('{price}', rub(5990)));
+    await page.goto(`./?model=${a.slug}`);
+    await expect(page.getByRole('checkbox', { name: new RegExp(`^${service},`) })).toContainText(rub(4990));
     await api.dispose();
   });
 

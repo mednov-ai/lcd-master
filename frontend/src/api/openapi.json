@@ -2489,6 +2489,9 @@
                         ],
                         "format": "int32"
                     },
+                    "fromPrice": {
+                        "type": "boolean"
+                    },
                     "fromCatalog": {
                         "type": "boolean"
                     },
@@ -2498,6 +2501,7 @@
                 },
                 "required": [
                     "fromCatalog",
+                    "fromPrice",
                     "id",
                     "manualPrice",
                     "serviceName"
@@ -2626,6 +2630,9 @@
                         "type": "integer",
                         "format": "int32"
                     },
+                    "totalFrom": {
+                        "type": "boolean"
+                    },
                     "preliminaryRub": {
                         "type": [
                             "integer",
@@ -2712,6 +2719,7 @@
                     "problem",
                     "status",
                     "statusChangedAt",
+                    "totalFrom",
                     "totalRub",
                     "trackingCode",
                     "version"
@@ -2754,6 +2762,12 @@
                         "format": "int32",
                         "maximum": 1000000,
                         "minimum": 0
+                    },
+                    "fromPrice": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
                     },
                     "version": {
                         "type": [
@@ -2899,6 +2913,12 @@
                         "maximum": 1000000,
                         "minimum": 0
                     },
+                    "fromPrice": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
                     "durationMinutes": {
                         "type": [
                             "integer",
@@ -2917,6 +2937,7 @@
                     }
                 },
                 "required": [
+                    "fromPrice",
                     "serviceId"
                 ]
             },
@@ -2957,6 +2978,9 @@
                         ],
                         "format": "int32"
                     },
+                    "fromPrice": {
+                        "type": "boolean"
+                    },
                     "durationMinutes": {
                         "type": [
                             "integer",
@@ -2973,6 +2997,7 @@
                     }
                 },
                 "required": [
+                    "fromPrice",
                     "serviceId",
                     "serviceName",
                     "serviceVisible"
@@ -3136,6 +3161,12 @@
                         "maximum": 1000000,
                         "minimum": 0
                     },
+                    "fromPrice": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
                     "version": {
                         "type": [
                             "integer",
@@ -3145,6 +3176,7 @@
                     }
                 },
                 "required": [
+                    "fromPrice",
                     "modelId",
                     "serviceId"
                 ]
@@ -3203,6 +3235,9 @@
                         ],
                         "format": "int32"
                     },
+                    "fromPrice": {
+                        "type": "boolean"
+                    },
                     "version": {
                         "type": [
                             "integer",
@@ -3212,6 +3247,7 @@
                     }
                 },
                 "required": [
+                    "fromPrice",
                     "serviceId"
                 ]
             },
@@ -3909,9 +3945,17 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "beforeFrom": {
+                        "type": "boolean"
+                    },
+                    "afterFrom": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
+                    "afterFrom",
+                    "beforeFrom",
                     "brand",
                     "field",
                     "model",
@@ -4531,9 +4575,13 @@
                             "null"
                         ],
                         "format": "int32"
+                    },
+                    "fromPrice": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
+                    "fromPrice",
                     "serviceName"
                 ]
             },
@@ -4605,6 +4653,9 @@
                         "type": "integer",
                         "format": "int32"
                     },
+                    "totalFrom": {
+                        "type": "boolean"
+                    },
                     "createdAt": {
                         "type": "string"
                     },
@@ -4624,6 +4675,7 @@
                     "source",
                     "status",
                     "statusChangedAt",
+                    "totalFrom",
                     "totalRub",
                     "version"
                 ]
@@ -4720,6 +4772,9 @@
                         ],
                         "format": "int32"
                     },
+                    "preliminaryFrom": {
+                        "type": "boolean"
+                    },
                     "agreedRub": {
                         "type": [
                             "integer",
@@ -4764,6 +4819,7 @@
                     "deviceName",
                     "history",
                     "number",
+                    "preliminaryFrom",
                     "status",
                     "statusChangedAt"
                 ]
@@ -4981,6 +5037,9 @@
                         ],
                         "format": "int32"
                     },
+                    "fromPrice": {
+                        "type": "boolean"
+                    },
                     "durationMinutes": {
                         "type": [
                             "integer",
@@ -4990,6 +5049,7 @@
                     }
                 },
                 "required": [
+                    "fromPrice",
                     "name",
                     "serviceId"
                 ]

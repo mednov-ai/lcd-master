@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { useQuery } from '../../api/hooks';
 import { t } from '../../i18n';
-import { formatDay, formatDayTime, formatPhone, formatRub } from '../../track/format';
+import { formatDay, formatDayTime, formatPhone, formatPrice } from '../../track/format';
 import { Button } from '../../ui/Button';
 import { LcdLoader, LcdLogo } from '../../ui/LcdLogo';
 import { orderPath, type OrderView } from '../orders/model';
@@ -87,14 +87,14 @@ function Receipt({ order, trackUrl, appUrl }: Loaded) {
             {order.items.map((item) => (
               <tr key={item.id}>
                 <td>{item.serviceName}</td>
-                <td>{item.priceRub == null ? t('admin.order.priceOnCheck') : formatRub(item.priceRub)}</td>
+                <td>{item.priceRub == null ? t('admin.order.priceOnCheck') : formatPrice(item.priceRub, item.fromPrice)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
               <td>{t('admin.receipt.preliminary')}</td>
-              <td>{formatRub(order.preliminaryRub ?? order.totalRub)}</td>
+              <td>{formatPrice(order.preliminaryRub ?? order.totalRub, order.totalFrom)}</td>
             </tr>
           </tfoot>
         </table>

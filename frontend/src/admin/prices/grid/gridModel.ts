@@ -1,5 +1,6 @@
 import type { components } from '../../../api/schema';
-import { BAD_PRICE, parsePrice } from '../tariffs';
+import { BAD_PRICE } from '../tariffs';
+import { cellPriceText, parseCellPrice, samePrice } from './cellPrice';
 
 export type BrandPriceGrid = components['schemas']['BrandPriceGrid'];
 export type PriceGridGroup = components['schemas']['PriceGridGroup'];
@@ -12,7 +13,7 @@ export type Drafts = ReadonlyMap<string, string>;
 
 export const cellKey = (modelId: string, serviceId: string) => `${modelId}:${serviceId}`;
 
-export const shownPrice = (cell: GridCell) => (cell.priceRub == null ? '' : String(cell.priceRub));
+export const shownPrice = (cell: GridCell) => cellPriceText(cell.priceRub, cell.fromPrice);
 
 /** The text in the cell: the draft when there is one, the stored price otherwise. */
 export function cellText(drafts: Drafts, modelId: string, cell: GridCell): string {
@@ -22,20 +23,22 @@ export function cellText(drafts: Drafts, modelId: string, cell: GridCell): strin
 export function isChanged(drafts: Drafts, modelId: string, cell: GridCell): boolean {
   const draft = drafts.get(cellKey(modelId, cell.serviceId));
   if (draft === undefined) return false;
-  const price = parsePrice(draft);
-  return price === BAD_PRICE || price !== (cell.priceRub ?? null);
+  const price = parseCellPrice(draft);
+  return price === BAD_PRICE || !samePrice(price, cell.priceRub, cell.fromPrice);
 }
 
 export function isBad(drafts: Drafts, modelId: string, cell: GridCell): boolean {
   const draft = drafts.get(cellKey(modelId, cell.serviceId));
-  return draft !== undefined && parsePrice(draft) === BAD_PRICE;
+  return draft !== undefined && parseCellPrice(draft) === BAD_PRICE;
 }
 
 /** Sets the draft of one cell; typing the stored value back removes the draft. */
 export function withDraft(drafts: Drafts, modelId: string, cell: GridCell, text: string): Drafts {
   const next = new Map(drafts);
   const key = cellKey(modelId, cell.serviceId);
-  if (parsePrice(text) === (cell.priceRub ?? null) && text.trim() === shownPrice(cell)) next.delete(key);
+  const price = parseCellPrice(text);
+  const same = price !== BAD_PRICE && samePrice(price, cell.priceRub, cell.fromPrice);
+  if (same && text.trim() === shownPrice(cell)) next.delete(key);
   else next.set(key, text);
   return next;
 }
@@ -74,11 +77,13 @@ export function updateOf(grid: BrandPriceGrid, drafts: Drafts): GridUpdate {
   const cells = [];
   for (const { model, cell } of places(grid)) {
     if (!isChanged(drafts, model.id, cell)) continue;
-    const price = parsePrice(drafts.get(cellKey(model.id, cell.serviceId)) ?? '');
+    const price = parseCellPrice(drafts.get(cellKey(model.id, cell.serviceId)) ?? '');
+    const read = price === BAD_PRICE ? null : price;
     cells.push({
       modelId: model.id,
       serviceId: cell.serviceId,
-      priceRub: price === BAD_PRICE ? null : price,
+      priceRub: read?.rub ?? null,
+      fromPrice: read?.from ?? false,
       version: cell.version ?? null,
     });
   }

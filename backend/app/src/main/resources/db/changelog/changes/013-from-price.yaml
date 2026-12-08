@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-from-price
+      author: lcd-master
+      context: schema
+      comment: >
+        A price may be "from" (the least price, exact after diagnostics): decision of 08.12.2026.
+        Requests and orders keep the mark with the price.
+      changes:
+        - addColumn:
+            tableName: model_price
+            columns:
+              - column: { name: from_price, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+        - addColumn:
+            tableName: repair_request_item
+            columns:
+              - column: { name: from_price, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+        - addColumn:
+            tableName: repair_order_item
+            columns:
+              - column: { name: from_price, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }

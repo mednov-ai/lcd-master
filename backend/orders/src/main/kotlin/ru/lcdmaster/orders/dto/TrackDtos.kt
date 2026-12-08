@@ -20,6 +20,8 @@ data class TrackView(
     val statusChangedAt: Instant,
     val history: List<TrackStep>,
     val preliminaryRub: Int?,
+    /** The preliminary sum has a "from" price in it. */
+    val preliminaryFrom: Boolean,
     val agreedRub: Int?,
     val dueAt: Instant?,
     val pickup: TrackPoint?,

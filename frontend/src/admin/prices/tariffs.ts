@@ -7,6 +7,8 @@ type TariffUpdate = components['schemas']['TariffUpdate'];
 /** What the administrator typed in one row of the prices table. */
 export interface Draft {
   price: string;
+  /** "From": the least price, exact after diagnostics. */
+  from: boolean;
   /** Repair time in hours, as typed: "0,5". */
   duration: string;
 }
@@ -25,12 +27,14 @@ export function parsePrice(text: string): number | null | typeof BAD_PRICE {
 export function draftsOf(sheet: TariffSheet): Draft[] {
   return sheet.rows.map((row) => ({
     price: row.priceRub == null ? '' : String(row.priceRub),
+    from: row.fromPrice,
     duration: hoursText(row.durationMinutes),
   }));
 }
 
 function rowChanged(row: TariffRow, draft: Draft): boolean {
   if (parsePrice(draft.price) !== (row.priceRub ?? null)) return true;
+  if (draft.from !== row.fromPrice) return true;
   // Minutes are compared, so "0,33" read back for 20 minutes is no change.
   return parseHours(draft.duration) !== (row.durationMinutes ?? null);
 }
@@ -39,10 +43,18 @@ export function hasChanges(sheet: TariffSheet, drafts: Draft[]): boolean {
   return sheet.rows.some((row, i) => rowChanged(row, drafts[i]));
 }
 
+/** "From" with no price: the mark means nothing alone. */
+export function fromWithoutPrice(draft: Draft): boolean {
+  return draft.from && parsePrice(draft.price) === null;
+}
+
 /** A price or a repair time the server would refuse: the form is not sent. */
 export function hasBadInput(drafts: Draft[]): boolean {
   return drafts.some(
-    (draft) => parsePrice(draft.price) === BAD_PRICE || parseHours(draft.duration) === BAD_DURATION,
+    (draft) =>
+      parsePrice(draft.price) === BAD_PRICE ||
+      fromWithoutPrice(draft) ||
+      parseHours(draft.duration) === BAD_DURATION,
   );
 }
 
@@ -58,6 +70,7 @@ export function updateOf(sheet: TariffSheet, drafts: Draft[]): TariffUpdate {
     return {
       serviceId: row.serviceId,
       priceRub: price === BAD_PRICE ? null : price,
+      fromPrice: draft.from,
       durationMinutes: minutes === BAD_DURATION ? null : minutes,
       version: row.version ?? null,
     };

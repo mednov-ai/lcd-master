@@ -40,6 +40,8 @@ data class PublicPrice(
     val name: String,
     /** null means "price on request". */
     val priceRub: Int?,
+    /** The price is the least one, shown as "from". */
+    val fromPrice: Boolean,
     /** Repair time in minutes; null when not set. */
     val durationMinutes: Int?,
 )
@@ -107,6 +109,7 @@ data class TariffRow(
     val serviceName: String,
     val serviceVisible: Boolean,
     val priceRub: Int?,
+    val fromPrice: Boolean,
     val durationMinutes: Int?,
     /** null when the model has no price row for this service yet. */
     val version: Long?,
@@ -124,6 +127,8 @@ data class TariffRowInput(
     @field:Min(value = Metadata.Limits.PRICE_MIN, message = CommonMetadata.Validation.PRICE_MIN)
     @field:Max(value = Metadata.Limits.PRICE_MAX, message = CommonMetadata.Validation.PRICE_MAX)
     val priceRub: Int?,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val fromPrice: Boolean?,
     @field:Min(value = Metadata.Limits.DURATION_MIN_MINUTES, message = Metadata.Errors.DURATION_RANGE)
     @field:Max(value = Metadata.Limits.DURATION_MAX_MINUTES, message = Metadata.Errors.DURATION_RANGE)
     val durationMinutes: Int?,
@@ -145,7 +150,7 @@ data class GridService(val id: UUID, val name: String)
 data class GridModel(val id: UUID, val name: String, val visible: Boolean, val cells: List<GridCell>)
 
 /** [version] is null when the model has no price row for this service yet. */
-data class GridCell(val serviceId: UUID, val priceRub: Int?, val version: Long?)
+data class GridCell(val serviceId: UUID, val priceRub: Int?, val fromPrice: Boolean, val version: Long?)
 
 data class GridUpdate(
     @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
@@ -162,6 +167,8 @@ data class GridCellInput(
     @field:Min(value = Metadata.Limits.PRICE_MIN, message = CommonMetadata.Validation.PRICE_MIN)
     @field:Max(value = Metadata.Limits.PRICE_MAX, message = CommonMetadata.Validation.PRICE_MAX)
     val priceRub: Int?,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val fromPrice: Boolean?,
     val version: Long?,
 )
 
@@ -177,6 +184,9 @@ data class SheetChange(
     val field: SheetField,
     val before: String?,
     val after: String?,
+    /** For a price: the "from" mark before and after. */
+    val beforeFrom: Boolean = false,
+    val afterFrom: Boolean = false,
 )
 
 /** A model the file names that is not in the catalog yet; [similar] is an existing model it may be a typo of. */

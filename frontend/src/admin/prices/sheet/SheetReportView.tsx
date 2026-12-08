@@ -1,6 +1,6 @@
 import { t, type MessageKey } from '../../../i18n';
 import { formatDuration } from '../../../site/duration';
-import { formatRub } from '../../../track/format';
+import { formatPrice } from '../../../track/format';
 import type { SheetChange, SheetReport } from './sheetApi';
 
 /** Long lists are cut: the administrator sees the start and how many more there are. */
@@ -15,9 +15,9 @@ function place(error: SheetError): string {
   return t('admin.prices.sheet.placeColumn', { sheet: error.sheet, row: error.row, column: error.column });
 }
 
-function valueText(change: SheetChange, value: string | null | undefined): string {
+function valueText(change: SheetChange, value: string | null | undefined, from: boolean): string {
   if (value == null) return t('admin.prices.sheet.none');
-  if (change.field === 'PRICE') return formatRub(Number(value));
+  if (change.field === 'PRICE') return formatPrice(Number(value), from);
   return formatDuration(Number(value));
 }
 
@@ -69,8 +69,8 @@ function Changes({ title, changes }: { title: string; changes: SheetChange[] }) 
                     </span>
                   )}
                 </td>
-                <td>{valueText(change, change.before)}</td>
-                <td>{valueText(change, change.after)}</td>
+                <td>{valueText(change, change.before, change.beforeFrom)}</td>
+                <td>{valueText(change, change.after, change.afterFrom)}</td>
               </tr>
             ))}
           </tbody>

@@ -88,7 +88,7 @@ class CatalogServicesTest {
             val battery = service(uid(2), "Battery")
             every { models.findBySlugAndVisibleTrueAndBrandVisibleTrue("iphone-13") } returns m
             every { services.findAllByDeviceTypeAndVisibleTrueOrderBySortAscNameAsc(DeviceType.PHONE) } returns listOf(screen, battery)
-            every { prices.findAllByModelId(uid(1)) } returns listOf(ModelPrice(m, screen, 4990, 30))
+            every { prices.findAllByModelId(uid(1)) } returns listOf(ModelPrice(m, screen, 4990, false, 30))
 
             val view = public.prices("iphone-13")
 
@@ -190,16 +190,28 @@ class CatalogServicesTest {
         fun `a price and a half-hour repair time are saved`() {
             val price = ModelPrice(m, screen, 3000).apply { id = uid(1); version = 4 }
             setup(listOf(price))
-            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, 30, 4))))
+            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, false, 30, 4))))
             assertEquals(4990, price.priceRub)
             assertEquals(30, price.durationMinutes)
+        }
+
+        @Test
+        fun `a from price is saved, from without a price is an error at the price`() {
+            val price = ModelPrice(m, screen, 3000).apply { id = uid(1); version = 4 }
+            setup(listOf(price))
+            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 2500, true, null, 4))))
+            assertEquals(true, price.fromPrice)
+            val e = assertThrows<ApiException> {
+                admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), null, true, null, 4))))
+            }
+            assertEquals(Metadata.Errors.FROM_WITHOUT_PRICE, e.fields["rows[0].priceRub"])
         }
 
         @Test
         fun `stale row version is a conflict`() {
             setup(listOf(ModelPrice(m, screen, 3000).apply { id = uid(1); version = 5 }))
             val e = assertThrows<ApiException> {
-                admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, null, 4))))
+                admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, false, null, 4))))
             }
             assertEquals(CommonMetadata.Errors.STALE, e.code)
         }
@@ -207,7 +219,7 @@ class CatalogServicesTest {
         @Test
         fun `new price is created when row had none`() {
             setup(emptyList())
-            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, 60, null))))
+            admin.saveTariffs(uid(1), TariffUpdate(listOf(TariffRowInput(uid(1), 4990, false, 60, null))))
             verify { prices.save(match { it.priceRub == 4990 && it.durationMinutes == 60 }) }
         }
     }

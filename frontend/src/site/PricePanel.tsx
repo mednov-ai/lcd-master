@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react';
 import type { Query } from '../api/hooks';
 import { t } from '../i18n';
-import { formatRub } from '../track/format';
+import { formatPrice } from '../track/format';
 import { Button } from '../ui/Button';
 import { LcdLoader, LcdLogo } from '../ui/LcdLogo';
 import { ANCHORS, MAIN_PHONE } from './contacts';
 import { plural } from './plural';
 import { formatDuration } from './duration';
-import { pickedTotal, type ModelPrices, type PublicPrice } from './prices';
+import { pickedFrom, pickedTotal, type ModelPrices, type PublicPrice } from './prices';
 import { RepairPoint } from './RepairPoint';
 import { shimmerRef } from '../ui/shimmer';
 import { useCountUp } from './useCountUp';
@@ -60,8 +60,8 @@ function Empty() {
 
 function priceText(service: PublicPrice): string {
   if (service.priceRub == null) return t('site.panel.onRequest');
-  if (service.priceRub === 0) return t('site.panel.free');
-  return formatRub(service.priceRub);
+  if (service.priceRub === 0 && !service.fromPrice) return t('site.panel.free');
+  return formatPrice(service.priceRub, service.fromPrice);
 }
 
 function ServiceRow({
@@ -104,7 +104,7 @@ function Total({ services, picked }: { services: PublicPrice[]; picked: string[]
   return (
     <div className="total cut" aria-live="polite">
       <span>{plural('site.panel.services', picked.length)}</span>
-      <b>{formatRub(shown)}</b>
+      <b>{formatPrice(shown, pickedFrom(services, picked))}</b>
     </div>
   );
 }

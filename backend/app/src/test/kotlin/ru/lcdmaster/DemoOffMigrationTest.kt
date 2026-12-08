@@ -30,10 +30,11 @@ class DemoOffMigrationTest : IntegrationTest() {
         "join device_model m on m.id = p.model_id join brand b on b.id = m.brand_id " +
         "join repair_service s on s.id = p.service_id"
 
-    private fun migrate(connection: Connection, changelog: String) {
+    /** The master changelog runs without demo-seed: 014 replaces the prices and is checked by OldSitePricesTest. */
+    private fun migrate(connection: Connection, changelog: String, contexts: String = "schema,demo-seed") {
         val database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(JdbcConnection(connection))
         val liquibase = Liquibase(changelog, ClassLoaderResourceAccessor(), database)
-        liquibase.update(Contexts("schema,demo-seed"), LabelExpression())
+        liquibase.update(Contexts(contexts), LabelExpression())
     }
 
     private fun rows(connection: Connection, sql: String): List<String> {
@@ -67,7 +68,7 @@ class DemoOffMigrationTest : IntegrationTest() {
         onNewDatabase("demo_off") { connection ->
             migrate(connection, "db/before-demo-off.yaml")
             val before = rows(connection, prices)
-            migrate(connection, "db/changelog/db.changelog-master.yaml")
+            migrate(connection, "db/changelog/db.changelog-master.yaml", "schema")
             assertTrue(before.isNotEmpty())
             assertEquals(before, rows(connection, prices))
             val after = columns(connection)
@@ -83,7 +84,7 @@ class DemoOffMigrationTest : IntegrationTest() {
             connection.createStatement().use {
                 it.execute("update model_price set duration_text = '1 hour' where price_rub is not null")
             }
-            assertThrows<LiquibaseException> { migrate(connection, "db/changelog/db.changelog-master.yaml") }
+            assertThrows<LiquibaseException> { migrate(connection, "db/changelog/db.changelog-master.yaml", "schema") }
             val after = columns(connection)
             assertTrue("demo" in after && "duration_text" in after, after.toString())
         }

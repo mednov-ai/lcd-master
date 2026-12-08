@@ -65,6 +65,7 @@ class PublicCatalogService(
                 serviceId = s.id!!,
                 name = s.name,
                 priceRub = p?.priceRub,
+                fromPrice = p?.fromPrice ?: false,
                 durationMinutes = p?.durationMinutes,
             )
         }
@@ -87,7 +88,7 @@ class PublicCatalogService(
         val byId = priceRows(model).associateBy { it.serviceId }
         val items = serviceIds.distinct().map { id ->
             val row = byId[id] ?: fieldError("serviceIds", Metadata.Errors.SNAPSHOT_SERVICE_UNAVAILABLE)
-            SnapshotItem(row.serviceId, row.name, row.priceRub)
+            SnapshotItem(row.serviceId, row.name, row.priceRub, row.fromPrice)
         }
         return PriceSnapshot(model.id!!, model.fullName, items)
     }

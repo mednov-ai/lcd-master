@@ -64,7 +64,8 @@ class BrandPriceService(
                 fieldError("cells[$index].serviceId", Metadata.Errors.GRID_DUPLICATE_CELL)
             }
             val current = stored[model.id!! to service.id!!]
-            writer.write(model, service, current, PriceCell(cell.priceRub, current?.durationMinutes, cell.version))
+            val target = PriceCell(cell.priceRub, cell.fromPrice!!, current?.durationMinutes, cell.version)
+            writer.write(model, service, current, target)
         }
         writer.flush()
         return grid(brandId)
@@ -83,7 +84,7 @@ class BrandPriceService(
     ): GridModel {
         val cells = columns.map { service ->
             val price = stored[model.id!! to service.id!!]
-            GridCell(service.id!!, price?.priceRub, price?.version)
+            GridCell(service.id!!, price?.priceRub, price?.fromPrice ?: false, price?.version)
         }
         return GridModel(model.id!!, model.name, model.visible, cells)
     }

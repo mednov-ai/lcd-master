@@ -3,7 +3,7 @@ import { api, unwrap } from '../../api/client';
 import { useQuery } from '../../api/hooks';
 import type { components } from '../../api/schema';
 import { t } from '../../i18n';
-import { formatRub } from '../../track/format';
+import { formatPrice, formatRub } from '../../track/format';
 import { Button } from '../../ui/Button';
 import { Field, TextArea } from '../../ui/Field';
 import { hasRole, useStaff } from '../auth/auth';
@@ -48,11 +48,12 @@ function Diagnosis({ order, onSaved, onRefresh }: PanelProps) {
 
 function ItemRow({ order, item, action }: { order: PanelProps['order']; item: Item; action: OrderAction }) {
   const [value, setValue] = useState(item.priceRub == null ? '' : String(item.priceRub));
+  const [from, setFrom] = useState(item.fromPrice);
   const path = { params: { path: { id: order.id, itemId: item.id } } };
-  const changed = price(value) !== (item.priceRub ?? null);
+  const changed = price(value) !== (item.priceRub ?? null) || from !== item.fromPrice;
 
   function save() {
-    const body = { priceRub: price(value), version: order.version };
+    const body = { priceRub: price(value), fromPrice: from, version: order.version };
     void action.act(() => unwrap(api.PUT('/api/v1/admin/orders/{id}/items/{itemId}', { ...path, body })));
   }
 
@@ -65,6 +66,16 @@ function ItemRow({ order, item, action }: { order: PanelProps['order']; item: It
   return (
     <li className="adm-list__row adm-item">
       <span className="adm-list__main">{item.serviceName}</span>
+      <label className="adm-check" title={t('admin.prices.fromLabel')}>
+        <input
+          type="checkbox"
+          aria-label={`${item.serviceName}: ${t('admin.prices.fromLabel')}`}
+          checked={from}
+          disabled={closed}
+          onChange={(e) => setFrom(e.target.checked)}
+        />
+        {t('admin.prices.from')}
+      </label>
       <input
         className="adm-price cut"
         type="number"
@@ -146,7 +157,7 @@ function AddItem({ order, action }: { order: PanelProps['order']; action: OrderA
           <option value="">{t('admin.order.byHand')}</option>
           {offered.map((s) => (
             <option key={s.serviceId} value={s.serviceId}>
-              {s.name} — {s.priceRub == null ? t('admin.order.priceOnCheck') : formatRub(s.priceRub)}
+              {s.name} — {s.priceRub == null ? t('admin.order.priceOnCheck') : formatPrice(s.priceRub, s.fromPrice)}
             </option>
           ))}
         </select>
@@ -195,7 +206,7 @@ function Totals({ order, action }: { order: PanelProps['order']; action: OrderAc
       <dl className="adm-kv">
         <dt>{t('admin.order.total')}</dt>
         <dd>
-          <b>{formatRub(order.totalRub)}</b>
+          <b>{formatPrice(order.totalRub, order.totalFrom)}</b>
         </dd>
         {order.preliminaryRub != null && (
           <>

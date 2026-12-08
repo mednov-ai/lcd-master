@@ -17,8 +17,8 @@ const group: PriceGridGroup = {
     name,
     visible: true,
     cells: [
-      { serviceId: 's1', priceRub: 1000, version: 1 },
-      { serviceId: 's2', priceRub: 2000, version: 1 },
+      { serviceId: 's1', priceRub: 1000, fromPrice: false, version: 1 },
+      { serviceId: 's2', priceRub: 2000, fromPrice: false, version: 1 },
     ],
   })),
 };

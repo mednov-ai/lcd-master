@@ -1,0 +1,557 @@
+{
+ "_comment": "Old site lcd-master.ru -> catalog. Read by generate.py; see design.md of import-old-site-prices.",
+ "services": {
+  "PHONE": [
+   "Замена дисплея",
+   "Замена стекла дисплея",
+   "Замена аккумулятора",
+   "Замена разъёма зарядки",
+   "Замена слухового динамика",
+   "Замена основной камеры",
+   "Замена фронтальной камеры",
+   "Замена заднего стекла",
+   "Восстановление после залития",
+   "Не включается, висит на логотипе",
+   "Ремонт материнской платы",
+   "Замена контроллера питания",
+   "Замена антенны Wi-Fi / GSM",
+   "Ремонт Wi-Fi и Bluetooth",
+   "Восстановление модема",
+   "Замена аудиокодека",
+   "Восстановление Face ID",
+   "Восстановление Touch ID",
+   "Ремонт корпуса",
+   "Программный ремонт"
+  ],
+  "TABLET": [
+   "Замена стекла (тачскрина)",
+   "Замена дисплея (матрицы)",
+   "Замена разъёма зарядки",
+   "Ремонт Wi-Fi",
+   "Ремонт материнской платы"
+  ],
+  "LAPTOP": [
+   "Чистка и замена термопасты",
+   "Замена клавиатуры",
+   "Замена кулера",
+   "Ремонт корпуса и петель",
+   "Замена разъёма питания",
+   "Замена USB-разъёма",
+   "Замена матрицы",
+   "Ремонт материнской платы",
+   "Реболл процессора",
+   "Реболл видеочипа",
+   "Прошивка BIOS",
+   "Установка Windows",
+   "Установка SSD",
+   "Программный ремонт",
+   "Восстановление после залития"
+  ],
+  "WATCH": [
+   "Замена экрана",
+   "Замена аккумулятора",
+   "Замена стекла"
+  ]
+ },
+ "renamed": {
+  "PHONE": {
+   "Замена камеры": "Замена основной камеры",
+   "Чистка после попадания влаги": "Восстановление после залития"
+  }
+ },
+ "hidden": {
+  "PHONE": {
+   "Диагностика": "нет на старом сайте; бесплатная диагностика остаётся в тексте сайта",
+   "Замена стекла камеры": "нет на старом сайте"
+  }
+ },
+ "oldNames": {
+  "PHONE": {
+   "Замена дисплея/экрана": "Замена дисплея",
+   "Замена матрицы": "Замена дисплея",
+   "Замена аккумуляторной батереи": "Замена аккумулятора",
+   "Замена стекла": "Замена стекла дисплея",
+   "Замена стекла с тачкрином": "Замена стекла дисплея",
+   "ремонт тачскрина": "Замена стекла дисплея",
+   "Замена сенсорного стекла": "Замена стекла дисплея",
+   "Плохо заряжается, сломан разъем (Замена разъема зарядки)": "Замена разъёма зарядки",
+   "Плохо заряжается, сломан разъем (Замена разъема зарядки Type C)": "Замена разъёма зарядки",
+   "Плохо заряжается, сломан разъем (Замена разъема зарядки Micro USB)": "Замена разъёма зарядки",
+   "Замена разъема питания и зарядки": "Замена разъёма зарядки",
+   "Не слышно собеседника (Замена слухового динамика)": "Замена слухового динамика",
+   "Замена основной камеры": "Замена основной камеры",
+   "Замена фронтальной камеры": "Замена фронтальной камеры",
+   "Замена заднего стекла": "Замена заднего стекла",
+   "Восстановление после залития": "Восстановление после залития",
+   "Не загружается телефон, висит на логотипе": "Не включается, висит на логотипе",
+   "Компонентный (сложный) ремонт материнской платы (Реболл процессора CPU)": "Ремонт материнской платы",
+   "Сложный ремонт материнской платы": "Ремонт материнской платы",
+   "Быстро разряжается, произвольно перезагружается (Замена контролера питания)": "Замена контроллера питания",
+   "Плохо ловит сеть GSM, Wi-Fi / проблемы со связью (Замена Wi-Fi, GSM антенны)": "Замена антенны Wi-Fi / GSM",
+   "Не видит Wi-Fi (Реболл/замена микросхемы Wifi-Bluetooth)": "Ремонт Wi-Fi и Bluetooth",
+   "Не ловит Wi-fi": "Ремонт Wi-Fi и Bluetooth",
+   "Не видит сим карту, не работает мобильный интернет, нет прошивки модема (Восстановления/ремонт модема)": "Восстановление модема",
+   "Нет звука (Замена аудиокодека )": "Замена аудиокодека",
+   "Восстановление FaceID": "Восстановление Face ID",
+   "восстановление тач айди": "Восстановление Touch ID",
+   "Ремонт корпуса": "Ремонт корпуса",
+   "Програмный ремонт": "Программный ремонт"
+  },
+  "TABLET": {
+   "Замена сенсорного стекла": "Замена стекла (тачскрина)",
+   "Замена матрицы": "Замена дисплея (матрицы)",
+   "Замена разъема питания и зарядки": "Замена разъёма зарядки",
+   "Не ловит Wi-fi": "Ремонт Wi-Fi",
+   "Сложный ремонт материнской платы": "Ремонт материнской платы"
+  },
+  "LAPTOP": {
+   "Профилактика/чистка системы охлаждения": "Чистка и замена термопасты",
+   "Профилактика, чистка система охлаждения, замена термопасты и термпопрокладки": "Чистка и замена термопасты",
+   "Замена клавиатуры": "Замена клавиатуры",
+   "Замена кулера/вентилятора системы охлаждения": "Замена кулера",
+   "Ремонт корпуса": "Ремонт корпуса и петель",
+   "Ремонт корпуса (петли и т.д)": "Ремонт корпуса и петель",
+   "Замена разъема питания": "Замена разъёма питания",
+   "Замена USB-разъема": "Замена USB-разъёма",
+   "Замена матрицы": "Замена матрицы",
+   "Компонентный ремонт материнской платы": "Ремонт материнской платы",
+   "Компотнентый ремонт мат платы": "Ремонт материнской платы",
+   "Сложный ремонт материнской платы": "Ремонт материнской платы",
+   "Реболл процессора GPU/CPU": "Реболл процессора",
+   "Ребол CPU": "Реболл процессора",
+   "Ребол ГПУ": "Реболл видеочипа",
+   "Прошивка BIOS": "Прошивка BIOS",
+   "Установка Windows": "Установка Windows",
+   "Апргейд ноутбука SSD": "Установка SSD",
+   "Програмный ремонт": "Программный ремонт",
+   "Програмный ремонт оот": "Программный ремонт",
+   "После залития не влюкчается": "Восстановление после залития"
+  },
+  "WATCH": {
+   "Замена экрана": "Замена экрана",
+   "Замена аккумуляторной батереи": "Замена аккумулятора",
+   "Замена стекла": "Замена стекла"
+  }
+ },
+ "newBrands": [
+  "Acer",
+  "Asus",
+  "Dell",
+  "HP",
+  "Lenovo",
+  "MSI",
+  "Sony",
+  "Toshiba"
+ ],
+ "iphones": [
+  {
+   "name": "iPhone 17 Pro Max",
+   "page": null
+  },
+  {
+   "name": "iPhone 17 Pro",
+   "page": null
+  },
+  {
+   "name": "iPhone 17",
+   "page": null
+  },
+  {
+   "name": "iPhone 16 Pro Max",
+   "page": null
+  },
+  {
+   "name": "iPhone 16 Pro",
+   "page": "iphone-16-pro"
+  },
+  {
+   "name": "iPhone 16",
+   "page": "iphone-16"
+  },
+  {
+   "name": "iPhone 16e",
+   "page": null
+  },
+  {
+   "name": "iPhone 15 Pro Max",
+   "page": "iphone-15-pro-max"
+  },
+  {
+   "name": "iPhone 15 Pro",
+   "page": "iphone-15-pro"
+  },
+  {
+   "name": "iPhone 15 Plus",
+   "page": "iphone-15-plus"
+  },
+  {
+   "name": "iPhone 15",
+   "page": "iphone-15"
+  },
+  {
+   "name": "iPhone 14 Pro Max",
+   "page": "iphone-14-pro-max"
+  },
+  {
+   "name": "iPhone 14 Pro",
+   "page": "iphone-14-pro"
+  },
+  {
+   "name": "iPhone 14 Plus",
+   "page": "iphone-14-plus"
+  },
+  {
+   "name": "iPhone 14",
+   "page": "iphone-14"
+  },
+  {
+   "name": "iPhone 13 Pro Max",
+   "page": "iphone-13-pro-max"
+  },
+  {
+   "name": "iPhone 13 Pro",
+   "page": "iphone-13-pro"
+  },
+  {
+   "name": "iPhone 13",
+   "page": "iphone-13"
+  },
+  {
+   "name": "iPhone 13 mini",
+   "page": "iphone-13-mini"
+  },
+  {
+   "name": "iPhone 12 Pro Max",
+   "page": "iphone-12-pro-max"
+  },
+  {
+   "name": "iPhone 12 Pro",
+   "page": "iphone-12-pro"
+  },
+  {
+   "name": "iPhone 12",
+   "page": "iphone-12"
+  },
+  {
+   "name": "iPhone 12 mini",
+   "page": "iphone-12-mini"
+  },
+  {
+   "name": "iPhone 11 Pro Max",
+   "page": "iphone-11-pro-max"
+  },
+  {
+   "name": "iPhone 11 Pro",
+   "page": "iphone-11-pro"
+  },
+  {
+   "name": "iPhone 11",
+   "page": "iphone-11"
+  },
+  {
+   "name": "iPhone XS Max",
+   "page": "iphone-xs-max"
+  },
+  {
+   "name": "iPhone XS",
+   "page": "iphone-xs"
+  },
+  {
+   "name": "iPhone XR",
+   "page": "iphone-xr"
+  },
+  {
+   "name": "iPhone X",
+   "page": "iphone-x"
+  },
+  {
+   "name": "iPhone SE (2020)",
+   "page": "iphone-se2"
+  },
+  {
+   "name": "iPhone 8 Plus",
+   "page": "iphone-8-plus"
+  },
+  {
+   "name": "iPhone 8",
+   "page": "iphone-8"
+  },
+  {
+   "name": "iPhone 7 Plus",
+   "page": "iphone-7-plus"
+  },
+  {
+   "name": "iPhone 7",
+   "page": "iphone-7"
+  },
+  {
+   "name": "iPhone 6s Plus",
+   "page": "iphone-6s-plus"
+  },
+  {
+   "name": "iPhone 6s",
+   "page": "iphone-6s"
+  },
+  {
+   "name": "iPhone 6 Plus",
+   "page": "iphone-6-plus"
+  },
+  {
+   "name": "iPhone 6",
+   "page": "iphone-6"
+  },
+  {
+   "name": "iPhone SE (2016)",
+   "page": "iphone-se"
+  },
+  {
+   "name": "iPhone 5s",
+   "page": "iphone-5s"
+  }
+ ],
+ "iphoneAliases": {
+  "iPhone XS Max": [
+   "10S Max",
+   "Xs Max"
+  ],
+  "iPhone XS": [
+   "10S",
+   "Xs"
+  ],
+  "iPhone X": [
+   "10"
+  ],
+  "iPhone SE (2020)": [
+   "SE2",
+   "SE 2"
+  ],
+  "iPhone SE (2016)": [
+   "SE 2016"
+  ]
+ },
+ "pages": [
+  {
+   "path": "smartfony-samsung/samsung-galaxy-a",
+   "type": "PHONE",
+   "brands": [
+    "Samsung"
+   ],
+   "namePrefix": "Galaxy A"
+  },
+  {
+   "path": "smartfony-samsung/samsung-galaxy-s",
+   "type": "PHONE",
+   "brands": [
+    "Samsung"
+   ],
+   "namePrefix": "Galaxy S"
+  },
+  {
+   "path": "smartfony-samsung/samsung-galaxy-m-series",
+   "type": "PHONE",
+   "brands": [
+    "Samsung"
+   ],
+   "namePrefix": "Galaxy M"
+  },
+  {
+   "path": "smartfony-samsung/samsung-galaxy-note-series",
+   "type": "PHONE",
+   "brands": [
+    "Samsung"
+   ],
+   "namePrefix": "Galaxy Note"
+  },
+  {
+   "path": "smartfony/xiaomi",
+   "type": "PHONE",
+   "brands": [
+    "Xiaomi"
+   ]
+  },
+  {
+   "path": "smartfony/huaweihonor",
+   "type": "PHONE",
+   "brands": [
+    "Honor",
+    "HUAWEI"
+   ]
+  },
+  {
+   "path": "smartfony/realme",
+   "type": "PHONE",
+   "brands": [
+    "realme"
+   ]
+  },
+  {
+   "path": "smartfony/oneplus",
+   "type": "PHONE",
+   "brands": [
+    "OnePlus"
+   ]
+  },
+  {
+   "path": "smartfony/google-pixel",
+   "type": "PHONE",
+   "brands": [
+    "Google"
+   ]
+  },
+  {
+   "path": "smartfony/vivo",
+   "type": "PHONE",
+   "brands": [
+    "vivo"
+   ]
+  },
+  {
+   "path": "planshety/ipad",
+   "type": "TABLET",
+   "model": [
+    "Apple",
+    "iPad"
+   ]
+  },
+  {
+   "path": "planshety/samsung",
+   "type": "TABLET",
+   "model": [
+    "Samsung",
+    "Galaxy Tab"
+   ]
+  },
+  {
+   "path": "planshety/honor",
+   "type": "TABLET",
+   "model": [
+    "Honor",
+    "Pad"
+   ]
+  },
+  {
+   "path": "planshety/huawei",
+   "type": "TABLET",
+   "model": [
+    "HUAWEI",
+    "MatePad"
+   ]
+  },
+  {
+   "path": "noutbuki/macbook",
+   "type": "LAPTOP",
+   "model": [
+    "Apple",
+    "MacBook"
+   ]
+  },
+  {
+   "path": "noutbuki/acer",
+   "type": "LAPTOP",
+   "model": [
+    "Acer",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/asus",
+   "type": "LAPTOP",
+   "model": [
+    "Asus",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/dell",
+   "type": "LAPTOP",
+   "model": [
+    "Dell",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/honor",
+   "type": "LAPTOP",
+   "model": [
+    "Honor",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/hp",
+   "type": "LAPTOP",
+   "model": [
+    "HP",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/huawei",
+   "type": "LAPTOP",
+   "model": [
+    "HUAWEI",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/lenovo",
+   "type": "LAPTOP",
+   "model": [
+    "Lenovo",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/msi",
+   "type": "LAPTOP",
+   "model": [
+    "MSI",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/samsung",
+   "type": "LAPTOP",
+   "model": [
+    "Samsung",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/sony",
+   "type": "LAPTOP",
+   "model": [
+    "Sony",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/toshiba",
+   "type": "LAPTOP",
+   "model": [
+    "Toshiba",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "noutbuki/xiaomi",
+   "type": "LAPTOP",
+   "model": [
+    "Xiaomi",
+    "Ноутбук"
+   ]
+  },
+  {
+   "path": "chasy",
+   "type": "WATCH",
+   "model": [
+    "Apple",
+    "Apple Watch"
+   ]
+  }
+ ],
+ "withoutPrices": {
+  "Tecno": "на старом сайте нет страницы Tecno",
+  "Samsung Galaxy Z": "на старом сайте нет Z Fold и Z Flip"
+ }
+}

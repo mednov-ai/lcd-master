@@ -881,7 +881,9 @@
     display: none;
   }
 
+  /* A pill keeps its width in the row: its sheen sets overflow, so flex would squeeze it to nothing. */
   .pill {
+    flex-shrink: 0;
     scroll-snap-align: start;
   }
 

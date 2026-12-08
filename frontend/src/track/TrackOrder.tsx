@@ -1,6 +1,6 @@
 import type { components } from '../api/schema';
 import { t, type MessageKey } from '../i18n';
-import { formatDay, formatDayTime, formatPhone, formatRub, warrantyEnd } from './format';
+import { formatDay, formatDayTime, formatPhone, formatPrice, warrantyEnd } from './format';
 
 export type TrackView = components['schemas']['TrackView'];
 type Status = TrackView['status'];
@@ -21,6 +21,8 @@ function Fact({ label, value }: { label: string; value: string | undefined }) {
 
 function Facts({ order }: { order: TrackView }) {
   const sum = order.agreedRub ?? order.preliminaryRub;
+  // An agreed sum is exact; a preliminary one may hold "from" prices.
+  const from = order.agreedRub == null && order.preliminaryFrom;
   const sumLabel = order.agreedRub != null ? t('track.agreed') : t('track.preliminary');
   const warranty =
     order.issuedAt && order.warrantyDays
@@ -32,7 +34,7 @@ function Facts({ order }: { order: TrackView }) {
       {!order.pickup && !order.issuedAt && (
         <Fact label={t('track.due')} value={order.dueAt ? formatDay(order.dueAt) : undefined} />
       )}
-      <Fact label={sumLabel} value={sum != null && sum > 0 ? formatRub(sum) : undefined} />
+      <Fact label={sumLabel} value={sum != null && sum > 0 ? formatPrice(sum, from) : undefined} />
       <Fact label={t('track.issued')} value={order.issuedAt ? formatDay(order.issuedAt) : undefined} />
       <Fact label={t('track.warranty')} value={warranty} />
     </dl>

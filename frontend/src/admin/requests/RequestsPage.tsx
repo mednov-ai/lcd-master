@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { useQuery, useSubmit } from '../../api/hooks';
 import { t } from '../../i18n';
-import { formatDayTime, formatPhone, formatRub } from '../../track/format';
+import { formatDayTime, formatPhone, formatPrice } from '../../track/format';
 import { Button } from '../../ui/Button';
 import { LcdLoader } from '../../ui/LcdLogo';
 import { orderPath, type RequestView } from '../orders/model';
@@ -37,14 +37,14 @@ function RequestRow({ request, onChanged }: { request: RequestView; onChanged: (
       </span>
       <span className="adm-list__sub">
         <a href={`tel:${request.phone}`}>{formatPhone(request.phone)}</a> · {formatDayTime(request.createdAt)}
-        {request.items.length > 0 && <> · {formatRub(request.totalRub)}</>}
+        {request.items.length > 0 && <> · {formatPrice(request.totalRub, request.totalFrom)}</>}
       </span>
       {request.items.length > 0 && (
         <ul className="adm-request__items">
           {request.items.map((item, index) => (
             <li key={index}>
               {item.serviceName} —{' '}
-              {item.priceRub == null ? t('admin.order.priceOnCheck') : formatRub(item.priceRub)}
+              {item.priceRub == null ? t('admin.order.priceOnCheck') : formatPrice(item.priceRub, item.fromPrice)}
             </li>
           ))}
         </ul>

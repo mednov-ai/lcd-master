@@ -25,8 +25,8 @@ const grid: BrandPriceGrid = {
           name: 'iPhone 13',
           visible: true,
           cells: [
-            { serviceId: 'screen', priceRub: 4990, version: 3 },
-            { serviceId: 'battery', priceRub: null, version: null },
+            { serviceId: 'screen', priceRub: 4990, fromPrice: false, version: 3 },
+            { serviceId: 'battery', priceRub: null, fromPrice: false, version: null },
           ],
         },
         {
@@ -34,8 +34,8 @@ const grid: BrandPriceGrid = {
           name: 'iPhone 14',
           visible: true,
           cells: [
-            { serviceId: 'screen', priceRub: 5990, version: 1 },
-            { serviceId: 'battery', priceRub: 2500, version: 7 },
+            { serviceId: 'screen', priceRub: 5990, fromPrice: false, version: 1 },
+            { serviceId: 'battery', priceRub: 2500, fromPrice: false, version: 7 },
           ],
         },
       ],
@@ -53,15 +53,15 @@ describe('brand price grid drafts', () => {
     drafts = withDraft(drafts, 'i14', i14.cells[0], '5990');
     expect(changedCount(grid, drafts)).toBe(2);
     expect(updateOf(grid, drafts).cells).toEqual([
-      { modelId: 'i13', serviceId: 'screen', priceRub: 5500, version: 3 },
-      { modelId: 'i13', serviceId: 'battery', priceRub: 1990, version: null },
+      { modelId: 'i13', serviceId: 'screen', priceRub: 5500, fromPrice: false, version: 3 },
+      { modelId: 'i13', serviceId: 'battery', priceRub: 1990, fromPrice: false, version: null },
     ]);
   });
 
   it('an emptied cell becomes "on request"', () => {
     const drafts = withDraft(none, 'i14', i14.cells[1], '');
     expect(updateOf(grid, drafts).cells).toEqual([
-      { modelId: 'i14', serviceId: 'battery', priceRub: null, version: 7 },
+      { modelId: 'i14', serviceId: 'battery', priceRub: null, fromPrice: false, version: 7 },
     ]);
   });
 
@@ -82,7 +82,7 @@ describe('brand price grid drafts', () => {
     drafts = withDraft(drafts, 'i14', i14.cells[0], '7000');
     // Meanwhile someone else saved 7000 for iPhone 14.
     const fresh: BrandPriceGrid = structuredClone(grid);
-    fresh.groups[0].models[1].cells[0] = { serviceId: 'screen', priceRub: 7000, version: 2 };
+    fresh.groups[0].models[1].cells[0] = { serviceId: 'screen', priceRub: 7000, fromPrice: false, version: 2 };
     const kept = keepDrafts(fresh, drafts);
     expect([...kept.entries()]).toEqual([['i13:screen', '5500']]);
   });

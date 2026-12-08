@@ -6,6 +6,9 @@ export const site = ru.site;
 /** "4 500 rub" as the page writes it. */
 export const rub = (sum: number) => ru.track.rub.replace('{sum}', new Intl.NumberFormat('ru-RU').format(sum));
 
+/** "from 4 500 rub": the least price, exact after diagnostics. */
+export const fromRub = (sum: number) => ru.common.price.from.replace('{price}', rub(sum));
+
 const brands = [
   { id: 'apple', name: 'Apple' },
   { id: 'samsung', name: 'Samsung' },
@@ -37,10 +40,12 @@ const service = (
   name: string,
   priceRub: number | null,
   durationMinutes: number | null = null,
+  fromPrice = false,
 ) => ({
   serviceId,
   name,
   priceRub,
+  fromPrice,
   durationMinutes,
 });
 
@@ -52,7 +57,8 @@ export function prices(slug: string) {
     brand: brands.find((b) => b.id === found?.brandId)?.name ?? '',
     services: [
       service('screen', 'Screen', 3000, 90),
-      service('battery', 'Battery', 1500, 30),
+      // Galaxy A55 has a "from" price, as most prices of the old site.
+      service('battery', 'Battery', 1500, 30, slug === 'samsung-galaxy-a55'),
       service('glass', 'Back glass', null),
     ],
   };

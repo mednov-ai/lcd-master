@@ -17,7 +17,7 @@ data class SheetPlace(val sheet: String, val row: Int)
  * and stays as it is; a service mapped to null is emptied.
  */
 class SheetModel(val brand: String, val name: String, val type: DeviceType) {
-    val prices = LinkedHashMap<RepairService, Int?>()
+    val prices = LinkedHashMap<RepairService, SheetPrice?>()
     /** Repair times in minutes. */
     val durations = LinkedHashMap<RepairService, Int?>()
     var pricesAt: SheetPlace? = null

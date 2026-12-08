@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { rub, site, stubSite } from './home-stubs';
+import { fromRub, rub, site, stubSite } from './home-stubs';
 
 // Russian queries are written as escapes: code files carry no Cyrillic (AGENTS.md).
 const IPHONE_13_PRO_RU = '\u0430\u0439\u0444\u043e\u043d 13 \u043f\u0440\u043e';
@@ -82,6 +82,16 @@ test.describe('price finder', () => {
     await service(page, 'Back glass').click();
     await expect(page.locator('.total b')).toHaveText(rub(4500));
     await expect(page.locator('.total span')).toHaveText(site.panel.services.few.replace('{n}', '3'));
+  });
+
+  test('a "from" price and a total with it read "from"', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('./?model=samsung-galaxy-a55');
+    await expect(service(page, 'Battery')).toContainText(fromRub(1500));
+    await service(page, 'Screen').click();
+    await expect(page.locator('.total b')).toHaveText(rub(3000));
+    await service(page, 'Battery').click();
+    await expect(page.locator('.total b')).toHaveText(fromRub(4500));
   });
 
   test('slow prices show the logo animation instead of a spinner', async ({ page }) => {
@@ -189,6 +199,8 @@ test.describe('phone screen', () => {
     expect(size).toBeGreaterThanOrEqual(16);
     for (const pill of await page.locator('.pill').all()) {
       expect((await pill.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      // The row scrolls sideways: a pill is never squeezed below its own text.
+      expect(await pill.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
     }
     const dock = page.getByRole('group', { name: site.dock.label });
     await expect(dock.getByRole('link', { name: site.search.call })).toBeInViewport();

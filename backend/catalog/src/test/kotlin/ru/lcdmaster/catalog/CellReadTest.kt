@@ -12,6 +12,8 @@ import ru.lcdmaster.catalog.service.CellRead
 import ru.lcdmaster.catalog.service.distance
 import ru.lcdmaster.catalog.service.readDuration
 import ru.lcdmaster.catalog.service.readPrice
+import ru.lcdmaster.catalog.service.readMarkedPrice
+import ru.lcdmaster.catalog.service.SheetPrice
 
 class CellReadTest {
     private val book = XSSFWorkbook()
@@ -50,6 +52,22 @@ class CellReadTest {
         assertEquals(Metadata.Errors.SHEET_PRICE_NOT_NUMBER, readPrice(flag).error)
     }
 
+    @ParameterizedTest(name = "marked \"{0}\"")
+    @MethodSource("marked")
+    fun `a price may carry the from mark`(text: String, expected: CellRead<SheetPrice>) {
+        val cell = cell()
+        cell.setCellValue(text)
+        assertEquals(expected, readMarkedPrice(cell, FROM))
+    }
+
+    @Test
+    fun `a number is a plain price for the marked reader too`() {
+        val cell = cell()
+        cell.setCellValue(4500.0)
+        assertEquals(CellRead(SheetPrice(4500, from = false)), readMarkedPrice(cell, FROM))
+        assertEquals(CellRead<SheetPrice>(null), readMarkedPrice(cell(), FROM))
+    }
+
     @ParameterizedTest(name = "time \"{0}\"")
     @MethodSource("durations")
     fun `repair time typed as hours`(text: String, expected: CellRead<Int>) {
@@ -80,6 +98,24 @@ class CellReadTest {
     }
 
     companion object {
+        /** "ot": the word of the mark as messages.properties has it. */
+        private const val FROM = "\u043e\u0442"
+
+        @JvmStatic
+        fun marked(): List<Arguments> {
+            val from = { rub: Int -> CellRead(SheetPrice(rub, from = true)) }
+            val notNumberMarked = CellRead<SheetPrice>(null, Metadata.Errors.SHEET_PRICE_NOT_NUMBER)
+            return listOf(
+                Arguments.of("4500", CellRead(SheetPrice(4500, from = false))),
+                Arguments.of("$FROM 4500", from(4500)),
+                Arguments.of("${FROM.uppercase()}4500", from(4500)),
+                Arguments.of("$FROM 4\u00A0500 \u20BD", from(4500)),
+                Arguments.of(FROM, notNumberMarked),
+                Arguments.of("$FROM -5", CellRead<SheetPrice>(null, Metadata.Errors.SHEET_PRICE_NEGATIVE)),
+                Arguments.of("$FROM ${FROM}", notNumberMarked),
+            )
+        }
+
         private val notNumber = CellRead<Int>(null, Metadata.Errors.SHEET_PRICE_NOT_NUMBER)
         private val negative = CellRead<Int>(null, Metadata.Errors.SHEET_PRICE_NEGATIVE)
         private val tooBig = CellRead<Int>(null, Metadata.Errors.SHEET_PRICE_TOO_BIG, listOf(Metadata.Limits.PRICE_MAX))

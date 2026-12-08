@@ -83,6 +83,7 @@ interface Sheet {
     serviceId: string;
     serviceName: string;
     priceRub: number | null;
+    fromPrice: boolean;
     durationMinutes: number | null;
     version: number | null;
   }[];
@@ -132,14 +133,15 @@ test('a price saved in the admin shows on the site; a second tab gets the confli
       return {
         serviceId: r.serviceId,
         priceRub: old.priceRub,
+        fromPrice: old.fromPrice,
         durationMinutes: old.durationMinutes,
         version: r.version,
       };
     });
     await call(page.request, 'PUT', path, { rows });
     const restored = await call<Sheet>(page.request, 'GET', path);
-    expect(restored.rows.map((r) => [r.priceRub, r.durationMinutes])).toEqual(
-      before.rows.map((r) => [r.priceRub, r.durationMinutes]),
+    expect(restored.rows.map((r) => [r.priceRub, r.fromPrice, r.durationMinutes])).toEqual(
+      before.rows.map((r) => [r.priceRub, r.fromPrice, r.durationMinutes]),
     );
   }
 });

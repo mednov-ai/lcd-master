@@ -60,7 +60,8 @@ class TrackService(
         }
         return TrackView(
             order.number, order.createdAt, order.deviceName, order.status, order.statusChangedAt, steps,
-            order.preliminaryRub, order.agreedRub, order.dueAt, pickup, order.issuedAt, order.warrantyDays,
+            order.preliminaryRub, order.totalFrom(), order.agreedRub, order.dueAt, pickup,
+            order.issuedAt, order.warrantyDays,
         )
     }
 

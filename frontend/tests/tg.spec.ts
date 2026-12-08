@@ -111,8 +111,8 @@ async function stub(page: Page, startParam: string | null): Promise<Stubs> {
         name: 'iPhone 13',
         brand: 'Apple',
         services: [
-          { serviceId: 's1', name: 'Battery', priceRub: 3990, durationMinutes: 30 },
-          { serviceId: 's2', name: 'Screen', priceRub: 12990, durationMinutes: null },
+          { serviceId: 's1', name: 'Battery', priceRub: 3990, fromPrice: true, durationMinutes: 30 },
+          { serviceId: 's2', name: 'Screen', priceRub: 12990, fromPrice: false, durationMinutes: null },
         ],
       },
     }),
@@ -166,6 +166,9 @@ test('a new request is sent with the main button', async ({ page }) => {
   await page.goto('tg/new');
   await page.getByRole('combobox', { name: tg.new.model }).fill('iphone 13');
   await page.getByRole('option', { name: 'iPhone 13' }).click();
+  // A "from" price reads "from 3 990 rub".
+  const from = ru.common.price.from.replace('{price}', ru.track.rub.replace('{sum}', '3\u00a0990'));
+  await expect(page.locator('label', { hasText: 'Battery' })).toContainText(from);
   await page.getByRole('checkbox', { name: /Battery/ }).check();
   await expect(page.getByLabel(tg.new.phone)).toHaveValue('+79161234567');
   await page.getByRole('checkbox', { name: tg.new.consent }).check();

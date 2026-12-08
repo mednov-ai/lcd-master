@@ -48,6 +48,18 @@ for (const size of ['a4', '80']) {
         problem: 'no sound',
       },
     );
+    // A work typed by hand with a "from" price: the receipt reads "from" at the work and the total.
+    const added = await call<{ version: number; items: { id: string }[] }>(
+      page.request,
+      'POST',
+      `api/v1/admin/orders/${order.id}/items`,
+      { name: 'Battery', priceRub: 2500 },
+    );
+    await call(page.request, 'PUT', `api/v1/admin/orders/${order.id}/items/${added.items[0].id}`, {
+      priceRub: 2500,
+      fromPrice: true,
+      version: added.version,
+    });
     await page.addInitScript(() => {
       window.print = () => undefined;
     });
@@ -57,6 +69,8 @@ for (const size of ['a4', '80']) {
     const link = await readQr(page, a.receipt.trackQr);
     expect(link).toMatch(new RegExp(`/lcd/o/${order.trackingCode}$`));
     await expect(page.getByText(a.receipt.termsStub)).toBeVisible();
+    const from = ru.common.price.from.replace('{price}', ru.track.rub.replace('{sum}', '2\u00a0500'));
+    await expect(page.getByText(from).first()).toBeVisible();
 
     await page.emulateMedia({ media: 'print' });
     await expect(page.getByRole('button', { name: a.receipt.print })).toBeHidden();

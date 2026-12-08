@@ -176,7 +176,7 @@
   justify-content: space-between;
 }
 
-/* Prices table: service | price | time in hours; on a phone the name takes its own line. */
+/* Prices table: service | "from" | price | time in hours; on a phone the name takes its own line. */
 .adm-tariff-list {
   list-style: none;
   border-top: 1px solid var(--line);
@@ -184,7 +184,7 @@
 
 .adm-tariff {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 140px 140px;
+  grid-template-columns: minmax(0, 1fr) auto 140px 140px;
   align-items: center;
   gap: 6px 10px;
   padding: 8px 4px;
@@ -217,7 +217,7 @@
 
 @media (max-width: 640px) {
   .adm-tariff {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .adm-tariff__name {

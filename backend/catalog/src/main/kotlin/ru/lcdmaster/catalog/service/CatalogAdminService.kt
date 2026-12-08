@@ -165,7 +165,7 @@ class CatalogAdminService(
         val byService = prices.findAllByModelId(modelId).associateBy { it.service.id }
         val rows = services.findAllByDeviceTypeOrderBySortAscNameAsc(model.deviceType).map { s ->
             val p = byService[s.id]
-            TariffRow(s.id!!, s.name, s.visible, p?.priceRub, p?.durationMinutes, p?.version)
+            TariffRow(s.id!!, s.name, s.visible, p?.priceRub, p?.fromPrice ?: false, p?.durationMinutes, p?.version)
         }
         return TariffSheet(model.id!!, model.name, model.brand.name, model.slug, rows)
     }
@@ -177,10 +177,13 @@ class CatalogAdminService(
         val rows = update.rows!!
         if (rows.map { it.serviceId }.toSet().size != rows.size)
             badRequest(Metadata.Errors.TARIFF_DUPLICATE_SERVICE)
-        for (row in rows) {
+        for ((index, row) in rows.withIndex()) {
             val serviceId = row.serviceId!!
             val service = allowed[serviceId] ?: badRequest(Metadata.Errors.SERVICE_NOT_FOUND)
-            val cell = PriceCell(row.priceRub, row.durationMinutes, row.version)
+            if (row.fromPrice!! && row.priceRub == null) {
+                fieldError("rows[$index].priceRub", Metadata.Errors.FROM_WITHOUT_PRICE)
+            }
+            val cell = PriceCell(row.priceRub, row.fromPrice, row.durationMinutes, row.version)
             writer.write(model, service, existing[serviceId], cell)
         }
         writer.flush()

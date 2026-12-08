@@ -3,7 +3,7 @@ import { api, unwrap } from '../api/client';
 import { useQuery } from '../api/hooks';
 import { t } from '../i18n';
 import { searchModels, type SearchModel } from '../search/search';
-import { formatRub } from '../track/format';
+import { formatPrice } from '../track/format';
 import { Field } from '../ui/Field';
 import { LcdLoader } from '../ui/LcdLogo';
 import { formatDuration } from '../site/duration';
@@ -83,7 +83,7 @@ export function ModelPrices({ slug, value, onChange }: PricesProps) {
               <small className="tg-price__time"> · {formatDuration(service.durationMinutes)}</small>
             )}
           </span>
-          <b>{service.priceRub == null ? t('tg.new.onCheck') : formatRub(service.priceRub)}</b>
+          <b>{service.priceRub == null ? t('tg.new.onCheck') : formatPrice(service.priceRub, service.fromPrice)}</b>
         </label>
       ))}
     </fieldset>

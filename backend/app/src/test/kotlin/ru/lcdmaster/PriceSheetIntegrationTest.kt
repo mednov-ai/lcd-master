@@ -73,7 +73,7 @@ class PriceSheetIntegrationTest : IntegrationTest() {
         for ((name, values) in prices) {
             val model = admin.createModel(ModelInput(brand.id, name))
             services = admin.tariffs(model.id).rows.filter { it.serviceVisible }.map { it.serviceId }
-            val rows = values.mapIndexed { i, price -> TariffRowInput(services[i], price, null, null) }
+            val rows = values.mapIndexed { i, price -> TariffRowInput(services[i], price, false, null, null) }
             admin.saveTariffs(model.id, TariffUpdate(rows))
             ids[name] = model.id
         }
@@ -262,7 +262,7 @@ class PriceSheetIntegrationTest : IntegrationTest() {
         val setup = brandWith(mapOf("Alpha 1" to listOf(1000, 500)))
         val alpha = setup.ids.getValue("Alpha 1")
         val row = admin.tariffs(alpha).rows.first { it.serviceId == setup.first }
-        admin.saveTariffs(alpha, TariffUpdate(listOf(TariffRowInput(setup.first, 1000, 30, row.version))))
+        admin.saveTariffs(alpha, TariffUpdate(listOf(TariffRowInput(setup.first, 1000, false, 30, row.version))))
         val first = serviceName(alpha, setup.first)
         val bytes = book().use { book ->
             val times = book.getSheet(timesTitle)
@@ -283,6 +283,60 @@ class PriceSheetIntegrationTest : IntegrationTest() {
         assertEquals(listOf(listOf(SheetField.DURATION, "30", "90")), ours)
         sheet.apply(bytes, report.revision)
         assertEquals(90, admin.tariffs(alpha).rows.first { it.serviceId == setup.first }.durationMinutes)
+    }
+
+    @Test
+    fun `a from price is written as text and a from typed in the file is applied`() {
+        val setup = brandWith(mapOf("Alpha 1" to listOf(1000, 500), "Alpha 2" to listOf(1000, 500)))
+        val alpha = setup.ids.getValue("Alpha 1")
+        val row = admin.tariffs(alpha).rows.first { it.serviceId == setup.second }
+        admin.saveTariffs(alpha, TariffUpdate(listOf(TariffRowInput(setup.second, 500, true, null, row.version))))
+        val from = messages.get(Metadata.Sheet.FROM)
+        val first = serviceName(alpha, setup.first)
+        val second = serviceName(alpha, setup.second)
+        val bytes = book().use { book ->
+            val phones = book.getSheet(phonesTitle)
+            // The mark is part of the grouping key: the models are in rows of their own now.
+            val own = phones.row(setup.brand, "Alpha 1")
+            assertEquals("$from 500", cellText(own.getCell(phones.column(second))))
+            val other = phones.row(setup.brand, "Alpha 2")
+            other.getCell(phones.column(first)).setCellValue("${from.uppercase()}1000")
+            book.bytes()
+        }
+        val report = sheet.check(bytes)
+        assertEquals(emptyList<SheetError>(), report.errors)
+        val ours = report.changes.filter { it.brand == setup.brand }
+        assertEquals(1, ours.size, ours.toString())
+        val change = ours.single()
+        val seen = listOf(change.model, change.before, change.after, change.beforeFrom, change.afterFrom)
+        assertEquals(listOf("Alpha 2", "1000", "1000", false, true), seen)
+        sheet.apply(bytes, report.revision)
+        val alpha2 = setup.ids.getValue("Alpha 2")
+        assertTrue(admin.tariffs(alpha2).rows.first { it.serviceId == setup.first }.fromPrice)
+        assertTrue(sheet.check(sheet.download()).changes.none { it.brand == setup.brand })
+    }
+
+    @Test
+    fun `the old site price list goes round the file and a from typed for iPhone 13 is one change`() {
+        val laptopType = messages.get(Metadata.Sheet.TYPE_PREFIX + DeviceType.LAPTOP.name)
+        val laptops = messages.get(Metadata.Sheet.PRICES, laptopType)
+        val from = messages.get(Metadata.Sheet.FROM)
+        val bytes = book().use { book ->
+            assertNotNull(book.getSheet(laptops), "laptop sheet")
+            val phones = book.getSheet(phonesTitle)
+            // One price for the whole Xiaomi page: all its models but the favorite share a row.
+            val xiaomi = phones.first { cellText(it.getCell(0)) == "Xiaomi" && "Xiaomi 14T" in cellText(it.getCell(1)) }
+            assertTrue("POCO X6" in cellText(xiaomi.getCell(1)), cellText(xiaomi.getCell(1)))
+            val iphone = phones.row("Apple", "iPhone 13")
+            val battery = iphone.getCell(phones.column(BATTERY))
+            assertEquals("4490", cellText(battery))
+            battery.setCellValue("$from 4490")
+            book.bytes()
+        }
+        val report = sheet.check(bytes)
+        assertEquals(emptyList<SheetError>(), report.errors)
+        val change = report.changes.single()
+        assertEquals(listOf("iPhone 13", false, true), listOf(change.model, change.beforeFrom, change.afterFrom))
     }
 
     @Test
@@ -317,7 +371,7 @@ class PriceSheetIntegrationTest : IntegrationTest() {
         }
         val report = sheet.check(bytes)
         val second = admin.tariffs(alpha).rows.first { it.serviceId == setup.second }
-        admin.saveTariffs(alpha, TariffUpdate(listOf(TariffRowInput(setup.second, 600, null, second.version))))
+        admin.saveTariffs(alpha, TariffUpdate(listOf(TariffRowInput(setup.second, 600, false, null, second.version))))
 
         val e = runCatching { sheet.apply(bytes, report.revision) }.exceptionOrNull() as ApiException
         assertEquals(CommonMetadata.Errors.STALE, e.code)
@@ -356,5 +410,10 @@ class PriceSheetIntegrationTest : IntegrationTest() {
         assertEquals(200, download.status)
         assertEquals(Metadata.Sheet.CONTENT_TYPE, download.header("Content-Type"))
         assertTrue(download.header("Content-Disposition")!!.contains(Metadata.Sheet.FILE_NAME))
+    }
+
+    private companion object {
+        /** The battery service of the old site price list. */
+        const val BATTERY = "\u0417\u0430\u043c\u0435\u043d\u0430 \u0430\u043a\u043a\u0443\u043c\u0443\u043b\u044f\u0442\u043e\u0440\u0430"
     }
 }

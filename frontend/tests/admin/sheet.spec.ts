@@ -130,6 +130,14 @@ test.describe('price sheet', () => {
     await expect(row).toContainText(rub(4990));
   });
 
+  test('the whole price list downloaded and uploaded as it is changes nothing', async ({ page, baseURL }) => {
+    await setup(page, baseURL!);
+    // The real catalog with "from" prices as text ("ot 5490") goes round Excel without a change.
+    await upload(page, await download(page));
+    await expect(page.getByText(s.nothing)).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: s.errors })).toHaveCount(0);
+  });
+
   test('a file with text instead of a price shows the error and cannot be applied', async ({
     page,
     baseURL,

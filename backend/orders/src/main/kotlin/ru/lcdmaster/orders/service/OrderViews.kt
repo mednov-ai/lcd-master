@@ -24,6 +24,9 @@ internal fun clean(value: String?): String? {
 /** Sum of the order works; a work without a price adds nothing. */
 internal fun RepairOrder.total(): Int = items.sumOf { it.priceRub ?: 0 }
 
+/** The total is "from" when some work is priced "from". */
+internal fun RepairOrder.totalFrom(): Boolean = items.any { it.fromPrice && it.priceRub != null }
+
 internal fun ShopPoint.view() = PointView(id!!, name, address, phone)
 
 internal fun Customer.view() = CustomerView(id!!, phone, name)
@@ -36,7 +39,7 @@ internal fun RepairOrder.row() = OrderRow(
 )
 
 internal fun RepairOrderItem.view() =
-    OrderItemView(id!!, serviceId, serviceName, catalogPriceRub, priceRub, fromCatalog, manualPrice)
+    OrderItemView(id!!, serviceId, serviceName, catalogPriceRub, priceRub, fromPrice, fromCatalog, manualPrice)
 
 internal fun OrderEvent.view() = OrderEventView(type, statusFrom, statusTo, staffName, comment, createdAt)
 
@@ -63,6 +66,7 @@ internal fun RepairOrder.view(history: List<OrderEvent>): OrderView {
         dueAt = dueAt,
         items = items.map { it.view() },
         totalRub = total(),
+        totalFrom = totalFrom(),
         preliminaryRub = preliminaryRub,
         agreedRub = agreedRub,
         agreedAt = agreedAt,

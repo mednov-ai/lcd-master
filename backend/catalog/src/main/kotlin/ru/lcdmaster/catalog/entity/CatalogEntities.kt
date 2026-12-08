@@ -94,6 +94,8 @@ class ModelPrice(
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "model_id") var model: DeviceModel,
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "service_id") var service: RepairService,
     @Column(name = "price_rub") var priceRub: Int? = null,
+    /** The least price, exact after diagnostics: shown as "from". */
+    @Column(name = "from_price", nullable = false) var fromPrice: Boolean = false,
     /** Repair time in minutes; null when not set. */
     @Column(name = "duration_minutes") var durationMinutes: Int? = null,
 ) {

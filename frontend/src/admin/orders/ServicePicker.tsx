@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { api, unwrap } from '../../api/client';
 import { useQuery } from '../../api/hooks';
 import { t } from '../../i18n';
-import { formatRub } from '../../track/format';
+import { formatPrice } from '../../track/format';
 import { LcdLoader } from '../../ui/LcdLogo';
 
 interface Props {
@@ -40,7 +40,7 @@ export function ServicePicker({ slug, value, onChange, error }: Props) {
           />
           <span>{service.name}</span>
           <span className="adm-check__price">
-            {service.priceRub == null ? t('admin.order.priceOnCheck') : formatRub(service.priceRub)}
+            {service.priceRub == null ? t('admin.order.priceOnCheck') : formatPrice(service.priceRub, service.fromPrice)}
           </span>
         </label>
       ))}
