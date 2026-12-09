@@ -133,7 +133,8 @@ class CatalogAdminService(
         val name = input.name.trim()
         if (services.findByDeviceTypeAndNameIgnoreCase(DeviceType.PHONE, name) != null)
             fieldError("name", Metadata.Errors.SERVICE_DUPLICATE, name)
-        return services.save(RepairService(DeviceType.PHONE, name, input.sort, input.visible)).view()
+        val symptom = checkedSymptom(DeviceType.PHONE, null, input.symptom)
+        return services.save(RepairService(DeviceType.PHONE, name, input.sort, input.visible, symptom)).view()
     }
 
     fun updateService(id: UUID, input: ServiceInput): ServiceView {
@@ -144,10 +145,25 @@ class CatalogAdminService(
         if (sameName != null && sameName.id != id) {
             fieldError("name", Metadata.Errors.SERVICE_DUPLICATE, name)
         }
+        service.symptom = checkedSymptom(service.deviceType, id, input.symptom)
         service.name = name
         service.sort = input.sort
         service.visible = input.visible
         return services.saveAndFlush(service).view()
+    }
+
+    /**
+     * A symptom is one button on the site, so two services of one device type cannot share it (case ignored).
+     * Blank means no button and is stored as null.
+     */
+    private fun checkedSymptom(type: DeviceType, ownId: UUID?, raw: String?): String? {
+        val symptom = raw?.trim()
+        if (symptom.isNullOrEmpty()) return null
+        for (other in services.findAllByDeviceTypeOrderBySortAscNameAsc(type)) {
+            if (other.id != ownId && other.symptom.equals(symptom, ignoreCase = true))
+                fieldError("symptom", Metadata.Errors.SERVICE_SYMPTOM_DUPLICATE, symptom)
+        }
+        return symptom
     }
 
     fun deleteService(id: UUID) {
@@ -226,5 +242,5 @@ class CatalogAdminService(
     private fun DeviceModel.view() =
         ModelView(id!!, brand.id!!, brand.name, name, slug, sort, visible, aliases.map { it.alias }.sorted(), version)
 
-    private fun RepairService.view() = ServiceView(id!!, name, sort, visible, version)
+    private fun RepairService.view() = ServiceView(id!!, name, sort, visible, symptom, version)
 }

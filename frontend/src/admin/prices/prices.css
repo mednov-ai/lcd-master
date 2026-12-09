@@ -163,6 +163,10 @@
   max-width: 140px;
 }
 
+.adm-symptom {
+  max-width: 260px;
+}
+
 .adm-back {
   font-weight: 600;
   color: var(--muted);

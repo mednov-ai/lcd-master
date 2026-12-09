@@ -44,6 +44,8 @@ data class PublicPrice(
     val fromPrice: Boolean,
     /** Repair time in minutes; null when not set. */
     val durationMinutes: Int?,
+    /** Caption of the "What happened?" button that ticks this service; null means no button. */
+    val symptom: String?,
 )
 
 // --- Admin ---
@@ -85,7 +87,14 @@ data class ModelInput(
     val version: Long? = null,
 )
 
-data class ServiceView(val id: UUID, val name: String, val sort: Int, val visible: Boolean, val version: Long)
+data class ServiceView(
+    val id: UUID,
+    val name: String,
+    val sort: Int,
+    val visible: Boolean,
+    val symptom: String?,
+    val version: Long,
+)
 
 data class ServiceInput(
     @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
@@ -93,6 +102,9 @@ data class ServiceInput(
     val name: String,
     val sort: Int = 0,
     val visible: Boolean = true,
+    /** Blank means no button. */
+    @field:Size(max = Metadata.Limits.SERVICE_SYMPTOM_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val symptom: String? = null,
     val version: Long? = null,
 )
 

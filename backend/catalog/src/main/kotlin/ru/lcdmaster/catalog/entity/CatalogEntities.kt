@@ -83,6 +83,8 @@ class RepairService(
     @Column(nullable = false) var name: String,
     @Column(nullable = false) var sort: Int = 0,
     @Column(nullable = false) var visible: Boolean = true,
+    /** Caption of the "What happened?" button on the site that ticks this service; null means no button. */
+    @Column var symptom: String? = null,
 ) {
     @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0

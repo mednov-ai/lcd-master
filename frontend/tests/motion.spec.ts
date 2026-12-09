@@ -12,15 +12,21 @@ async function open(page: Page) {
   await page.goto('./?model=apple-iphone-13');
 }
 
-/** "Book" that shimmers on this screen: in the price panel on a desktop, in the dock on a phone. */
-const mainBook = (page: Page, desktop: boolean) =>
-  page.locator(desktop ? '.panel__act a[href="#book"]' : '.dock a[href="#book"]');
+/**
+ * "Book" that shimmers on this screen: in the price panel on a desktop (scrolled to it: the prices are
+ * under the first screen), in the dock on a phone.
+ */
+async function mainBook(page: Page, desktop: boolean): Promise<Locator> {
+  const book = page.locator(desktop ? '.panel__act a[href="#book"]' : '.dock a[href="#book"]');
+  if (desktop) await book.scrollIntoViewIfNeeded();
+  return book;
+}
 
 test.describe('motion', () => {
   test('the main "Book" shimmers by itself, other buttons stay still', async ({ page, viewport }) => {
     const desktop = (viewport?.width ?? 0) >= 800;
     await open(page);
-    const book = mainBook(page, desktop);
+    const book = await mainBook(page, desktop);
     await expect(book).not.toHaveAttribute('data-rest');
     // A pass every few seconds, without hover or a tick.
     await expect.poll(() => shift(book), { timeout: 4000, intervals: [50] }).toBeGreaterThan(0);
@@ -33,7 +39,7 @@ test.describe('motion', () => {
   test('only one "Book" shimmers, and none off screen', async ({ page, viewport }) => {
     test.skip((viewport?.width ?? 0) < 800, 'on a phone the dock is always on screen');
     await open(page);
-    const panel = mainBook(page, true);
+    const panel = await mainBook(page, true);
     await expect(panel).not.toHaveAttribute('data-rest');
     await expect(page.locator('.dock a[href="#book"]')).toHaveAttribute('data-rest', '');
 
@@ -49,18 +55,20 @@ test.describe('motion', () => {
     expect(await send.evaluate((el) => getComputedStyle(el, '::after').display)).toBe('none');
   });
 
-  test('a brand rises under the pointer', async ({ page, viewport }) => {
+  test('a popular model and a brand rise under the pointer', async ({ page, viewport }) => {
     test.skip((viewport?.width ?? 0) < 800, 'hover is a desktop thing');
     await open(page);
-    const brand = page.locator('.pill').filter({ hasText: 'Samsung' });
-    await brand.hover();
-    await expect
-      .poll(() => brand.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42))
-      .toBeLessThan(0);
+    const rise = (el: Locator) => el.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m42);
+    const model = page.locator('.quick .pill').filter({ hasText: 'Galaxy A55' });
+    await model.hover();
+    await expect.poll(() => rise(model)).toBeLessThan(0);
     // The fill of the picked colour sweeps in under the text.
     await expect
-      .poll(() => brand.evaluate((el) => new DOMMatrix(getComputedStyle(el, '::before').transform).m41))
+      .poll(() => model.evaluate((el) => new DOMMatrix(getComputedStyle(el, '::before').transform).m41))
       .toBeGreaterThan(-5);
+    const brand = page.locator('.brands__b').filter({ hasText: 'Samsung' });
+    await brand.hover();
+    await expect.poll(() => rise(brand)).toBeLessThan(0);
   });
 
   test('a menu link turns into a button under the pointer and the current section is marked', async ({
@@ -97,7 +105,7 @@ test.describe('motion', () => {
     await page.locator('#reviews').scrollIntoViewIfNeeded();
     const moving = await page.evaluate(
       () =>
-        [...document.querySelectorAll('#reviews, #reviews > *, #where, .book, .warranty, .arcs')].filter(
+        [...document.querySelectorAll('#reviews, #reviews > *, #visit, #visit .photo, #where, .book, .end')].filter(
           (el) => getComputedStyle(el).animationName !== 'none',
         ).length,
     );
@@ -107,39 +115,44 @@ test.describe('motion', () => {
   test('with reduced motion nothing shimmers', async ({ page, viewport }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
-    const book = mainBook(page, (viewport?.width ?? 0) >= 800);
+    const book = await mainBook(page, (viewport?.width ?? 0) >= 800);
     const before = await shift(book);
     await page.waitForTimeout(2500);
     expect(await shift(book)).toBe(before);
     expect(await book.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('linear-gradient');
   });
 
-  test('the backdrop: grey page, white sheets, still ring arcs only where the margins fit them', async ({
+  test('the background: a flat page, a steel points block and a burgundy ending that stand still', async ({
     page,
-    viewport,
   }) => {
     await open(page);
-    const desktop = (viewport?.width ?? 0) >= 800;
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toContain('gradient');
-    await expect(page.locator('.where')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    const arcs = page.locator('.arcs');
-    await expect(arcs).toHaveCount(2);
-    if (!desktop) {
-      await expect(arcs.first()).toBeHidden();
-      return;
-    }
-    await expect(arcs.first()).toBeVisible();
-    // The arc keeps its place against the sheets while the page scrolls: no parallax.
+    const body = await page.evaluate(() => getComputedStyle(document.body));
+    expect(body.backgroundImage).toBe('none');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 246, 249)');
+    await expect(page.locator('#visit')).toHaveCSS('background-color', 'rgb(32, 45, 62)');
+    await expect(page.locator('#contacts')).toHaveCSS('background-color', 'rgb(112, 28, 31)');
+    await expect(page.locator('.end__arc')).toHaveCount(1);
+    // The photo keeps its place in the first screen while the page scrolls: no parallax.
     const gap = () =>
       page.evaluate(() => {
-        const arc = document.querySelector('.arcs')!.getBoundingClientRect();
-        const sheet = document.querySelector('.hero__grid')!.getBoundingClientRect();
-        return Math.round(arc.top - sheet.top);
+        const photo = document.querySelector('.top__photo')!.getBoundingClientRect();
+        const top = document.querySelector('.top')!.getBoundingClientRect();
+        return Math.round(photo.top - top.top);
       });
     const before = await gap();
-    await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
     await page.waitForTimeout(200);
     expect(await gap()).toBe(before);
+  });
+
+  test('with reduced motion the prices open and the reminder appears at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    const transition = (selector: string) =>
+      page.locator(selector).evaluate((el) => getComputedStyle(el).transitionDuration);
+    expect(await transition('.prices__body')).toBe('0s');
+    expect(await transition('.nudge')).toBe('0s');
+    expect(await page.locator('.svc').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
 
   test('reviews drift from right to left by themselves when they do not all fit', async ({

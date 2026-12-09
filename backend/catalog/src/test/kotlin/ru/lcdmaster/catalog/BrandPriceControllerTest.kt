@@ -8,6 +8,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.post
 import org.springframework.test.web.servlet.put
 import ru.lcdmaster.catalog.controller.CatalogAdminController
 import ru.lcdmaster.catalog.service.BrandPriceService
@@ -41,6 +42,17 @@ class BrandPriceControllerTest(@Autowired val mvc: MockMvc) {
         }.andExpect {
             status { isBadRequest() }
             jsonPath("$.fields.cells") { exists() }
+        }
+    }
+
+    @Test
+    fun `a symptom longer than a button caption is an error at the field`() {
+        mvc.post("/api/v1/admin/services") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"Screen","symptom":"${"x".repeat(Metadata.Limits.SERVICE_SYMPTOM_MAX + 1)}"}"""
+        }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.fields.symptom") { value(CommonMetadata.Validation.TOO_LONG) }
         }
     }
 }

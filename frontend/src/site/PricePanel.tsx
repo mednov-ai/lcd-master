@@ -1,24 +1,15 @@
-import type { CSSProperties } from 'react';
+import { useState } from 'react';
 import type { Query } from '../api/hooks';
 import { t } from '../i18n';
-import { formatPrice } from '../track/format';
 import { Button } from '../ui/Button';
-import { LcdLoader, LcdLogo } from '../ui/LcdLogo';
-import { ANCHORS, MAIN_PHONE } from './contacts';
-import { plural } from './plural';
-import { formatDuration } from './duration';
-import { pickedFrom, pickedTotal, type ModelPrices, type PublicPrice } from './prices';
+import { LcdLoader } from '../ui/LcdLogo';
+import { PanelList } from './PanelList';
+import { splitRows, type ModelPrices } from './prices';
 import { RepairPoint } from './RepairPoint';
-import { shimmerRef } from '../ui/shimmer';
-import { useCountUp } from './useCountUp';
-import { useHeldHeight } from './useHeldHeight';
+import { Symptoms } from './Symptoms';
 
 interface PricePanelProps {
   slug: string | undefined;
-  /** The prices are an example the visitor did not choose: no loader, no error, a "for example" label. */
-  example: boolean;
-  /** No entrance motion: the example appears unasked, and taking it over must not replay it. */
-  quiet: boolean;
   prices: Query<ModelPrices | null>;
   picked: string[];
   onToggle: (serviceId: string) => void;
@@ -27,164 +18,84 @@ interface PricePanelProps {
   nudge: number;
 }
 
-export interface BookLinkProps {
-  nudge: number;
-  className?: string;
-  text: string;
+interface SideProps {
+  data: ModelPrices;
+  picked: string[];
+  onSymptom: (serviceId: string) => void;
+  onOtherModel: () => void;
 }
 
-/**
- * "Book" link: the main button, it shimmers by itself and glints once after a service is ticked;
- * the key restarts the glint.
- */
-export function BookLink({ nudge, className, text }: BookLinkProps) {
-  const classes = ['btn', 'cut', 'btn--shimmer'];
-  if (nudge > 0) classes.push('btn--glint');
-  if (className) classes.push(className);
+/** The model, the way back to the search, "What happened?" and where the repair is done. */
+function PanelSide({ data, picked, onSymptom, onOtherModel }: SideProps) {
   return (
-    <a key={nudge} ref={shimmerRef} className={classes.join(' ')} href={`#${ANCHORS.book}`}>
-      {text}
-    </a>
-  );
-}
-
-function Empty() {
-  return (
-    <div className="panel__empty">
-      <LcdLogo size={64} />
-      <b>{t('site.panel.emptyTitle')}</b>
-      <span>{t('site.panel.emptyText')}</span>
-    </div>
-  );
-}
-
-function priceText(service: PublicPrice): string {
-  if (service.priceRub == null) return t('site.panel.onRequest');
-  if (service.priceRub === 0 && !service.fromPrice) return t('site.panel.free');
-  return formatPrice(service.priceRub, service.fromPrice);
-}
-
-function ServiceRow({
-  service,
-  index,
-  on,
-  onToggle,
-}: {
-  service: PublicPrice;
-  index: number;
-  on: boolean;
-  onToggle: () => void;
-}) {
-  const classes = ['svc'];
-  if (on) classes.push('is-on');
-  if (service.priceRub == null) classes.push('svc--ask');
-  return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={on}
-      aria-label={`${service.name}, ${priceText(service)}`}
-      className={classes.join(' ')}
-      style={{ '--i': index } as CSSProperties}
-      onClick={onToggle}
-    >
-      <span className="svc__chk" aria-hidden="true" />
-      <b>{service.name}</b>
-      <span className={service.priceRub === 0 ? 'svc__price svc__price--free' : 'svc__price'}>
-        {priceText(service)}
-      </span>
-      {service.durationMinutes != null && <small>{formatDuration(service.durationMinutes)}</small>}
-    </button>
-  );
-}
-
-function Total({ services, picked }: { services: PublicPrice[]; picked: string[] }) {
-  const shown = useCountUp(pickedTotal(services, picked));
-  if (picked.length === 0) return null;
-  return (
-    <div className="total cut" aria-live="polite">
-      <span>{plural('site.panel.services', picked.length)}</span>
-      <b>{formatPrice(shown, pickedFrom(services, picked))}</b>
-    </div>
-  );
-}
-
-function Prices({
-  data,
-  picked,
-  onToggle,
-  onOtherModel,
-  nudge,
-  example,
-}: Omit<PricePanelProps, 'slug' | 'prices' | 'quiet'> & { data: ModelPrices }) {
-  return (
-    <>
+    <div className="panel__side">
       <div className="panel__head" key={data.slug}>
-        <div>
-          {/* The same lines in the example and after a pick, so the first pick does not change the height. */}
-          <span className="panel__eyebrow">
-            {example ? t('site.panel.exampleLabel') : t('site.panel.pricesLabel')}
-          </span>
-          <h2 className="panel__model">{data.name}</h2>
-          <small>
-            {data.brand} · {t('site.panel.pick')}
-          </small>
-        </div>
+        <span className="panel__eyebrow">{t('site.panel.pricesLabel')}</span>
+        <h2 className="panel__model">{data.name}</h2>
+        <small>{data.brand}</small>
       </div>
       <button type="button" className="panel__change" onClick={onOtherModel}>
         {t('site.panel.change')}
       </button>
-      <div className="panel__list" key={`list-${data.slug}`}>
-        {data.services.map((service, i) => (
-          <ServiceRow
-            key={service.serviceId}
-            service={service}
-            index={i}
-            on={picked.includes(service.serviceId)}
-            onToggle={() => onToggle(service.serviceId)}
-          />
-        ))}
+      <Symptoms services={data.services} picked={picked} onPick={onSymptom} />
+      <div className="panel__notes">
+        <p className="panel__note">{t('site.panel.note')}</p>
+        <RepairPoint className="panel__where" />
+        <p className="panel__note">{t('site.panel.intake')}</p>
       </div>
-      <Total services={data.services} picked={picked} />
-      <p className="panel__note">{t('site.panel.note')}</p>
-      <div className="panel__act">
-        <a className="btn btn--dark cut" href={`tel:${MAIN_PHONE}`}>
-          {t('site.panel.call')}
-        </a>
-        <BookLink nudge={nudge} text={t('site.panel.book')} />
-      </div>
-      <RepairPoint className="panel__where" />
-    </>
+    </div>
   );
 }
 
-/** Prices of the chosen model right under the search; the logo animation only while really waiting. */
-export function PricePanel({ slug, prices, quiet, ...rest }: PricePanelProps) {
+/** "All repairs" of one model: opened by the visitor or by a symptom; another model starts closed. */
+function useMore(slug: string | undefined) {
+  const [more, setMore] = useState<{ slug?: string; open: boolean }>({ open: false });
+  const open = more.slug === slug && more.open;
+  const setOpen = (value: boolean) => setMore({ slug, open: value });
+  return { open, setOpen };
+}
+
+/** Prices of the chosen model; the logo animation only while really waiting. */
+export function PricePanel({ slug, prices, picked, onToggle, onOtherModel, nudge }: PricePanelProps) {
+  const more = useMore(slug);
   const current = prices.data && prices.data.slug === slug ? prices.data : undefined;
-  const waiting = Boolean(slug) && !current && !prices.error && !rest.example;
-  const box = useHeldHeight(current !== undefined, waiting);
-  let body;
-  if (!slug) body = <Empty />;
-  else if (current) body = <Prices data={current} {...rest} />;
-  else if (rest.example) body = <Empty />;
-  else if (prices.error)
-    body = (
-      <div className="panel__empty">
+  if (!slug) return null;
+
+  if (current) {
+    // A symptom of a service under "All repairs" opens the list, so the ticked row is on view.
+    const pickSymptom = (serviceId: string) => {
+      const hidden = splitRows(current.services).more.some((s) => s.serviceId === serviceId);
+      if (hidden && !picked.includes(serviceId)) more.setOpen(true);
+      onToggle(serviceId);
+    };
+    return (
+      <div className="panel cut" aria-live="polite">
+        <PanelSide data={current} picked={picked} onSymptom={pickSymptom} onOtherModel={onOtherModel} />
+        <PanelList
+          data={current}
+          picked={picked}
+          onToggle={onToggle}
+          moreOpen={more.open}
+          onMoreToggle={more.setOpen}
+          nudge={nudge}
+        />
+      </div>
+    );
+  }
+  if (prices.error)
+    return (
+      <div className="panel panel--state cut">
         <span>{t('site.panel.failed')}</span>
         <Button variant="dark" onClick={prices.reload}>
           {t('site.panel.retry')}
         </Button>
       </div>
     );
-  else if (prices.showLoader) body = <LcdLoader text={t('site.panel.loading')} size={60} />;
-  return (
-    <aside
-      ref={box}
-      className={quiet ? 'panel panel--quiet cut' : 'panel cut'}
-      id={ANCHORS.prices}
-      aria-live="polite"
-    >
-      <div className="panel__in">{body}</div>
-    </aside>
-  );
+  if (prices.showLoader)
+    return (
+      <div className="panel panel--state cut">
+        <LcdLoader text={t('site.panel.loading')} size={60} />
+      </div>
+    );
+  return null;
 }

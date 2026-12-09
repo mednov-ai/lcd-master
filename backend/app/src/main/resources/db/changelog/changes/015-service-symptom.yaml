@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 015-service-symptom
+      author: lcd-master
+      context: schema
+      comment: >
+        A service may have a symptom: the caption of a "What happened?" button on the site that ticks the service
+        (change restyle-home-hero-first, 08.12.2026). Empty means no button.
+      changes:
+        - addColumn:
+            tableName: repair_service
+            columns:
+              - column: { name: symptom, type: varchar(24) }
+  - changeSet:
+      id: 015-service-symptom-phones
+      author: lcd-master
+      context: demo-seed
+      comment: Symptoms of the phone services of the old site price list; the admin changes them in the service list.
+      changes:
+        - update: { tableName: repair_service, columns: [ { column: { name: symptom, value: 'Разбит экран' } } ], where: "device_type = 'PHONE' and name = 'Замена дисплея'" }
+        - update: { tableName: repair_service, columns: [ { column: { name: symptom, value: 'Быстро садится' } } ], where: "device_type = 'PHONE' and name = 'Замена аккумулятора'" }
+        - update: { tableName: repair_service, columns: [ { column: { name: symptom, value: 'Не заряжается' } } ], where: "device_type = 'PHONE' and name = 'Замена разъёма зарядки'" }
+        - update: { tableName: repair_service, columns: [ { column: { name: symptom, value: 'Не включается' } } ], where: "device_type = 'PHONE' and name = 'Не включается, висит на логотипе'" }
+        - update: { tableName: repair_service, columns: [ { column: { name: symptom, value: 'Попала вода' } } ], where: "device_type = 'PHONE' and name = 'Восстановление после залития'" }

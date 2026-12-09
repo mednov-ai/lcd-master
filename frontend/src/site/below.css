@@ -1,51 +1,15 @@
-/* Public page below the prices: warranty, reviews, map, phones and form, footer, phone bottom bar. */
+/* Public page below the prices: reviews, the points, map, the burgundy ending with the form, footer, phone bar. */
 .big {
-  font-family: var(--disp);
-  font-weight: 400;
-  font-size: clamp(28px, 3.6vw, 46px);
-  line-height: 1.02;
-  text-transform: uppercase;
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
   max-width: 760px;
-}
-
-.warranty {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 40px;
-  align-items: end;
-  padding: 44px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.warranty__n {
-  font-family: var(--disp);
-  font-size: clamp(96px, 13vw, 170px);
-  line-height: 0.8;
-  color: var(--red);
-}
-
-.warranty__t {
-  max-width: 560px;
-}
-
-.warranty__t b {
-  display: block;
-  margin-bottom: 10px;
-  font-family: var(--disp);
-  font-weight: 400;
-  font-size: clamp(22px, 2.4vw, 30px);
-  text-transform: uppercase;
-  line-height: 1.1;
-}
-
-.warranty__t p {
-  color: var(--muted);
 }
 
 /* Reviews */
 .reviews {
-  margin-top: 84px;
+  padding-top: 96px;
 }
 
 .rv-head {
@@ -71,10 +35,18 @@
 }
 
 .rv-src b {
-  font-family: var(--disp);
-  font-weight: 400;
-  font-size: 30px;
+  font-weight: 600;
+  font-size: 26px;
   line-height: 1;
+}
+
+.rv-src__award {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-main);
+  font-weight: 500;
+  font-size: 15px;
 }
 
 .rv-src span {
@@ -120,7 +92,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(300px, 380px);
-  gap: 12px;
+  gap: 40px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -128,7 +100,7 @@
 }
 
 .rv-view {
-  margin-top: 22px;
+  margin-top: 40px;
 }
 
 /* Moving by itself (useTicker): the view clips, the whole track slides by a transform. */
@@ -149,10 +121,10 @@
 }
 
 .rv {
-  --cut: 16px;
+  --cut: 0px;
   scroll-snap-align: start;
-  background: var(--soft);
-  padding: 22px 22px 18px;
+  padding: 22px 0 0;
+  border-top: 2px solid var(--ink);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -181,7 +153,7 @@
 }
 
 .rv p {
-  font-size: 15px;
+  font-size: 17px;
   display: -webkit-box;
   -webkit-line-clamp: 7;
   -webkit-box-orient: vertical;
@@ -368,38 +340,176 @@
   background: var(--red);
 }
 
-/* Phones and the request form */
-.contact {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-  margin-top: 84px;
+/* Points: a steel block with the kiosk photo and the stub for a master at work. */
+.visit {
+  margin-top: 112px;
+  padding: 112px 0;
+  color: #fff;
+  background: var(--steel-d);
+  scroll-margin-top: 60px;
 }
 
-.phones {
-  margin-top: 20px;
+.visit__grid {
   display: grid;
-  gap: 4px;
-  font-family: var(--disp);
-  font-size: clamp(22px, 2.4vw, 30px);
+  grid-template-columns: 1.1fr 1fr 0.8fr;
+  gap: 24px;
+  align-items: start;
 }
 
-.phones a {
+.visit__text {
+  padding-right: 32px;
+}
+
+.visit .h2 {
+  margin-top: 18px;
+}
+
+.points {
+  display: grid;
+  gap: 18px;
+  margin: 36px 0 28px;
+}
+
+.points div {
+  padding-left: 16px;
+  box-shadow: inset 2px 0 0 var(--red-l);
+}
+
+.points dt {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.points dd {
+  color: #c4cfdc;
+  font-size: 14px;
+}
+
+.photo {
+  --cut: 18px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 400px;
+  margin-top: 120px;
+  padding: 20px;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 12px, transparent 12px 24px), var(--steel);
+  box-shadow: inset 0 0 0 1px rgba(143, 165, 194, 0.35);
+}
+
+.photo span {
+  font-weight: 600;
+}
+
+.photo figcaption {
+  font-size: 13px;
+  color: var(--steel-ring);
+}
+
+.photo--tall {
+  min-height: 520px;
+  margin-top: 0;
+}
+
+/* A real photo fills the cut frame; its caption sits on a dark fade at the bottom. */
+.photo--img {
+  padding: 0;
+  box-shadow: none;
+}
+
+.photo--img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% center;
+}
+
+.photo--img figcaption {
+  position: relative;
+  padding: 48px 20px 18px;
+  color: #fff;
+  font-size: 15px;
+  background: linear-gradient(180deg, transparent, rgba(16, 20, 28, 0.82));
+}
+
+/* The burgundy ending: one segment of the emblem ring as the only decoration, and the request form. */
+.end {
+  position: relative;
+  overflow: hidden;
+  margin-top: 112px;
+  padding: 112px 0;
+  color: #fff;
+  background: var(--red);
+  scroll-margin-top: 60px;
+}
+
+.end__arc {
+  position: absolute;
+  left: -200px;
+  top: -120px;
+  width: 1100px;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.end__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 520px);
+  gap: 56px;
+  align-items: start;
+}
+
+.end .eyebrow--light {
+  color: #e7b9bb;
+}
+
+.end__title {
+  margin-top: 18px;
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.end__offer {
+  margin-top: 28px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stub--light {
+  margin-top: 8px;
+}
+
+.end__phones {
+  display: grid;
+  margin: 20px 0 8px;
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 600;
+}
+
+.end__phones a {
   display: flex;
   align-items: center;
   min-height: 44px;
 }
 
-.contact .small {
-  margin: 14px 0;
-  font-size: 14px;
-  color: var(--muted);
+.end__pay {
+  margin-bottom: 14px;
+  color: #f0d6d7;
+  font-size: 15px;
 }
 
 .book {
   --cut: 24px;
-  background: var(--accent-main);
-  color: #fff;
+  background: var(--w);
+  color: var(--ink);
   padding: 36px;
   scroll-margin-top: 80px;
 }
@@ -410,32 +520,21 @@
   gap: 12px;
 }
 
-.book h2 {
-  font-size: 32px;
-}
-
-.book .field__label {
-  color: #fff;
-}
-
-.book .field__input {
-  background: #fff;
-  color: var(--ink);
+.book__title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .book .field__error,
 .book__error {
-  color: #fff;
+  color: var(--accent-main);
   font-weight: 600;
-}
-
-.book .field--error .field__input {
-  border-color: var(--ink);
 }
 
 .book__picked {
   padding: 10px 12px;
-  background: rgba(0, 0, 0, 0.14);
+  background: var(--soft);
 }
 
 .book__trap {
@@ -460,12 +559,13 @@
   width: 22px;
   height: 22px;
   margin-top: 1px;
-  accent-color: var(--ink);
+  accent-color: var(--accent-main);
 }
 
 /* Footer and phone bar */
 .site-ft {
-  margin-top: 84px;
+  /* Room under the footer for the floating price reminder. */
+  padding-bottom: 96px;
   border-top: 1px solid var(--line);
   padding: 32px 0 40px;
   font-size: 14px;
@@ -543,8 +643,23 @@
 }
 
 @media (max-width: 1020px) {
-  .contact {
+  .end__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .visit__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .visit__text {
+    grid-column: 1 / -1;
+    padding-right: 0;
+  }
+
+  .photo,
+  .photo--tall {
+    min-height: 320px;
+    margin-top: 0;
   }
 }
 
@@ -591,10 +706,23 @@
 }
 
 @media (max-width: 640px) {
-  .warranty {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 32px 0;
+  .reviews {
+    padding-top: 64px;
+  }
+
+  .visit,
+  .end {
+    margin-top: 72px;
+    padding: 72px 0;
+  }
+
+  .visit__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo,
+  .photo--tall {
+    min-height: 240px;
   }
 
   .book {
@@ -633,7 +761,6 @@
 
 /* Jumps from the menu stop below the sticky header. */
 .reviews,
-.where,
-.contact {
+.where {
   scroll-margin-top: 80px;
 }

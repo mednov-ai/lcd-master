@@ -5,8 +5,8 @@ import { t } from '../i18n';
 import { formatPhone } from '../track/format';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
-import { ANCHORS, PHONES } from './contacts';
-import { RepairPoint } from './RepairPoint';
+import { ANCHORS, PHONES, REPAIR_POINT } from './contacts';
+import { pointText, RepairPoint } from './RepairPoint';
 import type { PublicPrice } from './prices';
 
 /** What the visitor chose above: the request is filled with it. */
@@ -47,7 +47,7 @@ function localErrors(form: FormState): Record<string, string> {
 function Done({ onAgain }: { onAgain: () => void }) {
   return (
     <div className="book__done" role="status">
-      <h2 className="disp">{t('site.form.doneTitle')}</h2>
+      <h2 className="book__title">{t('site.form.doneTitle')}</h2>
       <p>{t('site.form.doneText')}</p>
       <Button variant="dark" onClick={onAgain}>
         {t('site.form.another')}
@@ -116,7 +116,7 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
   const services = choice?.services.map((s) => s.name).join(', ');
   return (
     <form className="book__form" noValidate onSubmit={send}>
-      <h2 className="disp">{t('site.form.title')}</h2>
+      <h2 className="book__title">{t('site.form.title')}</h2>
       <p>{t('site.form.lead')}</p>
       <RepairPoint />
       {choice && (
@@ -164,24 +164,48 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
   );
 }
 
-/** Phones and the request form: the request keeps the model and services chosen above. */
+/** One large segment of the emblem ring, a thin outline: the only decoration of the burgundy block. */
+function RingSegment() {
+  return (
+    <svg className="end__arc" viewBox="0 0 264 160" aria-hidden="true">
+      <path d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" transform="translate(0 70)" />
+    </svg>
+  );
+}
+
+/**
+ * The burgundy ending: where to bring the device, phones and route, and the request form, which keeps
+ * the model and services chosen above.
+ */
 export function BookingSection({ choice }: { choice: Choice | undefined }) {
   return (
-    <section className="contact" id={ANCHORS.contacts}>
-      <div>
-        <h2 className="big">{t('site.contacts.title')}</h2>
-        <div className="phones">
-          {PHONES.map((phone) => (
-            <a key={phone} href={`tel:${phone}`}>
-              {formatPhone(phone)}
-            </a>
-          ))}
+    <section className="end" id={ANCHORS.contacts}>
+      <RingSegment />
+      <div className="wrap end__grid">
+        <div className="end__info">
+          <p className="eyebrow eyebrow--light">{t('site.end.eyebrow')}</p>
+          <h2 className="end__title">
+            {t('site.end.titleA')}
+            <br />
+            {t('site.end.titleB')}
+          </h2>
+          <p className="end__offer">{pointText(REPAIR_POINT.org, 'offer')}</p>
+          <span className="stub stub--light">{t('site.contacts.hoursStub')}</span>
+          <div className="end__phones">
+            {PHONES.map((phone) => (
+              <a key={phone} href={`tel:${phone}`}>
+                {formatPhone(phone)}
+              </a>
+            ))}
+          </div>
+          <p className="end__pay">{t('site.contacts.pay')}</p>
+          <a className="link link--light" href={REPAIR_POINT.route} target="_blank" rel="noopener noreferrer">
+            {t('site.end.route')}
+          </a>
         </div>
-        <p className="small">{t('site.contacts.pay')}</p>
-        <span className="stub">{t('site.contacts.hoursStub')}</span>
-      </div>
-      <div className="book cut" id={ANCHORS.book}>
-        <BookingForm choice={choice} />
+        <div className="book cut" id={ANCHORS.book}>
+          <BookingForm choice={choice} />
+        </div>
       </div>
     </section>
   );

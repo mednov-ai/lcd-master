@@ -218,6 +218,45 @@ test.describe('prices section', () => {
   });
 });
 
+test('a service symptom is saved, a repeated one is refused at the field, a cleared one is gone', async ({
+  page,
+  baseURL,
+}) => {
+  const boss = await employee(baseURL!, ['ADMIN']);
+  const api = await adminApi(baseURL!, boss);
+  const first = unique('Svc');
+  const second = unique('Svc');
+  // Symptoms are at most 24 characters: "Sym-" and the unique tail fit.
+  const symptom = unique('Sym').slice(0, 24);
+  try {
+    await openAs(page, boss, 'admin/prices/services');
+    const adder = page.locator('details', { hasText: p.addService });
+    await adder.locator('summary').click();
+    await adder.getByLabel(p.name).fill(first);
+    await adder.getByLabel(p.symptom).fill(symptom);
+    await adder.getByRole('button', { name: p.addService }).click();
+    const row = page.locator('.adm-list__row', { hasText: first });
+    await expect(row.locator('.adm-chip', { hasText: symptom })).toBeVisible();
+
+    await adder.getByLabel(p.name).fill(second);
+    await adder.getByLabel(p.symptom).fill(symptom.toUpperCase());
+    await adder.getByRole('button', { name: p.addService }).click();
+    await expect(adder.locator('.field--error').getByLabel(p.symptom)).toBeVisible();
+
+    await row.getByRole('button', { name: `${p.edit}: ${first}` }).click();
+    await row.getByLabel(p.symptom).fill('');
+    await row.getByRole('button', { name: p.save }).click();
+    await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
+    await expect(page.locator('.adm-list__row', { hasText: first }).locator('.adm-chip')).toHaveCount(0);
+  } finally {
+    const services = await call<Named[]>(api, 'GET', 'api/v1/admin/services');
+    for (const s of services.filter((x) => x.name === first || x.name === second)) {
+      await call(api, 'DELETE', `api/v1/admin/services/${s.id}`);
+    }
+    await api.dispose();
+  }
+});
+
 test('a seller sees the prices but cannot change them; the table fits a phone', async ({ page, baseURL }) => {
   const seller = await employee(baseURL!, ['SELLER']);
   const catalog = (await (await page.request.get('api/v1/catalog')).json()) as { models: { id: string }[] };

@@ -911,6 +911,7 @@ export interface components {
             /** Format: int32 */
             sort: number;
             visible: boolean;
+            symptom?: string | null;
             /** Format: int64 */
             version?: number | null;
         };
@@ -921,6 +922,7 @@ export interface components {
             /** Format: int32 */
             sort: number;
             visible: boolean;
+            symptom?: string | null;
             /** Format: int64 */
             version: number;
         };
@@ -1600,6 +1602,7 @@ export interface components {
             fromPrice: boolean;
             /** Format: int32 */
             durationMinutes?: number | null;
+            symptom?: string | null;
         };
         CatalogView: {
             brands: components["schemas"]["PublicBrand"][];

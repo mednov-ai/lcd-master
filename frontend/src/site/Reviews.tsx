@@ -42,6 +42,7 @@ function Sources({ data }: { data: ReviewsData }) {
             </span>
           </a>
         ))}
+      <span className="rv-src__award">{t('site.reviews.award')}</span>
     </div>
   );
 }

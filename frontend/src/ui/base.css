@@ -16,11 +16,8 @@
   --line: #dde3ea;
   --muted: #64656c;
   --w: #fff;
-  /* Page backdrop (split-points-and-backdrop, variant A + C): white sheets on a cool grey that deepens
-     towards the footer; ring arcs peek out from behind the sheets with a thin burgundy edge. */
-  --page: var(--soft);
-  --page-end: #e2e7ee;
-  --arc-line: #c9b3b5;
+  /* Page background (restyle-home-hero-first): one calm light grey; colour comes in large steel and burgundy blocks. */
+  --page: #f4f6f9;
   /* Roles: components take colours from these, so the palette changes in one place. */
   --accent-main: var(--red);
   --accent-main-l: var(--red-l);

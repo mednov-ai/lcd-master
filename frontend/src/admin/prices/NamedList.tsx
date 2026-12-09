@@ -12,6 +12,7 @@ export interface NamedItem {
   name: string;
   sort: number;
   visible: boolean;
+  symptom?: string | null;
   version: number;
 }
 
@@ -19,6 +20,7 @@ export interface NamedBody {
   name: string;
   sort: number;
   visible: boolean;
+  symptom?: string;
   version?: number;
 }
 
@@ -28,10 +30,12 @@ export interface NamedApi {
   remove: (id: string) => Promise<unknown>;
 }
 
-const bodyOf = (values: NamedValues): NamedBody => ({
+/** The symptom goes only to services: brands have none. */
+const bodyOf = (values: NamedValues, withSymptom: boolean): NamedBody => ({
   name: values.name,
   sort: sortOf(values),
   visible: values.visible,
+  ...(withSymptom ? { symptom: values.symptom } : {}),
 });
 
 const valuesOf = (item: NamedItem): NamedValues => ({
@@ -39,6 +43,7 @@ const valuesOf = (item: NamedItem): NamedValues => ({
   sort: String(item.sort),
   visible: item.visible,
   aliases: '',
+  symptom: item.symptom ?? '',
 });
 
 interface RowProps {
@@ -47,17 +52,18 @@ interface RowProps {
   calls: NamedApi;
   /** What the row shows: a plain name or a link that selects the item. */
   main: ReactNode;
+  withSymptom: boolean;
   onChanged: () => void;
 }
 
-function NamedRow({ item, nameLabel, calls, main, onChanged }: RowProps) {
+function NamedRow({ item, nameLabel, calls, main, withSymptom, onChanged }: RowProps) {
   const canEdit = useCanEdit();
   const { showMessage } = useToast();
   const submit = useSubmit();
   const [editing, setEditing] = useState(false);
 
   async function save(values: NamedValues) {
-    const saved = await submit.run(() => calls.update(item.id, { ...bodyOf(values), version: item.version }));
+    const saved = await submit.run(() => calls.update(item.id, { ...bodyOf(values, withSymptom), version: item.version }));
     if (saved === undefined) return;
     showMessage(t('admin.prices.saved'));
     setEditing(false);
@@ -78,6 +84,7 @@ function NamedRow({ item, nameLabel, calls, main, onChanged }: RowProps) {
     <li className="adm-list__row">
       <span className="adm-list__main">{main}</span>
       <span className="adm-list__side">
+        {withSymptom && item.symptom && <span className="adm-chip">{item.symptom}</span>}
         <HiddenChip hidden={!item.visible} />
         {canEdit && !editing && (
           <Button
@@ -94,6 +101,7 @@ function NamedRow({ item, nameLabel, calls, main, onChanged }: RowProps) {
           <NamedForm
             initial={valuesOf(item)}
             nameLabel={nameLabel}
+            withSymptom={withSymptom}
             submitLabel={t('admin.prices.save')}
             submit={submit}
             onSave={(values) => void save(values)}
@@ -112,11 +120,14 @@ interface ListProps {
   addLabel: string;
   calls: NamedApi;
   renderMain?: (item: NamedItem) => ReactNode;
+  /** Services: the form has a symptom field and the row shows it. */
+  withSymptom?: boolean;
   onChanged: () => void;
 }
 
 /** Rows with inline editing and, for an administrator, the form that adds one more. */
-export function NamedList({ items, nameLabel, addLabel, calls, renderMain, onChanged }: ListProps) {
+export function NamedList(props: ListProps) {
+  const { items, nameLabel, addLabel, calls, renderMain, withSymptom = false, onChanged } = props;
   const canEdit = useCanEdit();
   const { showMessage } = useToast();
   const submit = useSubmit();
@@ -124,7 +135,7 @@ export function NamedList({ items, nameLabel, addLabel, calls, renderMain, onCha
   const [formKey, setFormKey] = useState(0);
 
   async function create(values: NamedValues) {
-    const created = await submit.run(() => calls.create(bodyOf(values)));
+    const created = await submit.run(() => calls.create(bodyOf(values, withSymptom)));
     if (created === undefined) return;
     showMessage(t('admin.prices.created'));
     setFormKey((n) => n + 1);
@@ -141,6 +152,7 @@ export function NamedList({ items, nameLabel, addLabel, calls, renderMain, onCha
             nameLabel={nameLabel}
             calls={calls}
             main={renderMain ? renderMain(item) : item.name}
+            withSymptom={withSymptom}
             onChanged={onChanged}
           />
         ))}
@@ -152,6 +164,7 @@ export function NamedList({ items, nameLabel, addLabel, calls, renderMain, onCha
             key={formKey}
             initial={EMPTY_NAMED}
             nameLabel={nameLabel}
+            withSymptom={withSymptom}
             submitLabel={addLabel}
             submit={submit}
             onSave={(values) => void create(values)}

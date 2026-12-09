@@ -2,28 +2,24 @@ import { useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { api, unwrap } from '../api/client';
 import { useQuery } from '../api/hooks';
-import type { components } from '../api/schema';
-import { t } from '../i18n';
 import type { SearchModel } from '../search/search';
 import { BookingSection } from './BookingSection';
+import { HomeTop } from './HomeTop';
 import { MapBlock } from './MapBlock';
+import { PointsBlock } from './PointsBlock';
+import { PriceNudge } from './PriceNudge';
 import { PricePanel } from './PricePanel';
-import { QuickPick } from './QuickPick';
+import { PricesBlock } from './PricesBlock';
 import { Reviews, type ReviewsData } from './Reviews';
-import { SearchBox } from './SearchBox';
-import { useExample } from './example';
 import { useChoice, useEscapeCancel, useModelPrices, usePicked } from './selection';
 import { SiteHeader } from './SiteHeader';
-import { Dock, SiteFooter, Warranty } from './SiteFooter';
-import { RingArcs } from './RingArcs';
+import { Dock, SiteFooter } from './SiteFooter';
 import './home.css';
+import './top.css';
+import './prices.css';
 import './below.css';
-import './backdrop.css';
 
 const MODEL_PARAM = 'model';
-/** Narrower than this the prices are under the search, so the page scrolls to them after a pick. */
-const STACKED = '(max-width: 1020px)';
-const rating = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const loadCatalog = (signal: AbortSignal) => unwrap(api.GET('/api/v1/catalog', { signal }));
 // Reviews and the map key are extras: if they fail, the page simply goes without them.
@@ -36,134 +32,91 @@ function smooth(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 }
 
-function Facts({ reviews }: { reviews: ReviewsData | null | undefined }) {
-  const ratings = (reviews?.sources ?? []).map((s) => s.rating).filter((r): r is number => r != null);
-  return (
-    <p className="facts">
-      {ratings.length > 0 && (
-        <span>
-          <span className="facts__star" aria-hidden="true">
-            ★
-          </span>{' '}
-          <b>{rating.format(Math.min(...ratings))}</b> {t('site.facts.rating')}
-        </span>
-      )}
-      <span>
-        {t('site.facts.fastA')} <b>{t('site.facts.fastB')}</b>
-      </span>
-      <span>
-        {t('site.facts.diagA')} <b>{t('site.facts.diagB')}</b>
-      </span>
-      <span>
-        {t('site.facts.warrantyA')} <b>{t('site.facts.warrantyB')}</b>
-      </span>
-    </p>
-  );
+/** Scrolls to [el] in the next frame, when the prices have started to open. */
+function scrollToNextFrame(el: HTMLElement | null) {
+  requestAnimationFrame(() => el?.scrollIntoView({ behavior: smooth(), block: 'start' }));
 }
-
-type Catalog = components['schemas']['CatalogView'];
 
 /**
- * Model of the price panel: the chosen one from the address or, until there is a choice, the example.
- * Ticking a service in the example makes it the visitor's choice: the model goes into the address and the form.
+ * Public page: the first screen with the search, the prices folded until a model is chosen,
+ * reviews, the points, the map and booking. The chosen model lives in the address (?model=).
  */
-function usePanelModel(
-  catalog: Catalog | undefined,
-  slug: string | undefined,
-  setParams: (params: Record<string, string>) => void,
-) {
-  const selected = catalog?.models.find((m) => m.slug === slug);
-  const example = useExample(catalog, slug);
-  const shown = selected ?? example.model;
-  const picked = usePicked(shown?.slug);
-  const prices = useModelPrices(shown, Boolean(example.model));
-  const toggle = (serviceId: string) => {
-    if (example.model) setParams({ [MODEL_PARAM]: example.model.slug });
-    picked.toggle(serviceId);
-  };
-  return { selected, shown, example, picked, prices, toggle };
-}
-
-/** Public page: search for the model, prices under it, booking; everything on one screen of a phone. */
 export function HomePage() {
   const catalog = useQuery(loadCatalog);
   const reviews = useQuery(loadReviews);
   const config = useQuery(loadConfig);
   const [params, setParams] = useSearchParams();
   const searchInput = useRef<HTMLInputElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
+  const find = useRef<HTMLDivElement>(null);
+  const block = useRef<HTMLElement>(null);
 
   const slug = params.get(MODEL_PARAM) ?? undefined;
-  const { selected, shown, example, picked, prices, toggle } = usePanelModel(catalog.data, slug, setParams);
-  const pick = (model: SearchModel) => {
-    setParams({ [MODEL_PARAM]: model.slug });
-    if (window.matchMedia(STACKED).matches)
-      panel.current?.scrollIntoView({ behavior: smooth(), block: 'start' });
-  };
-  const reset = useCallback(() => setParams({}), [setParams]);
-  const otherModel = () => {
-    reset();
-    window.scrollTo({ top: 0, behavior: smooth() });
-    searchInput.current?.focus({ preventScroll: true });
-  };
-
-  useEscapeCancel(Boolean(slug), reset);
+  const selected = catalog.data?.models.find((m) => m.slug === slug);
+  const picked = usePicked(selected?.slug);
+  const prices = useModelPrices(selected);
   const choice = useChoice(selected, prices.data, picked.ids);
 
-  const models = catalog.data?.models ?? [];
-  const brands = catalog.data?.brands ?? [];
+  const pick = (model: SearchModel) => {
+    setParams({ [MODEL_PARAM]: model.slug });
+    scrollToNextFrame(block.current);
+  };
+  const clearPicked = picked.clear;
+  const reset = useCallback(() => {
+    setParams({});
+    clearPicked();
+  }, [setParams, clearPicked]);
+  const toSearch = useCallback(() => {
+    find.current?.scrollIntoView({ behavior: smooth(), block: 'center' });
+    searchInput.current?.focus({ preventScroll: true });
+  }, []);
+  const otherModel = useCallback(() => {
+    reset();
+    toSearch();
+  }, [reset, toSearch]);
+
+  useEscapeCancel(Boolean(slug), otherModel);
+
   return (
     <>
       <SiteHeader />
       <main className="home">
-        <section className="hero">
-          <RingArcs place="hero" />
-          <div className="wrap hero__grid">
-            <div>
-              <h1 className="hero__title">
-                {t('site.title')}
-                <span className="tri" aria-hidden="true" />
-              </h1>
-              <SearchBox
-                models={models}
-                brands={brands}
-                selectedName={selected?.name}
-                onPick={pick}
-                onReset={reset}
-                inputRef={searchInput}
-              />
-              <QuickPick
-                models={models}
-                brands={brands}
-                favorites={catalog.data?.favorites ?? []}
-                selectedSlug={selected?.slug}
-                onPick={pick}
-              />
-              <Facts reviews={reviews.data} />
-            </div>
-            <div ref={panel} className="hero__panel">
-              <PricePanel
-                slug={shown?.slug}
-                example={Boolean(example.model)}
-                quiet={shown !== undefined && shown.slug === example.slug}
-                prices={prices}
-                picked={picked.ids}
-                onToggle={toggle}
-                onOtherModel={otherModel}
-                nudge={picked.nudge}
-              />
-            </div>
-          </div>
-        </section>
-        <RingArcs place="contact" />
+        <HomeTop
+          catalog={catalog.data}
+          reviews={reviews.data}
+          selected={selected}
+          onPick={pick}
+          onReset={reset}
+          inputRef={searchInput}
+          findRef={find}
+        />
+        <PricesBlock open={Boolean(selected)} onBar={toSearch} blockRef={block}>
+          <PricePanel
+            slug={selected?.slug}
+            prices={prices}
+            picked={picked.ids}
+            onToggle={picked.toggle}
+            onOtherModel={otherModel}
+            nudge={picked.nudge}
+          />
+        </PricesBlock>
         <div className="wrap">
-          <Warranty />
           <Reviews data={reviews.data ?? undefined} />
-          <MapBlock apiKey={config.data?.yandexMapsKey} />
-          <BookingSection choice={choice} />
         </div>
+        <PointsBlock />
+        <div className="wrap">
+          <MapBlock apiKey={config.data?.yandexMapsKey} />
+        </div>
+        <BookingSection choice={choice} />
       </main>
       <SiteFooter telegramBot={config.data?.telegramBot} />
+      <PriceNudge
+        search={find}
+        prices={block}
+        choice={choice}
+        onAsk={toSearch}
+        onBack={() => scrollToNextFrame(block.current)}
+        nudge={picked.nudge}
+      />
       <Dock nudge={picked.nudge} />
     </>
   );

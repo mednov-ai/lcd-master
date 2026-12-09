@@ -39,17 +39,18 @@ export async function signIn(api: APIRequestContext, account: Account): Promise<
   expect(answer.ok(), await answer.text()).toBeTruthy();
 }
 
-/** Calls the API as whoever [api] is signed in as; fails the test on an error answer. */
+/** Calls the API as whoever [api] is signed in as; fails the test on an error answer. An empty answer is undefined. */
 export async function call<T>(
   api: APIRequestContext,
-  method: 'GET' | 'POST' | 'PUT',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   data?: unknown,
 ): Promise<T> {
   const headers = await csrf(api);
   const answer = await api.fetch(path, { method, headers, data });
-  expect(answer.ok(), `${method} ${path}: ${await answer.text()}`).toBeTruthy();
-  return (await answer.json()) as T;
+  const text = await answer.text();
+  expect(answer.ok(), `${method} ${path}: ${text}`).toBeTruthy();
+  return (text === '' ? undefined : JSON.parse(text)) as T;
 }
 
 async function adminApi(baseURL: string): Promise<APIRequestContext> {

@@ -2300,6 +2300,14 @@
                     "visible": {
                         "type": "boolean"
                     },
+                    "symptom": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 24,
+                        "minLength": 0
+                    },
                     "version": {
                         "type": [
                             "integer",
@@ -2330,6 +2338,12 @@
                     },
                     "visible": {
                         "type": "boolean"
+                    },
+                    "symptom": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "version": {
                         "type": "integer",
@@ -5046,6 +5060,12 @@
                             "null"
                         ],
                         "format": "int32"
+                    },
+                    "symptom": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [

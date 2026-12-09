@@ -44,12 +44,24 @@ describe('brand tokens', () => {
     for (const name of ['steel', 'steel-l', 'steel-d']) {
       expect(contrast(white, token(name)), `white on ${name}`).toBeGreaterThanOrEqual(4.5);
     }
-    // Text that lies right on the backdrop (the footer) stays readable down to its darkest grey.
-    for (const name of ['ink', 'muted']) {
-      expect(contrast(token(name), token('page-end')), `${name} on the backdrop`).toBeGreaterThanOrEqual(4.5);
+    // Text that lies right on the page background stays readable.
+    for (const name of ['ink', 'muted', 'red']) {
+      expect(contrast(token(name), token('page')), `${name} on the page`).toBeGreaterThanOrEqual(4.5);
     }
     // A focus frame is not text: 3:1 against the steel search field is enough (WCAG 1.4.11).
     expect(contrast(token('steel-ring'), token('steel')), 'focus ring on steel').toBeGreaterThanOrEqual(3);
+  });
+
+  it('keep the text on the first screen photo readable through the steel shade', () => {
+    const top = readFileSync(join(ROOT, 'src/site/top.css'), 'utf8');
+    const shade = /--shade:\s*(\d+),\s*(\d+),\s*(\d+)/.exec(top)!.slice(1).map(Number);
+    // The text column ends a little past the middle: the shade there, over a white spot of the photo.
+    const alpha = Number(/rgba\(var\(--shade\), ([\d.]+)\) 55%/.exec(top)![1]);
+    const hex = (c: number) => Math.round(c * alpha + 255 * (1 - alpha)).toString(16).padStart(2, '0');
+    const worst = `#${shade.map(hex).join('')}`;
+    for (const text of ['#ffffff', '#c9d3df', '#aebccc']) {
+      expect(contrast(text, worst), `${text} on the shaded photo`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('keep the steel accent in base.css only, components use the role tokens', () => {

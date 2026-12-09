@@ -19,6 +19,7 @@ import ru.lcdmaster.catalog.entity.Brand
 import ru.lcdmaster.catalog.entity.DeviceModel
 import ru.lcdmaster.catalog.entity.FavoriteModel
 import ru.lcdmaster.catalog.entity.ModelPrice
+import ru.lcdmaster.catalog.dto.ServiceInput
 import ru.lcdmaster.catalog.entity.RepairService
 import ru.lcdmaster.catalog.repo.BrandRepository
 import ru.lcdmaster.catalog.repo.DeviceModelRepository
@@ -171,6 +172,47 @@ class CatalogServicesTest {
             every { usage.isServiceUsed(uid(2)) } returns true
             val e = assertThrows<ApiException> { admin.deleteService(uid(2)) }
             assertEquals(Metadata.Errors.SERVICE_IN_USE, e.code)
+        }
+
+        private fun withSymptom(id: UUID, name: String, symptom: String?) =
+            service(id, name).apply { this.symptom = symptom }
+
+        private fun phoneServices(vararg list: RepairService) {
+            every { services.findAllByDeviceTypeOrderBySortAscNameAsc(DeviceType.PHONE) } returns list.toList()
+        }
+
+        @Test
+        fun `a symptom used by another service is an error at the field, case ignored`() {
+            phoneServices(withSymptom(uid(1), "Screen", "Broken screen"), withSymptom(uid(2), "Battery", null))
+            every { services.findById(uid(2)) } returns Optional.of(withSymptom(uid(2), "Battery", null))
+            every { services.findByDeviceTypeAndNameIgnoreCase(DeviceType.PHONE, "Battery") } returns null
+            val e = assertThrows<ApiException> {
+                admin.updateService(uid(2), ServiceInput("Battery", symptom = " broken SCREEN ", version = 0))
+            }
+            assertEquals(Metadata.Errors.SERVICE_SYMPTOM_DUPLICATE, e.code)
+            assertEquals("symptom", e.fields.keys.single())
+        }
+
+        @Test
+        fun `a service keeps its own symptom, a blank symptom is stored as none`() {
+            val screen = withSymptom(uid(1), "Screen", "Broken screen")
+            phoneServices(screen)
+            every { services.findById(uid(1)) } returns Optional.of(screen)
+            every { services.findByDeviceTypeAndNameIgnoreCase(DeviceType.PHONE, "Screen") } returns screen
+            every { services.saveAndFlush(any()) } answers { firstArg() }
+            val kept = admin.updateService(uid(1), ServiceInput("Screen", symptom = "Broken screen", version = 0))
+            assertEquals("Broken screen", kept.symptom)
+            val cleared = admin.updateService(uid(1), ServiceInput("Screen", symptom = "  ", version = 0))
+            assertEquals(null, cleared.symptom)
+        }
+
+        @Test
+        fun `a new service gets its trimmed symptom`() {
+            phoneServices(withSymptom(uid(1), "Screen", "Broken screen"))
+            every { services.findByDeviceTypeAndNameIgnoreCase(DeviceType.PHONE, "Battery") } returns null
+            every { services.save(any()) } answers { firstArg<RepairService>().apply { id = uid(3) } }
+            val created = admin.createService(ServiceInput("Battery", symptom = " Drains fast "))
+            assertEquals("Drains fast", created.symptom)
         }
     }
 

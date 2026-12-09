@@ -25,6 +25,7 @@ const valuesOf = (model: ModelView): NamedValues => ({
   sort: String(model.sort),
   visible: model.visible,
   aliases: model.aliases.join(', '),
+  symptom: '',
 });
 
 function ModelRow({ model, onChanged }: { model: ModelView; onChanged: () => void }) {

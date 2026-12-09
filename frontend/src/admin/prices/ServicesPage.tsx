@@ -24,6 +24,7 @@ export function ServicesPage() {
         nameLabel={t('admin.prices.name')}
         addLabel={t('admin.prices.addService')}
         calls={serviceCalls}
+        withSymptom
         onChanged={services.reload}
       />
       <p className="muted adm-small">{t('admin.prices.serviceHint')}</p>

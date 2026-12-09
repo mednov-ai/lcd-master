@@ -1,24 +1,10 @@
 import { t } from '../i18n';
 import { ANCHORS, MAIN_PHONE, POINTS } from './contacts';
-import type { BookLinkProps } from './PricePanel';
-import { BookLink } from './PricePanel';
+import { BookLink, type BookLinkProps } from './BookLink';
 import { pointText } from './RepairPoint';
 import { Wordmark } from './Wordmark';
 
 const REVIEWS_URL = `https://yandex.ru/maps/org/lcd_master/${POINTS[0].org}/reviews`;
-
-/** "180 days of warranty" line between the prices and the reviews, as in the sketch. */
-export function Warranty() {
-  return (
-    <div className="warranty">
-      <div className="warranty__n">{t('site.warranty.days')}</div>
-      <div className="warranty__t">
-        <b>{t('site.warranty.title')}</b>
-        <p>{t('site.warranty.text')}</p>
-      </div>
-    </div>
-  );
-}
 
 export function SiteFooter({ telegramBot }: { telegramBot: string | null | undefined }) {
   return (

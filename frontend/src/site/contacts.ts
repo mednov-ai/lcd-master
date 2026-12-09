@@ -40,6 +40,7 @@ export const MAIN_PHONE = PHONES[0];
 export const ANCHORS = {
   prices: 'prices',
   reviews: 'reviews',
+  visit: 'visit',
   addresses: 'where',
   contacts: 'contacts',
   book: 'book',

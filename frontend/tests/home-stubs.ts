@@ -26,6 +26,7 @@ const model = (slug: string, name: string, brandId: string) => ({
 export const catalog = {
   brands,
   models: [
+    model('apple-iphone-11', 'iPhone 11', 'apple'),
     model('apple-iphone-13', 'iPhone 13', 'apple'),
     model('apple-iphone-13-pro', 'iPhone 13 Pro', 'apple'),
     model('apple-iphone-13-pro-max', 'iPhone 13 Pro Max', 'apple'),
@@ -41,13 +42,32 @@ const service = (
   priceRub: number | null,
   durationMinutes: number | null = null,
   fromPrice = false,
+  symptom: string | null = null,
 ) => ({
   serviceId,
   name,
   priceRub,
   fromPrice,
   durationMinutes,
+  symptom,
 });
+
+/** Symptoms of the "What happened?" buttons, as the admin sets them on services. */
+export const SYMPTOM = { screen: 'Broken screen', port: 'Not charging', water: 'Got wet' };
+
+/** iPhone 11 as in the old site price list: 12 services with a price and 8 "on request". */
+function manyServices() {
+  const list = [
+    service('screen', 'Screen', 3890, 60, true, SYMPTOM.screen),
+    service('glass', 'Glass', 3390, null, true),
+    service('battery', 'Battery', 3290),
+    service('port', 'Port', 2490, null, false, SYMPTOM.port),
+  ];
+  for (let i = 5; i <= 12; i++) list.push(service(`extra-${i}`, `Extra ${i}`, 1000 + i));
+  list.push(service('water', 'Water', null, null, false, SYMPTOM.water));
+  for (let i = 14; i <= 20; i++) list.push(service(`ask-${i}`, `Ask ${i}`, null));
+  return list;
+}
 
 export function prices(slug: string) {
   const found = catalog.models.find((m) => m.slug === slug);
@@ -55,8 +75,8 @@ export function prices(slug: string) {
     slug,
     name: found?.name ?? slug,
     brand: brands.find((b) => b.id === found?.brandId)?.name ?? '',
-    services: [
-      service('screen', 'Screen', 3000, 90),
+    services: slug === 'apple-iphone-11' ? manyServices() : [
+      service('screen', 'Screen', 3000, 90, false, SYMPTOM.screen),
       // Galaxy A55 has a "from" price, as most prices of the old site.
       service('battery', 'Battery', 1500, 30, slug === 'samsung-galaxy-a55'),
       service('glass', 'Back glass', null),

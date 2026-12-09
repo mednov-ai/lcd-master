@@ -11,6 +11,8 @@ object Metadata {
         const val SERVICE_NOT_FOUND = "catalog.service.not-found"
         const val SERVICE_DUPLICATE = "catalog.service.duplicate"
         const val SERVICE_IN_USE = "catalog.service.in-use"
+        /** Two services of one device type with the same symptom (case ignored). */
+        const val SERVICE_SYMPTOM_DUPLICATE = "catalog.service.symptom-duplicate"
         const val TARIFF_DUPLICATE_SERVICE = "catalog.tariff.duplicate-service"
         const val GRID_MODEL_OTHER_BRAND = "catalog.grid.model-other-brand"
         const val GRID_SERVICE_OTHER_TYPE = "catalog.grid.service-other-type"
@@ -85,6 +87,8 @@ object Metadata {
         const val ALIASES_MAX = 20
         const val ALIAS_MAX = 120
         const val SERVICE_NAME_MAX = 120
+        /** A symptom is a short button caption ("broken screen"), not a sentence. */
+        const val SERVICE_SYMPTOM_MAX = 24
         const val DURATION_MAX_HOURS = 720
         const val MINUTES_IN_HOUR = 60
         const val DURATION_MIN_MINUTES = 1L

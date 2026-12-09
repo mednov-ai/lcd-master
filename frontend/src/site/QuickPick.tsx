@@ -31,6 +31,7 @@ function Popular({ models, favorites, selectedSlug, onPick }: Omit<QuickPickProp
   const [howto, setHowto] = useState(false);
   const bySlug = useMemo(() => new Map(models.map((m) => [m.slug, m])), [models]);
   const popular = favorites.map((slug) => bySlug.get(slug)).filter((m): m is SearchModel => m !== undefined);
+  if (popular.length === 0) return null;
   return (
     <div className="quick">
       <div className="quick__head">
@@ -63,23 +64,26 @@ function Popular({ models, favorites, selectedSlug, onPick }: Omit<QuickPickProp
   );
 }
 
-/** Brand, then model: two taps to prices. */
+/** Brands on view before "all": the rest open in place, so brand and model stay two taps. */
+const FIRST_BRANDS = 6;
+
+/** Brand, then model: two taps to prices. Brands are a quiet line of text buttons. */
 function Brands({ models, brands, selectedSlug, onPick }: Omit<QuickPickProps, 'favorites'>) {
   const modelsId = useId();
   const [brandId, setBrandId] = useState<string>();
+  const [all, setAll] = useState(false);
   const brand = brands.find((b) => b.id === brandId);
   const withModels = brands.filter((b) => models.some((m) => m.brandId === b.id));
+  const listed = all ? withModels : withModels.slice(0, FIRST_BRANDS);
   return (
-    <div className="quick">
-      <div className="quick__head">
-        <span>{t('site.quick.byBrand')}</span>
-      </div>
-      <div className="scroller">
-        {withModels.map((b) => (
+    <div className="brands">
+      <p className="brands__row">
+        <span className="brands__lead">{t('site.quick.otherBrand')}</span>
+        {listed.map((b) => (
           <button
             key={b.id}
             type="button"
-            className={pillClass(b.id === brandId)}
+            className={b.id === brandId ? 'brands__b is-on' : 'brands__b'}
             aria-expanded={b.id === brandId}
             aria-controls={modelsId}
             onClick={() => setBrandId(b.id === brandId ? undefined : b.id)}
@@ -87,7 +91,12 @@ function Brands({ models, brands, selectedSlug, onPick }: Omit<QuickPickProps, '
             {b.name}
           </button>
         ))}
-      </div>
+        {withModels.length > FIRST_BRANDS && (
+          <button type="button" className="brands__b brands__all" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? t('site.quick.fewerBrands') : t('site.quick.allBrands')}
+          </button>
+        )}
+      </p>
       {brand && (
         <div
           className="models"
@@ -101,7 +110,7 @@ function Brands({ models, brands, selectedSlug, onPick }: Omit<QuickPickProps, '
               <button
                 key={model.id}
                 type="button"
-                className={model.slug === selectedSlug ? 'is-on' : undefined}
+                className={model.slug === selectedSlug ? 'cut is-on' : 'cut'}
                 aria-pressed={model.slug === selectedSlug}
                 onClick={() => onPick(model)}
               >

@@ -11,9 +11,14 @@ export interface NamedValues {
   sort: string;
   visible: boolean;
   aliases: string;
+  /** A service's "What happened?" button on the site; empty means none. */
+  symptom: string;
 }
 
-export const EMPTY_NAMED: NamedValues = { name: '', sort: '0', visible: true, aliases: '' };
+/** ServiceInput.symptom: a button caption, not a sentence. */
+const SYMPTOM_MAX = 24;
+
+export const EMPTY_NAMED: NamedValues = { name: '', sort: '0', visible: true, aliases: '', symptom: '' };
 
 interface Props {
   initial: NamedValues;
@@ -21,15 +26,16 @@ interface Props {
   nameLabel: string;
   submitLabel: string;
   withAliases?: boolean;
+  withSymptom?: boolean;
   submit: Submit;
   onSave: (values: NamedValues) => void;
   onCancel?: () => void;
   onDelete?: () => void;
 }
 
-/** Name, order on the site, visibility and (for a model) search names. */
+/** Name, order on the site, visibility, (for a model) search names and (for a service) its symptom. */
 export function NamedForm(props: Props) {
-  const { initial, nameLabel, submitLabel, withAliases, submit, onSave, onCancel, onDelete } = props;
+  const { initial, nameLabel, submitLabel, withAliases, withSymptom, submit, onSave, onCancel, onDelete } = props;
   const [values, setValues] = useState(initial);
   const errors = submit.fieldErrors;
 
@@ -63,6 +69,18 @@ export function NamedForm(props: Props) {
           onChange={(e) => change({ sort: e.target.value })}
           error={errors.sort}
         />
+        {withSymptom && (
+          <Field
+            className="adm-symptom"
+            label={t('admin.prices.symptom')}
+            hint={t('admin.prices.symptomHint')}
+            value={values.symptom}
+            maxLength={SYMPTOM_MAX}
+            autoComplete="off"
+            onChange={(e) => change({ symptom: e.target.value })}
+            error={errors.symptom}
+          />
+        )}
       </div>
       {withAliases && (
         <TextArea

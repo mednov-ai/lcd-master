@@ -5,6 +5,7 @@ import { ANCHORS } from './contacts';
 const SECTIONS = [
   { id: ANCHORS.prices, label: 'site.nav.prices' },
   { id: ANCHORS.reviews, label: 'site.nav.reviews' },
+  { id: ANCHORS.visit, label: 'site.nav.workshop' },
   { id: ANCHORS.addresses, label: 'site.nav.addresses' },
 ] as const;
 

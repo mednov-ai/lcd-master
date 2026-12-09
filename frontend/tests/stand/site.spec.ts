@@ -5,6 +5,9 @@ import ru from '../../src/i18n/ru.json' with { type: 'json' };
 const site = ru.site;
 // "aifon 13": iPhone 13 typed in Russian.
 const IPHONE_13_RU = '\u0430\u0439\u0444\u043E\u043D 13';
+// "Broken screen" and "Display replacement": the first symptom and its service (changelog 015).
+const BROKEN_SCREEN = '\u0420\u0430\u0437\u0431\u0438\u0442 \u044d\u043a\u0440\u0430\u043d';
+const DISPLAY = '\u0417\u0430\u043c\u0435\u043d\u0430 \u0434\u0438\u0441\u043f\u043b\u0435\u044f';
 
 interface Catalog {
   models: { slug: string; name: string }[];
@@ -33,12 +36,16 @@ function ownErrors(page: Page): string[] {
 test('a popular model opens real prices with one tap', async ({ page }) => {
   const errors = ownErrors(page);
   await page.goto('./');
+  // No prices on the first screen: they are folded into a bar until a model is chosen.
+  await expect(page.locator('.prices')).toHaveAttribute('data-open', 'false');
+  await expect(page.locator('.svc')).toHaveCount(0);
   const data = await catalog(page);
   const first = data.models.find((m) => m.slug === data.favorites[0]);
   expect(first).toBeDefined();
   await page.getByRole('button', { name: first!.name, exact: true }).click();
   await expect(page.getByRole('heading', { name: first!.name, exact: true })).toBeVisible();
-  await expect(page.getByRole('checkbox').first()).toBeVisible();
+  await expect(page.locator('.prices')).toHaveAttribute('data-open', 'true');
+  await expect(page.locator('.svc').first()).toBeInViewport();
   await expect(page).toHaveURL(new RegExp(`[?&]model=${first!.slug}$`));
   expect(errors).toEqual([]);
 });
@@ -56,6 +63,28 @@ test('Russian words find the model and Enter opens its prices', async ({ page })
   await expect(page.getByRole('option').first()).toContainText('iPhone 13');
   await field.press('Enter');
   await expect(page.getByRole('heading', { name: /^iPhone 13/ })).toBeVisible();
+});
+
+test('iPhone 11: six repairs on view, "Broken screen" ticks the display replacement', async ({ page }) => {
+  await page.goto('./?model=apple-iphone-11');
+  await expect(page.locator('.panel__main > .panel__list .svc')).toHaveCount(6);
+  await expect(page.locator('details.more summary')).toBeVisible();
+  await page.getByRole('button', { name: BROKEN_SCREEN }).click();
+  await expect(page.getByRole('checkbox', { name: new RegExp(`^${DISPLAY},`) })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(page.locator('.total')).toBeVisible();
+});
+
+test('the price reminder comes up below the first screen and leads back to the search', async ({ page }) => {
+  await page.goto('./');
+  const nudge = page.getByRole('region', { name: site.nudge.label });
+  await expect(nudge).not.toHaveClass(/is-shown/);
+  await page.locator('#visit').scrollIntoViewIfNeeded();
+  await expect(nudge).toHaveClass(/is-shown/);
+  await nudge.getByRole('button').click();
+  await expect(page.getByRole('combobox', { name: site.search.label })).toBeFocused();
 });
 
 test('both points and the reviews from Yandex Maps are on the page', async ({ page }) => {

@@ -67,6 +67,7 @@ class PublicCatalogService(
                 priceRub = p?.priceRub,
                 fromPrice = p?.fromPrice ?: false,
                 durationMinutes = p?.durationMinutes,
+                symptom = s.symptom,
             )
         }
         return rows

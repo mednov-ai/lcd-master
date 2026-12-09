@@ -1,0 +1,426 @@
+/* Price block under the first screen: a bar until a model is chosen, then the panel opens. */
+.prices {
+  padding-top: 40px;
+  scroll-margin-top: 72px;
+}
+
+.prices__bar {
+  --cut: 14px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  min-height: 72px;
+  padding: 0 24px;
+  text-align: left;
+  background: var(--w);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.prices__bar:hover {
+  box-shadow: inset 0 0 0 1.5px var(--accent-2);
+}
+
+.prices__bar-title {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.prices__bar-text {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.prices__bar-go {
+  margin-left: auto;
+  color: var(--accent-main);
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* Opens without measuring: grid rows go from 0fr to 1fr. */
+.prices__body {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.prices[data-open='true'] .prices__body {
+  grid-template-rows: 1fr;
+}
+
+.prices__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The panel is the one card of the page: it holds the choice. */
+.panel {
+  --cut: 18px;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 56px;
+  margin-bottom: 8px;
+  padding: 40px;
+  background: var(--w);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.panel--state {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 12px;
+  min-height: 240px;
+  place-content: center;
+  color: var(--muted);
+}
+
+.panel__side,
+.panel__main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel__head {
+  display: grid;
+  gap: 4px;
+}
+
+.panel__eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent-main);
+}
+
+.panel__model {
+  position: relative;
+  padding-bottom: 8px;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.panel__head small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.panel__change {
+  align-self: flex-start;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--accent-main);
+}
+
+.panel__notes {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.panel__note,
+.panel__where {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.panel__where a {
+  color: var(--accent-main);
+}
+
+/* "What happened?" */
+.symptoms__ask {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.symptoms__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.symptoms__list button {
+  --cut: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--soft);
+}
+
+.symptoms__list button:hover {
+  background: var(--line);
+}
+
+.symptoms__list button.is-on {
+  background: var(--select);
+  color: #fff;
+}
+
+/* Rows */
+.panel__list {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.svc {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 0 12px;
+  align-items: center;
+  min-height: 54px;
+  padding: 6px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.svc__chk {
+  grid-row: span 2;
+  width: 18px;
+  height: 18px;
+  box-shadow: inset 0 0 0 1.5px #b9c1cc;
+}
+
+.svc.is-on .svc__chk {
+  background: var(--select);
+  box-shadow: none;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.svc b {
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.svc small {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.svc__price {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  font-weight: 600;
+  font-size: 17px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.svc--ask .svc__price {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.svc__price--free,
+.svc.is-on .svc__price {
+  color: var(--accent-main);
+}
+
+/* "All repairs: N more" */
+.more__sum {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.more__sum::-webkit-details-marker {
+  display: none;
+}
+
+.more__sum::after {
+  content: '\00a0\2193';
+  color: var(--accent-main);
+}
+
+.more[open] > .more__sum::after {
+  content: '\00a0\2191';
+}
+
+.panel__list--more {
+  border-top: 0;
+}
+
+.total {
+  --cut: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--accent-2);
+  color: #fff;
+}
+
+.total span {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.total b {
+  font-size: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.panel__act {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+  width: min(100%, 460px);
+  margin-left: auto;
+}
+
+/* Motion in answer to a choice: the panel opens, its rows come up one after another (AGENTS.md "Motion"). */
+@media (prefers-reduced-motion: no-preference) {
+  .prices__body {
+    transition: grid-template-rows 0.45s var(--ease-out);
+  }
+
+  .panel__head {
+    animation: rise 0.28s ease-out both;
+  }
+
+  .panel__model::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 64px;
+    height: 4px;
+    background: var(--red);
+    clip-path: polygon(2px 0, 100% 0, calc(100% - 2px) 100%, 0 100%);
+    transform-origin: left;
+    animation: bar 0.4s 0.12s var(--ease-out) both;
+  }
+
+  .svc {
+    animation: rise 0.3s calc(0.06s + var(--i, 0) * 0.045s) ease-out both;
+  }
+
+  .svc.is-on .svc__chk {
+    animation: tick 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .total {
+    animation: rise 0.22s ease-out;
+  }
+
+  .symptoms__list button {
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+
+  @media (hover: hover) {
+    /* Service rows: a pale band runs under the row, the box turns burgundy and leans. */
+    .svc {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .svc::before {
+      content: '';
+      position: absolute;
+      inset: 0 -12px;
+      z-index: -1;
+      background: var(--soft);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--t-mid) var(--ease);
+    }
+
+    .svc:hover::before {
+      transform: scaleX(1);
+    }
+
+    .svc__chk {
+      transition: transform var(--t-fast) var(--ease);
+    }
+
+    .svc:hover .svc__chk {
+      box-shadow: inset 0 0 0 1.5px var(--red);
+      transform: rotate(-8deg) scale(1.08);
+    }
+
+    .svc__price {
+      transition: transform var(--t-fast) var(--ease);
+    }
+
+    .svc:hover .svc__price {
+      transform: translateX(-4px);
+    }
+  }
+}
+
+@keyframes bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes tick {
+  from {
+    transform: scale(0.2);
+  }
+}
+
+@media (max-width: 900px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 28px 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .prices {
+    padding-top: 24px;
+    scroll-margin-top: 60px;
+  }
+
+  .prices__bar {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 16px 18px;
+  }
+
+  .prices__bar-go {
+    margin-left: 0;
+  }
+
+  .panel {
+    margin-inline: -4px;
+    padding: 24px 18px;
+  }
+
+  .panel__model {
+    font-size: 32px;
+  }
+
+  /* The bottom bar holds "Call / Book" on a phone. */
+  .panel__act {
+    display: none;
+  }
+}
