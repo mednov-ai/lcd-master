@@ -101,7 +101,14 @@ test.describe('prices of a model', () => {
           name: 'Redmi Note 13',
           brand: 'Xiaomi',
           services: [
-            { serviceId: 'a', name: 'A', priceRub: 900, fromPrice: false, durationMinutes: null, symptom: null },
+            {
+              serviceId: 'a',
+              name: 'A',
+              priceRub: 900,
+              fromPrice: false,
+              durationMinutes: null,
+              symptom: null,
+            },
           ],
         },
       }),
@@ -114,7 +121,9 @@ test.describe('prices of a model', () => {
 });
 
 test.describe('price reminder', () => {
-  test('hidden on the first screen, shown at the reviews; a press goes back to the search', async ({ page }) => {
+  test('hidden on the first screen, shown at the reviews; a press goes back to the search', async ({
+    page,
+  }) => {
     await stubSite(page);
     await page.goto('./');
     await expect(nudge(page)).not.toHaveClass(/is-shown/);
@@ -155,17 +164,26 @@ test.describe('price reminder', () => {
 });
 
 test.describe('points', () => {
-  test('both points, the kiosk photo, the master stub and the way to the map', async ({ page }) => {
+  test('both points, the workshop and kiosk photos whole, and the way to the map', async ({ page }) => {
     await stubSite(page);
     await page.goto('./');
     const visit = page.locator('#visit');
     await visit.scrollIntoViewIfNeeded();
     await expect(visit.getByRole('heading', { level: 2 })).toContainText(site.visit.titleA);
-    for (const point of Object.values(site.points)) await expect(visit.getByText(point.title)).toBeVisible();
-    const kiosk = visit.getByRole('img', { name: site.visit.kioskAlt });
-    await expect(kiosk).toHaveAttribute('loading', 'lazy');
-    await expect.poll(() => kiosk.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    await expect(visit.getByText(site.visit.masterTodo)).toBeVisible();
+    for (const point of Object.values(site.points))
+      await expect(visit.getByText(point.title, { exact: true })).toBeVisible();
+    for (const name of [site.visit.workshopAlt, site.visit.kioskAlt]) {
+      const photo = visit.getByRole('img', { name });
+      await photo.scrollIntoViewIfNeeded();
+      await expect(photo).toHaveAttribute('loading', 'lazy');
+      await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+      // Shown whole: the frame keeps the photo's own proportions, nothing is cut off.
+      const ratios = await photo.evaluate((img: HTMLImageElement) => [
+        img.clientWidth / img.clientHeight,
+        img.naturalWidth / img.naturalHeight,
+      ]);
+      expect(Math.abs(ratios[0] - ratios[1])).toBeLessThan(0.02);
+    }
     await visit.getByRole('link', { name: site.visit.route }).click();
     await expect(page.locator('#where')).toBeInViewport();
   });

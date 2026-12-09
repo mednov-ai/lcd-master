@@ -1,9 +1,10 @@
 import { t } from '../i18n';
 import { ANCHORS, POINTS } from './contacts';
 import kiosk from './img/kiosk-900.webp';
+import workshop from './img/workshop-1100.webp';
 import { pointText } from './RepairPoint';
 
-/** Both points on steel: devices are taken in at both, repaired at 18; the kiosk photo and the master stub. */
+/** Both points on steel: devices are taken in at both, repaired at 18; the workshop and the kiosk shown whole. */
 export function PointsBlock() {
   return (
     <section className="visit" id={ANCHORS.visit}>
@@ -29,15 +30,16 @@ export function PointsBlock() {
             {t('site.visit.route')}
           </a>
         </div>
-        <figure className="photo photo--tall photo--img">
-          <img src={kiosk} alt={t('site.visit.kioskAlt')} loading="lazy" width={900} height={506} />
-          <figcaption>{t('site.visit.kioskCaption')}</figcaption>
-        </figure>
-        {/* An honest stub until the client sends a photo of a master at work (AGENTS.md). */}
-        <figure className="photo photo--stub">
-          <span>{t('site.visit.master')}</span>
-          <figcaption>{t('site.visit.masterTodo')}</figcaption>
-        </figure>
+        <div className="visit__photos">
+          <figure className="photo">
+            <img src={workshop} alt={t('site.visit.workshopAlt')} loading="lazy" width={1100} height={459} />
+            <figcaption>{t('site.visit.workshopCaption')}</figcaption>
+          </figure>
+          <figure className="photo">
+            <img src={kiosk} alt={t('site.visit.kioskAlt')} loading="lazy" width={900} height={507} />
+            <figcaption>{t('site.visit.kioskCaption')}</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   );
