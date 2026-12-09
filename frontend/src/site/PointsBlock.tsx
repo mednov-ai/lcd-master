@@ -32,7 +32,7 @@ export function PointsBlock() {
         </div>
         <div className="visit__photos">
           <figure className="photo">
-            <img src={workshop} alt={t('site.visit.workshopAlt')} loading="lazy" width={1100} height={459} />
+            <img src={workshop} alt={t('site.visit.workshopAlt')} loading="lazy" width={1100} height={619} />
             <figcaption>{t('site.visit.workshopCaption')}</figcaption>
           </figure>
           <figure className="photo">
