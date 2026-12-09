@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { VisibleGroup } from './gridFilter';
 import { GridTable } from './GridTable';
 import { nextSpot } from './gridKeys';
 import type { PriceGridGroup } from './gridModel';
@@ -23,10 +24,12 @@ const group: PriceGridGroup = {
   })),
 };
 
-function table() {
+const whole: VisibleGroup = { group, models: group.models, cols: [0, 1] };
+
+function table(shown: VisibleGroup = whole) {
   render(
     <MemoryRouter>
-      <GridTable group={group} drafts={new Map()} canEdit titled={false} onEdit={() => {}} />
+      <GridTable shown={shown} drafts={new Map()} canEdit titled={false} onEdit={() => {}} />
     </MemoryRouter>,
   );
 }
@@ -69,10 +72,22 @@ describe('price grid keyboard', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('B, Screen'));
   });
 
+  it('moves only over the cells the filter left', async () => {
+    const user = userEvent.setup();
+    table({ group, models: group.models, cols: [1] });
+    expect(screen.queryByLabelText('A, Screen')).toBeNull();
+    const a2 = screen.getByLabelText('A, Battery');
+    await user.click(a2);
+    await user.keyboard('{ArrowLeft}');
+    expect(document.activeElement).toBe(a2);
+    await user.keyboard('{Enter}');
+    expect(document.activeElement).toBe(screen.getByLabelText('B, Battery'));
+  });
+
   it('shows plain prices without inputs to a seller', () => {
     render(
       <MemoryRouter>
-        <GridTable group={group} drafts={new Map()} canEdit={false} titled={false} onEdit={() => {}} />
+        <GridTable shown={whole} drafts={new Map()} canEdit={false} titled={false} onEdit={() => {}} />
       </MemoryRouter>,
     );
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);

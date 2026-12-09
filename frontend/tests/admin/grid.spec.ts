@@ -21,12 +21,12 @@ interface Brand {
 const brands: string[] = [];
 
 /** A brand of its own with two models, so tests never touch the seeded catalog. */
-async function brandWithModels(api: APIRequestContext): Promise<Brand> {
+async function brandWithModels(api: APIRequestContext, names = ['Phone-a', 'Phone-b']): Promise<Brand> {
   const name = unique('Brand');
   const brand = await call<{ id: string }>(api, 'POST', 'api/v1/admin/brands', { name });
   brands.push(brand.id);
   const models: Model[] = [];
-  for (const [i, model] of ['Phone-a', 'Phone-b'].entries()) {
+  for (const [i, model] of names.entries()) {
     const body = { brandId: brand.id, name: unique(model), sort: i };
     const created = await call<{ id: string; slug: string }>(api, 'POST', 'api/v1/admin/models', body);
     models.push({ id: created.id, slug: created.slug, name: body.name });
@@ -61,14 +61,22 @@ async function signedApi(baseURL: string, account: { username: string; password:
   return api;
 }
 
-async function firstService(api: APIRequestContext, brandId: string): Promise<string> {
+async function services(api: APIRequestContext, brandId: string): Promise<string[]> {
   const grid = await call<{ groups: { services: { name: string }[] }[] }>(
     api,
     'GET',
     `api/v1/admin/brands/${brandId}/prices`,
   );
-  return grid.groups[0].services[1].name;
+  return grid.groups[0].services.map((s) => s.name);
 }
+
+async function firstService(api: APIRequestContext, brandId: string): Promise<string> {
+  return (await services(api, brandId))[1];
+}
+
+const f = p.grid.filter;
+const shownText = (shown: number, total: number) =>
+  (total === 1 ? f.shown.one : f.shown.many).replace('{shown}', String(shown)).replace('{n}', String(total));
 
 test.describe('brand price grid', () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 800, 'the phone layout is checked by the seller test');
@@ -140,6 +148,54 @@ test.describe('brand price grid', () => {
     await api.dispose();
   });
 
+  test('the filters narrow the rows and columns, and input in hidden rows is still saved', async ({
+    page,
+    baseURL,
+  }) => {
+    const boss = await employee(baseURL!, ['ADMIN']);
+    const api = await signedApi(baseURL!, boss);
+    const brand = await brandWithModels(api, ['Phone-13', 'Phone-13 Pro', 'Phone-14']);
+    const [first, second] = await services(api, brand.id);
+    const [m13, m13pro, m14] = brand.models;
+    await openAs(page, boss, `admin/prices?brand=${brand.id}`);
+
+    await page.getByLabel(`${m13.name}, ${first}`).fill('3000');
+    const search = page.getByRole('searchbox', { name: f.search });
+    await search.fill(m13pro.name.toUpperCase());
+    await expect(page.getByLabel(`${m13pro.name}, ${first}`)).toBeVisible();
+    await expect(page.getByLabel(`${m13.name}, ${first}`)).toHaveCount(0);
+    await expect(page.getByText(shownText(1, 3))).toBeVisible();
+
+    await search.fill('');
+    await page.getByLabel(f.service, { exact: true }).selectOption(second);
+    await expect(page.getByLabel(`${m14.name}, ${second}`)).toBeVisible();
+    await expect(page.getByLabel(`${m14.name}, ${first}`)).toHaveCount(0);
+    // Enter goes down over the rows left, arrows over the one column left.
+    await page.getByLabel(`${m13.name}, ${second}`).press('Enter');
+    await expect(page.getByLabel(`${m13pro.name}, ${second}`)).toBeFocused();
+
+    await page.getByLabel(`${m14.name}, ${second}`).fill('1500');
+    await page.getByRole('checkbox', { name: f.noPrice }).check();
+    await expect(page.getByLabel(`${m14.name}, ${second}`)).toHaveCount(0);
+    await page.getByRole('checkbox', { name: f.noPrice }).uncheck();
+    await page.getByRole('checkbox', { name: f.changed }).check();
+    await page.getByLabel(f.service, { exact: true }).selectOption('');
+    await expect(page.getByLabel(`${m13pro.name}, ${first}`)).toHaveCount(0);
+    await expect(page.getByLabel(`${m14.name}, ${second}`)).toHaveValue('1500');
+
+    await page.getByRole('checkbox', { name: f.changed }).uncheck();
+    await search.fill('nokia');
+    await expect(page.getByText(f.nothing)).toBeVisible();
+    // Both prices are saved, though neither row is on screen.
+    await expect(page.getByText(ru.admin.prices.grid.changed.few.replace('{n}', '2'))).toBeVisible();
+    await page.getByRole('button', { name: p.saveAll }).click();
+    await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
+    await page.getByRole('button', { name: f.reset }).click();
+    await expect(page.getByLabel(`${m13.name}, ${first}`)).toHaveValue('3000');
+    await expect(page.getByLabel(`${m14.name}, ${second}`)).toHaveValue('1500');
+    await api.dispose();
+  });
+
   test('a model has a plain "Prices" button on the models view', async ({ page, baseURL }) => {
     const boss = await employee(baseURL!, ['ADMIN']);
     const api = await signedApi(baseURL!, boss);
@@ -149,6 +205,64 @@ test.describe('brand price grid', () => {
     await expect(page.getByRole('heading', { name: `${brand.name} ${brand.models[0].name}` })).toBeVisible();
     await api.dispose();
   });
+});
+
+test('the service names stay under the admin header while the page scrolls down the grid', async ({
+  page,
+  baseURL,
+}) => {
+  const boss = await employee(baseURL!, ['ADMIN']);
+  const api = await signedApi(baseURL!, boss);
+  const names = Array.from({ length: 30 }, (_, i) => `Phone-${i}`);
+  const brand = await brandWithModels(api, names);
+  await openAs(page, boss, `admin/prices?brand=${brand.id}`);
+  const head = page.locator('.adm-grid__table thead th').nth(1);
+  const menu = page.locator('.adm-hd');
+  const middle = page.getByRole('link', { name: brand.models[20].name });
+  // The page itself scrolls, whatever the pointer is over: the names follow it down.
+  await middle.evaluate((link) => {
+    const top = document.querySelector('.adm-hd')!.getBoundingClientRect().bottom;
+    window.scrollBy(0, link.getBoundingClientRect().top - top - 200);
+  });
+  await expect(async () => {
+    const headBox = (await head.boundingBox())!;
+    const menuBox = (await menu.boundingBox())!;
+    expect(Math.abs(headBox.y - (menuBox.y + menuBox.height))).toBeLessThanOrEqual(2);
+  }).toPass();
+  await expect(head).toBeInViewport();
+  await expect(middle).toBeInViewport();
+  await expect(page.getByRole('button', { name: p.saveAll })).toBeInViewport();
+  // Past the table the names leave with it.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const table = (await page.locator('.adm-grid__table').boundingBox())!;
+  const headBox = (await head.boundingBox())!;
+  expect(headBox.y + headBox.height).toBeLessThanOrEqual(table.y + table.height);
+  await api.dispose();
+});
+
+test('on a phone the search is in view and the other filters open under "Filters"', async ({
+  page,
+  baseURL,
+  viewport,
+}) => {
+  test.skip((viewport?.width ?? 0) > 640, 'the button is for a phone only');
+  const boss = await employee(baseURL!, ['ADMIN']);
+  const api = await signedApi(baseURL!, boss);
+  const brand = await brandWithModels(api);
+  const [, second] = await services(api, brand.id);
+  await openAs(page, boss, `admin/prices?brand=${brand.id}`);
+  await expect(page.getByRole('searchbox', { name: f.search })).toBeVisible();
+  const service = page.getByLabel(f.service, { exact: true });
+  await expect(service).toBeHidden();
+  await page.getByRole('button', { name: f.more, exact: true }).click();
+  await service.selectOption(second);
+  await page.getByRole('checkbox', { name: f.noPrice }).check();
+  await expect(page.getByRole('button', { name: f.moreCount.replace('{n}', '2') })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await expect(page.getByLabel(`${brand.models[0].name}, ${second}`)).toBeVisible();
+  await api.dispose();
 });
 
 test('a seller sees the brand grid without inputs, and it fits the screen', async ({ page, baseURL }) => {

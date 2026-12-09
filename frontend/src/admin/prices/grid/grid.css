@@ -11,10 +11,77 @@
   min-width: 0;
 }
 
-/* The table scrolls sideways inside its block; the page itself never does. */
+/*
+ * The table scrolls sideways inside its block, the page scrolls it down: the model column sticks to the
+ * block (left: 0), the service names follow the window under the admin header (--head-shift, gridScroll.ts).
+ */
 .adm-grid__scroll {
   overflow-x: auto;
   border: 1px solid var(--line);
+}
+
+/* A shadow at the right edge while more columns hide to the right. */
+.adm-grid__frame {
+  position: relative;
+  min-width: 0;
+}
+
+.adm-grid__frame::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 28px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--ink) 14%, transparent));
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.adm-grid__frame.has-more::after {
+  opacity: 1;
+}
+
+/* The input hint takes one line until it is opened. */
+.adm-grid__hint summary {
+  width: fit-content;
+  min-height: 32px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.adm-grid__hint p {
+  margin-top: var(--gap-1);
+}
+
+/* Filters over the grid: search, one service, empty and changed prices (specs/catalog-admin). */
+.adm-grid__filters {
+  display: grid;
+  gap: var(--gap-1);
+}
+
+.adm-grid__filters .adm-select {
+  width: 100%;
+}
+
+.adm-grid__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-2);
+}
+
+/* The "Filters" button is for a phone only: on a wide screen everything is in one row. */
+.adm-grid__toggle {
+  display: none;
+}
+
+.adm-grid__found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-1) var(--gap-2);
 }
 
 .adm-grid__table {
@@ -33,7 +100,8 @@
 .adm-grid__table thead th {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
+  transform: translateY(var(--head-shift, 0px));
   padding: 8px 10px;
   min-width: 96px;
   max-width: 140px;
@@ -50,7 +118,7 @@
 .adm-grid__table .adm-grid__model {
   position: sticky;
   left: 0;
-  z-index: 2;
+  z-index: 1;
   min-width: 150px;
   max-width: 220px;
   padding: 0 12px;
@@ -135,6 +203,22 @@
 }
 
 @media (max-width: 640px) {
+  .adm-grid__toggle {
+    display: inline-flex;
+  }
+
+  .adm-grid__filters:not(.is-open) .adm-grid__more {
+    display: none;
+  }
+
+  .adm-grid__checks .adm-check {
+    flex: 1 1 0;
+  }
+
+  .adm-grid__checks .adm-check input {
+    flex: none;
+  }
+
   .adm-grid__table .adm-grid__model {
     min-width: 112px;
     max-width: 132px;

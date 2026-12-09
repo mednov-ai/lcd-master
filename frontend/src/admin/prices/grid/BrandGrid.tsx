@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FocusEvent, type FormEvent } from 'react';
 import { useBlocker } from 'react-router';
 import { api, unwrap } from '../../../api/client';
 import { useQuery, useSubmit } from '../../../api/hooks';
@@ -8,6 +8,8 @@ import { Button } from '../../../ui/Button';
 import { LcdLoader } from '../../../ui/LcdLogo';
 import { useToast } from '../../../ui/Toast';
 import { useCanEdit } from '../common';
+import { GridFilters } from './GridFilters';
+import { filterGrid, modelCount, NO_FILTER, serviceChoices, type GridFilter } from './gridFilter';
 import { GridTable } from './GridTable';
 import {
   badCells,
@@ -95,6 +97,23 @@ function SaveBar({ grid, drafts, busy, stale, onRefresh }: BarProps) {
   );
 }
 
+/** The model of the price cell [node] is, if it is one. */
+function modelOf(node: EventTarget | null): string | null {
+  if (!(node instanceof HTMLInputElement)) return null;
+  return node.dataset.model ?? null;
+}
+
+/**
+ * The model whose cell has the focus: the filter keeps it on screen while the price in it is typed.
+ * On leaving a cell the next focused element is already known, so the row never blinks out between cells.
+ */
+function useFocusedModel() {
+  const [focused, setFocused] = useState<string | null>(null);
+  const onFocus = (event: FocusEvent) => setFocused(modelOf(event.target));
+  const onBlur = (event: FocusEvent) => setFocused(modelOf(event.relatedTarget));
+  return { focused, onFocus, onBlur };
+}
+
 function serviceName(grid: BrandPriceGrid, cell: GridCell): string {
   for (const group of grid.groups) {
     const found = group.services.find((service) => service.id === cell.serviceId);
@@ -116,6 +135,8 @@ export function BrandGrid({ brandId }: { brandId: string }) {
   if (query.data && query.data !== state.seen) {
     setState({ seen: query.data, base: query.data, drafts: keepDrafts(query.data, state.drafts) });
   }
+  const [filter, setFilter] = useState<GridFilter>(NO_FILTER);
+  const focus = useFocusedModel();
   const grid = state.base;
   const dirty = grid !== undefined && changedCount(grid, state.drafts) > 0;
   useLeaveGuard(dirty && !submit.busy);
@@ -143,13 +164,28 @@ export function BrandGrid({ brandId }: { brandId: string }) {
 
   if (!grid) return query.showLoader ? <LcdLoader /> : null;
   if (grid.groups.length === 0) return <p className="muted">{t('admin.prices.noModels')}</p>;
+  const shown = filterGrid(grid, state.drafts, filter, focus.focused);
   return (
-    <form className="adm-grid-form" onSubmit={save}>
-      {canEdit && <p className="muted adm-small">{t('admin.prices.grid.hint')}</p>}
-      {grid.groups.map((group) => (
+    <form className="adm-grid-form" onSubmit={save} onFocus={focus.onFocus} onBlur={focus.onBlur}>
+      {canEdit && (
+        <details className="adm-grid__hint muted adm-small">
+          <summary>{t('admin.prices.grid.hintTitle')}</summary>
+          <p>{t('admin.prices.grid.hint')}</p>
+        </details>
+      )}
+      <GridFilters
+        filter={filter}
+        services={serviceChoices(grid)}
+        shown={modelCount(shown)}
+        total={modelCount(grid.groups)}
+        canEdit={canEdit}
+        onChange={setFilter}
+      />
+      {shown.length === 0 && <p className="muted">{t('admin.prices.grid.filter.nothing')}</p>}
+      {shown.map((part) => (
         <GridTable
-          key={group.deviceType}
-          group={group}
+          key={part.group.deviceType}
+          shown={part}
           drafts={state.drafts}
           canEdit={canEdit}
           titled={grid.groups.length > 1}
