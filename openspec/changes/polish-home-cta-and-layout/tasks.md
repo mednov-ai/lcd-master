@@ -16,6 +16,6 @@
 ## 4. Проверка и выкладка
 
 - [x] 4.1 `npm run build` (ESLint, типы) и `npx playwright test` в `frontend/` проходят
-- [ ] 4.2 Выложить на стенд `deploy/publish.sh` (перед выкладкой — `pg_dump`, как в скрипте); `npx playwright test -c playwright.stand.config.ts` проходит
-- [ ] 4.3 Снимки стенда на 1440 и 375 px: шапка, первый экран, панель цен, отзывы, карта
-- [ ] 4.4 Отчёт `deploy/reports/2026-12-10-polish-home-cta-and-layout.md` и строка состояния стенда в `AGENTS.md` (новый релиз)
+- [x] 4.2 Выложить на стенд `deploy/publish.sh` (перед выкладкой — `pg_dump`, как в скрипте); `npx playwright test -c playwright.stand.config.ts` проходит
+- [x] 4.3 Снимки стенда на 1440 и 375 px: шапка, первый экран, панель цен, отзывы, карта
+- [x] 4.4 Отчёт `deploy/reports/2026-12-10-polish-home-cta-and-layout.md` и строка состояния стенда в `AGENTS.md` (новый релиз)
