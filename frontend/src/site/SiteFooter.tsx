@@ -47,7 +47,7 @@ export function Dock({ nudge }: Pick<BookLinkProps, 'nudge'>) {
       <a className="btn btn--dark cut" href={`tel:${MAIN_PHONE}`}>
         {t('site.search.call')}
       </a>
-      <BookLink nudge={nudge} text={t('site.bookDiscount')} />
+      <BookLink nudge={nudge} text={t('site.book')} />
     </div>
   );
 }

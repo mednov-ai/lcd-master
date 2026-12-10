@@ -33,7 +33,7 @@ export function SiteHeader() {
             {formatPhone(MAIN_PHONE)}
           </a>
           <a className="btn cut site-hd__book" href={`#${ANCHORS.book}`}>
-            {t('site.bookDiscount')}
+            {t('site.book')}
           </a>
         </div>
       </div>

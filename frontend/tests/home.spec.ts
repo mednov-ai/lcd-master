@@ -67,7 +67,10 @@ test.describe('price finder', () => {
     await search(page).fill(XIAOMI_REDMI_START_RU);
     const option = page.getByRole('option', { name: /Redmi Note 13/ });
     // The part of the name that is not marked is dark on the white list, not white like the first screen.
-    const color = await option.locator('span').first().evaluate((el) => getComputedStyle(el).color);
+    const color = await option
+      .locator('span')
+      .first()
+      .evaluate((el) => getComputedStyle(el).color);
     expect(color).not.toBe('rgb(255, 255, 255)');
     await option.click();
     await expect(page.getByRole('heading', { name: 'Redmi Note 13' })).toBeVisible();
@@ -173,10 +176,47 @@ test.describe('phone screen', () => {
     }
     const dock = page.getByRole('group', { name: site.dock.label });
     await expect(dock.getByRole('link', { name: site.search.call })).toBeInViewport();
-    await expect(dock.getByRole('link', { name: site.bookDiscount })).toBeInViewport();
+    await expect(dock.getByRole('link', { name: site.book })).toBeInViewport();
+
+    // The line above the title stands below the header, not under it.
+    const header = await page.locator('.site-hd').boundingBox();
+    const eyebrow = await page.getByText(site.top.eyebrow).boundingBox();
+    expect(eyebrow?.y ?? 0).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0) + 16);
 
     await page.getByRole('button', { name: 'Galaxy A55' }).click();
     await expect(page.getByRole('heading', { name: 'Galaxy A55' })).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+});
+
+test.describe('first screen and booking buttons', () => {
+  test('the rating stands apart from the facts', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('./');
+    const rating = page.locator('.top__rating');
+    await expect(rating).toBeVisible();
+    const gap = await rating.evaluate((el) => {
+      const facts = el.nextSibling;
+      if (!facts) return null;
+      const range = document.createRange();
+      range.setStart(facts, 0);
+      range.setEnd(facts, 1);
+      const first = range.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      // On another line the facts start below the rating; on the same line there is a gap.
+      return first.top >= box.bottom - 2 ? Infinity : first.left - box.right;
+    });
+    expect(gap).not.toBeNull();
+    expect(gap ?? 0).toBeGreaterThanOrEqual(8);
+  });
+
+  test('the book buttons carry no discount, the form title does', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('./');
+    const book = page.getByRole('link', { name: site.book, exact: true }).filter({ visible: true }).first();
+    await expect(book).toBeVisible();
+    await expect(page.getByRole('link', { name: /10%/ })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: site.form.title })).toBeVisible();
+    expect(site.form.title).toContain('10%');
   });
 });

@@ -39,7 +39,7 @@
       "workshop": "Мастерская",
       "addresses": "Адреса"
     },
-    "bookDiscount": "Записаться −10%",
+    "book": "Записаться",
     "search": {
       "label": "Модель устройства",
       "placeholder": "Ваша модель: айфон 13, galaxy a55…",

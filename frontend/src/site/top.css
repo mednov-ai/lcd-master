@@ -55,7 +55,12 @@ body:has(main.home) {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(var(--shade), 0.92) 0%, rgba(var(--shade), 0.8) 55%, rgba(var(--shade), 0.3) 100%),
+    linear-gradient(
+      90deg,
+      rgba(var(--shade), 0.92) 0%,
+      rgba(var(--shade), 0.8) 55%,
+      rgba(var(--shade), 0.3) 100%
+    ),
     linear-gradient(180deg, rgba(var(--shade), 0) 40%, rgba(var(--shade), 0.85) 100%),
     url('./img/studio-1672.webp') center 45% / cover no-repeat,
     var(--steel-d);
@@ -320,13 +325,26 @@ body:has(main.home) {
 
   .top__photo {
     background-image:
-      linear-gradient(90deg, rgba(var(--shade), 0.92) 0%, rgba(var(--shade), 0.8) 60%, rgba(var(--shade), 0.6) 100%),
+      linear-gradient(
+        90deg,
+        rgba(var(--shade), 0.92) 0%,
+        rgba(var(--shade), 0.8) 60%,
+        rgba(var(--shade), 0.6) 100%
+      ),
       linear-gradient(180deg, rgba(var(--shade), 0) 30%, rgba(var(--shade), 0.88) 100%),
       url('./img/studio-900.webp');
   }
 
-  .top__in {
-    padding: 72px 0 32px;
+  /* Two classes: the phone rule of .wrap comes later in the bundle and would reset the top and bottom padding. */
+  .top .top__in {
+    padding-top: 28px;
+    padding-bottom: 32px;
+  }
+
+  /* The rating stands on its own line above the facts. */
+  .top__rating {
+    display: block;
+    margin: 0 0 4px;
   }
 
   .top__title {
