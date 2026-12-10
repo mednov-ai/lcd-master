@@ -34,6 +34,8 @@ data class ModelPricesView(
     val slug: String,
     val name: String,
     val brand: String,
+    /** The site picks the repair photo by it. */
+    val deviceType: DeviceType,
     val services: List<PublicPrice>,
 )
 

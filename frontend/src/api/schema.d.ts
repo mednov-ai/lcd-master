@@ -1659,6 +1659,8 @@ export interface components {
             slug: string;
             name: string;
             brand: string;
+            /** @enum {string} */
+            deviceType: "PHONE" | "TABLET" | "LAPTOP" | "WATCH";
             services: components["schemas"]["PublicPrice"][];
         };
         PublicPrice: {

@@ -54,7 +54,16 @@ interface SuggestionsProps {
 }
 
 /** Models found for the typed text, or "not found" with "Call" and "Book". */
-function Suggestions({ listId, found, active, marks, brandName, onPick, onHover, onClose }: SuggestionsProps) {
+function Suggestions({
+  listId,
+  found,
+  active,
+  marks,
+  brandName,
+  onPick,
+  onHover,
+  onClose,
+}: SuggestionsProps) {
   return (
     // Pressing an option must not blur the field first, or the list closes before the click.
     <div className="search__list" onPointerDown={(e) => e.preventDefault()}>
@@ -161,15 +170,12 @@ function listKey(e: KeyboardEvent<HTMLInputElement>, list: ListState, act: ListA
   }
 }
 
-export function SearchBox({
-  catalog,
-  selectedName,
-  onPick,
-  onReset,
-  inputRef: input,
-}: SearchBoxProps) {
+export function SearchBox({ catalog, selectedName, onPick, onReset, inputRef: input }: SearchBoxProps) {
   const listId = useId();
-  const { text, setText, setOpen, active, setActive, found, listOpen } = useSearchState(selectedName, catalog);
+  const { text, setText, setOpen, active, setActive, found, listOpen } = useSearchState(
+    selectedName,
+    catalog,
+  );
   const brandName = useMemo(() => new Map(catalog.brands.map((b) => [b.id, b.name])), [catalog]);
   const marks = useMemo(() => marksOf(text, catalog), [text, catalog]);
 

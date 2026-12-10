@@ -340,6 +340,29 @@
   background: var(--red);
 }
 
+/* Equipment: one wide photo and one line under it, not a card. */
+/* Two classes: .wrap centres with its own margin and would reset the top one. */
+.gear.wrap {
+  margin-top: 112px;
+  margin-bottom: 0;
+}
+
+.gear img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+  object-position: center 35%;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}
+
+.gear figcaption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 /* Points: a steel block with the workshop at 18 and the kiosk at 4 s1. */
 .visit {
   margin-top: 112px;
@@ -388,7 +411,13 @@
 /* Photos are shown whole: the frame takes the photo's own proportions (width and height on the img), nothing is cropped. */
 .visit__photos {
   display: grid;
+  /* 4:3 next to 16:9: these shares make the two photos equally tall. */
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
   gap: 24px;
+}
+
+.photo--wide {
+  grid-column: 1 / -1;
 }
 
 .photo {
@@ -627,6 +656,21 @@
 
   .visit__text {
     padding-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .visit__photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The whole frame on a phone: a 21:9 band would be too low to read. */
+  .gear.wrap {
+    margin-top: 72px;
+  }
+
+  .gear img {
+    aspect-ratio: 4 / 3;
   }
 }
 

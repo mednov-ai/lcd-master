@@ -5202,6 +5202,15 @@
                     "brand": {
                         "type": "string"
                     },
+                    "deviceType": {
+                        "type": "string",
+                        "enum": [
+                            "PHONE",
+                            "TABLET",
+                            "LAPTOP",
+                            "WATCH"
+                        ]
+                    },
                     "services": {
                         "type": "array",
                         "items": {
@@ -5211,6 +5220,7 @@
                 },
                 "required": [
                     "brand",
+                    "deviceType",
                     "name",
                     "services",
                     "slug"

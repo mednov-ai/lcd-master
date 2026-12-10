@@ -92,7 +92,12 @@ function Brands({ models, brands, selectedSlug, onPick }: Omit<QuickPickProps, '
           </button>
         ))}
         {withModels.length > FIRST_BRANDS && (
-          <button type="button" className="brands__b brands__all" aria-expanded={all} onClick={() => setAll(!all)}>
+          <button
+            type="button"
+            className="brands__b brands__all"
+            aria-expanded={all}
+            onClick={() => setAll(!all)}
+          >
             {all ? t('site.quick.fewerBrands') : t('site.quick.allBrands')}
           </button>
         )}

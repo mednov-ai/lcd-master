@@ -56,7 +56,7 @@ class PublicCatalogService(
         val model = models.findBySlugAndVisibleTrueAndBrandVisibleTrue(slug)
             ?: notFound(Metadata.Errors.MODEL_NOT_FOUND)
         val rows = priceRows(model)
-        return ModelPricesView(model.slug, model.name, model.brand.name, rows)
+        return ModelPricesView(model.slug, model.name, model.brand.name, model.deviceType, rows)
     }
 
     private fun priceRows(model: DeviceModel): List<PublicPrice> {

@@ -62,7 +62,11 @@ describe('prices', () => {
   });
 
   it('takes symptoms in the order of services and skips services without one', () => {
-    const list = [service('water', null, false, 'W'), service('screen', 3000, true, 'S'), service('glass', 900)];
+    const list = [
+      service('water', null, false, 'W'),
+      service('screen', 3000, true, 'S'),
+      service('glass', 900),
+    ];
     expect(symptomsOf(list)).toEqual([
       { serviceId: 'water', text: 'W' },
       { serviceId: 'screen', text: 'S' },

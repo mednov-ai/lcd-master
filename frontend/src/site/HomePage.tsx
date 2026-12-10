@@ -4,6 +4,7 @@ import { api, unwrap } from '../api/client';
 import { useQuery } from '../api/hooks';
 import type { SearchModel } from '../search/search';
 import { BookingSection } from './BookingSection';
+import { GearStrip } from './GearStrip';
 import { HomeTop } from './HomeTop';
 import { MapBlock } from './MapBlock';
 import { PointsBlock } from './PointsBlock';
@@ -102,6 +103,7 @@ export function HomePage() {
         <div className="wrap">
           <Reviews data={reviews.data ?? undefined} />
         </div>
+        <GearStrip />
         <PointsBlock />
         <div className="wrap">
           <MapBlock apiKey={config.data?.yandexMapsKey} />

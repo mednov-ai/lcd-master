@@ -16,6 +16,7 @@ import ru.lcdmaster.catalog.dto.CatalogView
 import ru.lcdmaster.catalog.dto.ModelPricesView
 import ru.lcdmaster.catalog.controller.PublicCatalogController
 import ru.lcdmaster.catalog.dto.PublicPrice
+import ru.lcdmaster.common.entity.DeviceType
 import ru.lcdmaster.common.error.notFound
 import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.catalog.Metadata
@@ -33,12 +34,13 @@ class CatalogControllerTest(@Autowired val mvc: MockMvc) {
     @Test
     fun `prices return null for price on request`() {
         every { catalog.prices("apple-iphone-13") } returns ModelPricesView(
-            "apple-iphone-13", "iPhone 13", "Apple",
+            "apple-iphone-13", "iPhone 13", "Apple", DeviceType.PHONE,
             listOf(PublicPrice(uid(1), "Screen", null, false, 30, "Broken screen")),
         )
         mvc.get("/api/v1/models/apple-iphone-13/prices").andExpect {
             status { isOk() }
             jsonPath("$.services[0].priceRub") { value(null as Any?) }
+            jsonPath("$.deviceType") { value("PHONE") }
             jsonPath("$.services[0].name") { value("Screen") }
             jsonPath("$.services[0].durationMinutes") { value(30) }
             jsonPath("$.services[0].symptom") { value("Broken screen") }

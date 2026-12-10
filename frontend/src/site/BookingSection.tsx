@@ -168,7 +168,10 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
 function RingSegment() {
   return (
     <svg className="end__arc" viewBox="0 0 264 160" aria-hidden="true">
-      <path d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z" transform="translate(0 70)" />
+      <path
+        d="M50 -25 C74 -46 101 -56 132 -56 S190 -46 214 -25 H170 Q132 -38 94 -25 Z"
+        transform="translate(0 70)"
+      />
     </svg>
   );
 }

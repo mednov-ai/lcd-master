@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { LcdLoader } from '../ui/LcdLogo';
 import { PanelList } from './PanelList';
 import { splitRows, type ModelPrices } from './prices';
+import { RepairPhoto } from './RepairPhoto';
 import { RepairPoint } from './RepairPoint';
 import { Symptoms } from './Symptoms';
 
@@ -79,6 +80,7 @@ export function PricePanel({ slug, prices, picked, onToggle, onOtherModel, nudge
           onMoreToggle={more.setOpen}
           nudge={nudge}
         />
+        <RepairPhoto deviceType={current.deviceType} />
       </div>
     );
   }

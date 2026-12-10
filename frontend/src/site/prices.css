@@ -59,11 +59,37 @@
   --cut: 18px;
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
-  gap: 56px;
+  gap: 24px 56px;
   margin-bottom: 8px;
   padding: 40px;
   background: var(--w);
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.panel__main {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/* A real photo of such a repair: under the model on a wide screen, after the prices on a narrow one. */
+.panel__photo {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  margin: 0;
+}
+
+.panel__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+
+.panel__photo figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .panel--state {
@@ -391,6 +417,12 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     padding: 28px 22px;
+  }
+
+  .panel__main,
+  .panel__photo {
+    grid-column: auto;
+    grid-row: auto;
   }
 }
 

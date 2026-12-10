@@ -15,6 +15,9 @@ const brands = [
   { id: 'xiaomi', name: 'Xiaomi' },
 ];
 
+/** The one model that is not a phone: its prices come with the WATCH device type. */
+export const WATCH_SLUG = 'apple-apple-watch';
+
 const model = (slug: string, name: string, brandId: string) => ({
   id: slug,
   slug,
@@ -32,6 +35,7 @@ export const catalog = {
     model('apple-iphone-13-pro-max', 'iPhone 13 Pro Max', 'apple'),
     model('samsung-galaxy-a55', 'Galaxy A55', 'samsung'),
     model('xiaomi-redmi-note-13', 'Redmi Note 13', 'xiaomi'),
+    model(WATCH_SLUG, 'Apple Watch', 'apple'),
   ],
   favorites: ['samsung-galaxy-a55', 'apple-iphone-13'],
   /** Russian spellings of the Latin words, as the server keeps them (written as escapes: no Cyrillic in code). */
@@ -42,7 +46,11 @@ export const catalog = {
     max: ['\u043c\u0430\u043a\u0441'],
     samsung: ['\u0441\u0430\u043c\u0441\u0443\u043d\u0433'],
     galaxy: ['\u0433\u0430\u043b\u0430\u043a\u0441\u0438', '\u0433\u044d\u043b\u0430\u043a\u0441\u0438'],
-    xiaomi: ['\u0441\u044f\u043e\u043c\u0438', '\u0448\u0430\u043e\u043c\u0438', '\u043a\u0441\u0438\u043e\u043c\u0438'],
+    xiaomi: [
+      '\u0441\u044f\u043e\u043c\u0438',
+      '\u0448\u0430\u043e\u043c\u0438',
+      '\u043a\u0441\u0438\u043e\u043c\u0438',
+    ],
     redmi: ['\u0440\u0435\u0434\u043c\u0438'],
     note: ['\u043d\u043e\u0443\u0442', '\u043d\u043e\u0442'],
   },
@@ -87,12 +95,16 @@ export function prices(slug: string) {
     slug,
     name: found?.name ?? slug,
     brand: brands.find((b) => b.id === found?.brandId)?.name ?? '',
-    services: slug === 'apple-iphone-11' ? manyServices() : [
-      service('screen', 'Screen', 3000, 90, false, SYMPTOM.screen),
-      // Galaxy A55 has a "from" price, as most prices of the old site.
-      service('battery', 'Battery', 1500, 30, slug === 'samsung-galaxy-a55'),
-      service('glass', 'Back glass', null),
-    ],
+    deviceType: slug === WATCH_SLUG ? 'WATCH' : 'PHONE',
+    services:
+      slug === 'apple-iphone-11'
+        ? manyServices()
+        : [
+            service('screen', 'Screen', 3000, 90, false, SYMPTOM.screen),
+            // Galaxy A55 has a "from" price, as most prices of the old site.
+            service('battery', 'Battery', 1500, 30, slug === 'samsung-galaxy-a55'),
+            service('glass', 'Back glass', null),
+          ],
   };
 }
 

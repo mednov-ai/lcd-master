@@ -62,7 +62,8 @@ body:has(main.home) {
       rgba(var(--shade), 0.3) 100%
     ),
     linear-gradient(180deg, rgba(var(--shade), 0) 40%, rgba(var(--shade), 0.85) 100%),
-    url('./img/studio-1672.webp') center 45% / cover no-repeat,
+    /* Held by the right edge: the "LCD Master" lettering on the wall stays whole. */
+    url('./img/shop18-1536.webp') right 45% / cover no-repeat,
     var(--steel-d);
 }
 
@@ -332,7 +333,7 @@ body:has(main.home) {
         rgba(var(--shade), 0.6) 100%
       ),
       linear-gradient(180deg, rgba(var(--shade), 0) 30%, rgba(var(--shade), 0.88) 100%),
-      url('./img/studio-900.webp');
+      url('./img/shop18-900.webp');
   }
 
   /* Two classes: the phone rule of .wrap comes later in the bundle and would reset the top and bottom padding. */
