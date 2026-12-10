@@ -36,4 +36,4 @@
 - [x] 6.1 E2E сайта `tests/home.spec.ts`: «с» — подсказок нет; «са» — есть Samsung; «сяом ред» — выбор подсказки раскрывает цены; проверка: `npx playwright test tests/home.spec.ts` (Chromium и WebKit)
 - [x] 6.2 Сборка `./gradlew build` (detekt, тесты, проверка русских букв в коде) и `npm run build`
 - [x] 6.3 AGENTS.md: написания для поиска (таблица `search_word`, словарь и правила в `catalog/src/main/resources/search/`, вкладка «Поиск», только администратор правит), поиск по началу русского слова, подсказки со второго символа; русские данные поиска в ресурсах `catalog` — допустимое место для русского текста
-- [ ] 6.4 Выкладка на стенд с `pg_dump`, проверка памяти службы, `npx playwright test -c playwright.stand.config.ts`, отчёт `deploy/reports/<дата>-russian-prefix-search.md`, состояние стенда в AGENTS.md
+- [x] 6.4 Выкладка на стенд с `pg_dump`, проверка памяти службы, `npx playwright test -c playwright.stand.config.ts`, отчёт `deploy/reports/<дата>-russian-prefix-search.md`, состояние стенда в AGENTS.md
