@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 016-search-words
+      author: lcd-master
+      context: schema
+      comment: >
+        Russian spellings of the Latin words of brand and model names, for the search on the site
+        (change add-russian-prefix-search, 10.12.2026). Filled by the application at start and on every catalog save;
+        edited marks spellings the administrator changed by hand, which the application never rewrites.
+      changes:
+        - createTable:
+            tableName: search_word
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, primaryKeyName: pk_search_word } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: word, type: varchar(40), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_search_word_word } }
+              - column: { name: spellings, type: "text[]", constraints: { nullable: false } }
+              - column: { name: edited, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }

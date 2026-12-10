@@ -45,6 +45,7 @@ class CatalogAdminService(
     private val favorites: FavoriteModelRepository,
     private val writer: PriceWriter,
     private val usages: List<ServiceUsage>,
+    private val searchWords: SearchWordService,
 ) {
     // --- Brands ---
 
@@ -54,6 +55,7 @@ class CatalogAdminService(
     fun createBrand(input: BrandInput): BrandView {
         val name = input.name.trim()
         if (brands.findByNameIgnoreCase(name) != null) fieldError("name", Metadata.Errors.BRAND_DUPLICATE, name)
+        searchWords.refresh(listOf(name))
         return brands.save(Brand(name, input.sort, input.visible)).view()
     }
 
@@ -73,6 +75,7 @@ class CatalogAdminService(
             for (model in models.findAllByBrandIdOrderBySortAscNameAsc(id)) {
                 model.slug = uniqueSlug(models, model, brand.name, model.name)
             }
+            searchWords.refresh(listOf(name))
         }
         return brands.saveAndFlush(brand).view()
     }
@@ -101,6 +104,7 @@ class CatalogAdminService(
         val model = DeviceModel(brand, DeviceType.PHONE, name, "", input.sort, input.visible)
         model.slug = uniqueSlug(models, model, brand.name, name)
         model.replaceAliases(input.aliases)
+        searchWords.refresh(searchNames(model))
         return models.save(model).view()
     }
 
@@ -121,6 +125,7 @@ class CatalogAdminService(
         model.visible = input.visible
         model.replaceAliases(input.aliases)
         if (renamed) model.slug = uniqueSlug(models, model, brand.name, name)
+        searchWords.refresh(searchNames(model))
         return models.saveAndFlush(model).view()
     }
 

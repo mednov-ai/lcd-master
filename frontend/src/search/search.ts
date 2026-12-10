@@ -1,5 +1,4 @@
 import lookalikes from './lookalikes.json';
-import synonyms from './synonyms.json';
 
 /** A model the search can find: its name, brand and the aliases set in the admin. */
 export interface SearchModel {
@@ -15,11 +14,50 @@ export interface SearchBrand {
   name: string;
 }
 
-const SYNONYMS: Record<string, string> = synonyms;
+/**
+ * What the search reads: the public catalog. [spellings] are Russian spellings of the Latin words of the names,
+ * kept by the server and edited in the admin ("galaxy" -> its Russian spellings).
+ */
+export interface SearchCatalog {
+  models: SearchModel[];
+  brands: SearchBrand[];
+  spellings?: Record<string, string[]>;
+}
+
 const LOOKALIKES: Record<string, string> = lookalikes;
 
 /** Short Russian words are read as model codes: "a55" typed with the Russian "a". */
 const LOOKALIKE_MAX_LENGTH = 3;
+
+/** Best matches shown under the field. */
+export const SEARCH_LIMIT = 8;
+
+/** Suggestions start from the second typed character: one letter matches almost everything. */
+export const MIN_QUERY_LENGTH = 2;
+
+/** Words shorter than this are matched only exactly or by prefix, without typos. */
+const TYPO_MIN_LENGTH = 4;
+
+const EXACT = 3;
+const PREFIX = 2;
+const TYPO = 1;
+
+const LATIN_WORD = /^[a-z]+$/;
+
+/** Lowercase, the two Russian e letters alike. */
+function normalize(text: string): string {
+  return text.toLowerCase().replaceAll('\u0451', '\u0435');
+}
+
+/** Splits text into lowercase words: letters and digits apart ("13pro" -> "13", "pro"). */
+export function words(text: string): string[] {
+  return normalize(text).match(/\p{L}+|\d+/gu) ?? [];
+}
+
+/** Whether [text] is long enough for suggestions: spaces do not count. */
+export function queryReady(text: string): boolean {
+  return text.replace(/\s/g, '').length >= MIN_QUERY_LENGTH;
+}
 
 function asLatin(part: string): string {
   if (part.length > LOOKALIKE_MAX_LENGTH) return part;
@@ -32,24 +70,10 @@ function asLatin(part: string): string {
   return result;
 }
 
-/** Best matches shown under the field. */
-export const SEARCH_LIMIT = 8;
-
-/** Words shorter than this are matched only exactly or by prefix, without typos. */
-const TYPO_MIN_LENGTH = 4;
-
-const EXACT = 3;
-const PREFIX = 2;
-const TYPO = 1;
-
-/**
- * Splits text into lowercase words: letters and digits apart ("13pro" -> "13", "pro"),
- * Russian brand words replaced by their Latin names ("redmi note" typed in Russian).
- */
-export function words(text: string): string[] {
-  const lower = text.toLowerCase().replaceAll('\u0451', '\u0435');
-  const parts = lower.match(/\p{L}+|\d+/gu) ?? [];
-  return parts.map((part) => SYNONYMS[part] ?? asLatin(part));
+/** A typed word as it is and, for a short Russian one, as a Latin model code. */
+function variants(part: string): string[] {
+  const latin = asLatin(part);
+  return latin === part ? [part] : [part, latin];
 }
 
 /** Damerau-Levenshtein distance not larger than one: one letter added, removed, replaced, or two neighbours swapped. */
@@ -80,41 +104,95 @@ function oneEditApart(a: string, b: string): boolean {
   return edits + (a.length - i) + (b.length - j) <= 1;
 }
 
-function wordScore(query: string, candidates: string[]): number {
+function formScore(query: string, form: string): number {
+  if (form === query) return EXACT;
+  if (form.startsWith(query)) return PREFIX;
+  if (query.length >= TYPO_MIN_LENGTH && oneEditApart(query, form)) return TYPO;
+  return 0;
+}
+
+function wordScore(query: string[], forms: string[]): number {
   let best = 0;
-  for (const candidate of candidates) {
-    if (candidate === query) return EXACT;
-    if (candidate.startsWith(query)) best = Math.max(best, PREFIX);
-    else if (query.length >= TYPO_MIN_LENGTH && oneEditApart(query, candidate)) best = Math.max(best, TYPO);
+  for (const variant of query) {
+    for (const form of forms) best = Math.max(best, formScore(variant, form));
   }
   return best;
 }
 
 /** Score of one model, or 0 when some word of the query matches nothing in it. */
-function modelScore(query: string[], candidates: string[]): number {
+function modelScore(query: string[][], forms: string[]): number {
   let total = 0;
   for (const word of query) {
-    const score = wordScore(word, candidates);
+    const score = wordScore(word, forms);
     if (score === 0) return 0;
     total += score;
   }
   return total;
 }
 
+interface Entry {
+  model: SearchModel;
+  /** Words of the brand, name and aliases with the Russian spellings of the Latin ones. */
+  forms: string[];
+}
+
+/** Built once per catalog object: the catalog is loaded once and then searched on every keystroke. */
+const indexes = new WeakMap<SearchCatalog, Entry[]>();
+
+function formsOf(names: string[], spellings: Record<string, string[]>): string[] {
+  const forms = new Set<string>();
+  for (const word of words(names.join(' '))) {
+    forms.add(word);
+    if (!LATIN_WORD.test(word)) continue;
+    for (const spelling of spellings[word] ?? []) forms.add(normalize(spelling));
+  }
+  return [...forms];
+}
+
+function indexOf(catalog: SearchCatalog): Entry[] {
+  const cached = indexes.get(catalog);
+  if (cached) return cached;
+  const brandNames = new Map(catalog.brands.map((brand) => [brand.id, brand.name]));
+  const spellings = catalog.spellings ?? {};
+  const entries: Entry[] = [];
+  for (const model of catalog.models) {
+    const names = [brandNames.get(model.brandId) ?? '', model.name, ...model.aliases];
+    entries.push({ model, forms: formsOf(names, spellings) });
+  }
+  indexes.set(catalog, entries);
+  return entries;
+}
+
 /**
- * Models matching every word of [text]: exact words first, then prefixes, then one-letter typos;
- * a shorter name wins a tie ("iPhone 13" before "iPhone 13 Pro Max").
+ * Models matching every word of [text]: exact words first, then prefixes, then one-letter typos; Russian words
+ * are compared with the Russian spellings of the catalog. A shorter name wins a tie ("iPhone 13" before
+ * "iPhone 13 Pro Max"). Nothing until [MIN_QUERY_LENGTH] characters are typed.
  */
-export function searchModels(text: string, models: SearchModel[], brands: SearchBrand[]): SearchModel[] {
-  const query = words(text);
+export function searchModels(text: string, catalog: SearchCatalog): SearchModel[] {
+  if (!queryReady(text)) return [];
+  const query = words(text).map(variants);
   if (query.length === 0) return [];
-  const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
   const found: { model: SearchModel; score: number }[] = [];
-  for (const model of models) {
-    const source = [brandNames.get(model.brandId) ?? '', model.name, ...model.aliases].join(' ');
-    const score = modelScore(query, words(source));
-    if (score > 0) found.push({ model, score });
+  for (const entry of indexOf(catalog)) {
+    const score = modelScore(query, entry.forms);
+    if (score > 0) found.push({ model: entry.model, score });
   }
   found.sort((a, b) => b.score - a.score || a.model.name.length - b.model.name.length);
   return found.slice(0, SEARCH_LIMIT).map((entry) => entry.model);
+}
+
+/**
+ * Latin text to mark in a found name: the typed words and the Latin words whose Russian spelling
+ * starts with a typed word (the Russian "sam" marks "samsung").
+ */
+export function marksOf(text: string, catalog: SearchCatalog): string[] {
+  const marks = new Set<string>();
+  const spellings = catalog.spellings ?? {};
+  for (const word of words(text)) {
+    for (const variant of variants(word)) marks.add(variant);
+    for (const [latin, list] of Object.entries(spellings)) {
+      if (list.some((spelling) => normalize(spelling).startsWith(word))) marks.add(latin);
+    }
+  }
+  return [...marks];
 }

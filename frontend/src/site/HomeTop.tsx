@@ -1,7 +1,7 @@
 import type { Ref, RefObject } from 'react';
 import type { components } from '../api/schema';
 import { t } from '../i18n';
-import type { SearchModel } from '../search/search';
+import type { SearchCatalog, SearchModel } from '../search/search';
 import { QuickPick } from './QuickPick';
 import type { ReviewsData } from './Reviews';
 import { SearchBox } from './SearchBox';
@@ -37,6 +37,9 @@ interface HomeTopProps {
   findRef: Ref<HTMLDivElement>;
 }
 
+/** Until the catalog loads the field finds nothing. */
+const EMPTY_CATALOG: SearchCatalog = { models: [], brands: [] };
+
 /** First screen: the workshop photo under a steel shade, the question, the search and "most repaired". */
 export function HomeTop({ catalog, reviews, selected, onPick, onReset, inputRef, findRef }: HomeTopProps) {
   const models = catalog?.models ?? [];
@@ -58,8 +61,7 @@ export function HomeTop({ catalog, reviews, selected, onPick, onReset, inputRef,
             {t('site.top.hint')}
           </p>
           <SearchBox
-            models={models}
-            brands={brands}
+            catalog={catalog ?? EMPTY_CATALOG}
             selectedName={selected?.name}
             onPick={onPick}
             onReset={onReset}

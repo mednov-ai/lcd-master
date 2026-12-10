@@ -18,6 +18,7 @@ import ru.lcdmaster.catalog.service.BrandPriceService
 import ru.lcdmaster.catalog.service.CatalogAdminService
 import ru.lcdmaster.catalog.service.PriceSheetService
 import ru.lcdmaster.catalog.service.PublicCatalogService
+import ru.lcdmaster.catalog.service.SearchWordService
 import org.springframework.http.CacheControl
 import org.springframework.http.ContentDisposition
 import org.springframework.http.HttpHeaders
@@ -115,4 +116,21 @@ class PriceSheetController(private val sheet: PriceSheetService) {
     @PostMapping("/apply", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun apply(@RequestParam("file") file: MultipartFile, @RequestParam("revision") revision: String): SheetApplied =
         sheet.apply(file.bytes, revision)
+}
+
+/** Russian spellings of the words of catalog names (specs/catalog-admin): every employee reads, administrators edit. */
+@RestController
+@RequestMapping("/api/v1/admin/search-words")
+@PreAuthorize(CommonMetadata.Access.ADMIN)
+class SearchWordController(private val words: SearchWordService) {
+    @PreAuthorize(CommonMetadata.Access.STAFF)
+    @GetMapping fun list(): List<SearchWordView> = words.list()
+
+    @PutMapping("/{id}")
+    fun update(@PathVariable id: UUID, @Valid @RequestBody input: SearchWordInput): SearchWordView =
+        words.update(id, input)
+
+    @PostMapping("/{id}/reset")
+    fun reset(@PathVariable id: UUID, @Valid @RequestBody input: SearchWordReset): SearchWordView =
+        words.reset(id, input.version!!)
 }

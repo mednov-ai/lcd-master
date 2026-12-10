@@ -35,7 +35,7 @@ function AddModel({ onPick }: { onPick: (model: FavoriteView) => void }) {
     [catalog.data],
   );
   const found = useMemo(
-    () => (catalog.data ? searchModels(text, catalog.data.models, catalog.data.brands) : []),
+    () => (catalog.data ? searchModels(text, catalog.data) : []),
     [catalog.data, text],
   );
   return (

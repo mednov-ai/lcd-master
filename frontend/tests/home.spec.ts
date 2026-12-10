@@ -4,6 +4,9 @@ import { fromRub, rub, site, stubSite } from './home-stubs';
 // Russian queries are written as escapes: code files carry no Cyrillic (AGENTS.md).
 const IPHONE_13_PRO_RU = '\u0430\u0439\u0444\u043e\u043d 13 \u043f\u0440\u043e';
 const SAMSUNG_A55_RU = '\u0441\u0430\u043c\u0441\u0443\u043d\u0433 \u043055';
+const S_RU = '\u0441';
+const SA_RU = '\u0441\u0430';
+const XIAOMI_REDMI_START_RU = '\u0441\u044f\u043e\u043c \u0440\u0435\u0434';
 
 const search = (page: import('@playwright/test').Page) =>
   page.getByRole('combobox', { name: site.search.label });
@@ -51,6 +54,23 @@ test.describe('price finder', () => {
     await expect(page.getByRole('option', { name: /Galaxy A55/ })).toBeVisible();
     await search(page).press('Enter');
     await expect(page.getByRole('heading', { name: 'Galaxy A55' })).toBeVisible();
+  });
+
+  test('Russian beginnings of words, suggestions from the second character', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('./');
+    await search(page).fill(S_RU);
+    await expect(page.getByRole('option')).toHaveCount(0);
+    await expect(page.getByText(site.search.notFound)).toHaveCount(0);
+    await search(page).fill(SA_RU);
+    await expect(page.getByRole('option', { name: /Galaxy A55/ })).toBeVisible();
+    await search(page).fill(XIAOMI_REDMI_START_RU);
+    const option = page.getByRole('option', { name: /Redmi Note 13/ });
+    // The part of the name that is not marked is dark on the white list, not white like the first screen.
+    const color = await option.locator('span').first().evaluate((el) => getComputedStyle(el).color);
+    expect(color).not.toBe('rgb(255, 255, 255)');
+    await option.click();
+    await expect(page.getByRole('heading', { name: 'Redmi Note 13' })).toBeVisible();
   });
 
   test('keyboard: arrows move, Enter picks', async ({ page }) => {

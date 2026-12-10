@@ -47,7 +47,7 @@ class CatalogControllerTest(@Autowired val mvc: MockMvc) {
 
     @Test
     fun `catalog lists favorites`() {
-        every { catalog.catalog() } returns CatalogView(emptyList(), emptyList(), listOf("apple-iphone-13"))
+        every { catalog.catalog() } returns CatalogView(emptyList(), emptyList(), listOf("apple-iphone-13"), emptyMap())
         mvc.get("/api/v1/catalog").andExpect {
             status { isOk() }
             jsonPath("$.favorites[0]") { value("apple-iphone-13") }

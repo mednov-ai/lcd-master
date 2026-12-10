@@ -8,12 +8,11 @@ import {
   type RefObject,
 } from 'react';
 import { t } from '../i18n';
-import { searchModels, words, type SearchBrand, type SearchModel } from '../search/search';
+import { marksOf, queryReady, searchModels, type SearchCatalog, type SearchModel } from '../search/search';
 import { ANCHORS, MAIN_PHONE } from './contacts';
 
 interface SearchBoxProps {
-  models: SearchModel[];
-  brands: SearchBrand[];
+  catalog: SearchCatalog;
   /** Name of the chosen model: the field shows it after a pick from anywhere on the page. */
   selectedName: string | undefined;
   onPick: (model: SearchModel) => void;
@@ -23,10 +22,10 @@ interface SearchBoxProps {
 }
 
 /** Parts of [name] that match the typed words are marked red. */
-function highlight(name: string, query: string): ReactNode {
+function highlight(name: string, marks: string[]): ReactNode {
   const lower = name.toLowerCase();
   const marked = new Array<boolean>(name.length).fill(false);
-  for (const word of words(query)) {
+  for (const word of marks) {
     const at = lower.indexOf(word);
     if (at < 0) continue;
     for (let i = at; i < at + word.length; i++) marked[i] = true;
@@ -46,7 +45,8 @@ interface SuggestionsProps {
   listId: string;
   found: SearchModel[];
   active: number;
-  text: string;
+  /** Latin text to mark in the names, from the typed words. */
+  marks: string[];
   brandName: Map<string, string>;
   onPick: (model: SearchModel) => void;
   onHover: (index: number) => void;
@@ -54,7 +54,7 @@ interface SuggestionsProps {
 }
 
 /** Models found for the typed text, or "not found" with "Call" and "Book". */
-function Suggestions({ listId, found, active, text, brandName, onPick, onHover, onClose }: SuggestionsProps) {
+function Suggestions({ listId, found, active, marks, brandName, onPick, onHover, onClose }: SuggestionsProps) {
   return (
     // Pressing an option must not blur the field first, or the list closes before the click.
     <div className="search__list" onPointerDown={(e) => e.preventDefault()}>
@@ -71,7 +71,7 @@ function Suggestions({ listId, found, active, text, brandName, onPick, onHover, 
               onClick={() => onPick(model)}
               onMouseEnter={() => onHover(i)}
             >
-              <span>{highlight(model.name, text)}</span>
+              <span>{highlight(model.name, marks)}</span>
               <small>{brandName.get(model.brandId)}</small>
             </li>
           ))}
@@ -114,7 +114,7 @@ function SearchIcon() {
 }
 
 /** Text of the field, whether the list is open, the highlighted option and what was found. */
-function useSearchState(selectedName: string | undefined, models: SearchModel[], brands: SearchBrand[]) {
+function useSearchState(selectedName: string | undefined, catalog: SearchCatalog) {
   const [text, setText] = useState(selectedName ?? '');
   const [shownFor, setShownFor] = useState(selectedName);
   const [open, setOpen] = useState(false);
@@ -127,8 +127,8 @@ function useSearchState(selectedName: string | undefined, models: SearchModel[],
     setOpen(false);
   }
 
-  const found = useMemo(() => searchModels(text, models, brands), [text, models, brands]);
-  const listOpen = open && text.trim().length > 0;
+  const found = useMemo(() => searchModels(text, catalog), [text, catalog]);
+  const listOpen = open && queryReady(text);
   return { text, setText, setOpen, active, setActive, found, listOpen };
 }
 
@@ -162,20 +162,16 @@ function listKey(e: KeyboardEvent<HTMLInputElement>, list: ListState, act: ListA
 }
 
 export function SearchBox({
-  models,
-  brands,
+  catalog,
   selectedName,
   onPick,
   onReset,
   inputRef: input,
 }: SearchBoxProps) {
   const listId = useId();
-  const { text, setText, setOpen, active, setActive, found, listOpen } = useSearchState(
-    selectedName,
-    models,
-    brands,
-  );
-  const brandName = useMemo(() => new Map(brands.map((b) => [b.id, b.name])), [brands]);
+  const { text, setText, setOpen, active, setActive, found, listOpen } = useSearchState(selectedName, catalog);
+  const brandName = useMemo(() => new Map(catalog.brands.map((b) => [b.id, b.name])), [catalog]);
+  const marks = useMemo(() => marksOf(text, catalog), [text, catalog]);
 
   function pick(model: SearchModel) {
     setOpen(false);
@@ -227,7 +223,7 @@ export function SearchBox({
           listId={listId}
           found={found}
           active={active}
-          text={text}
+          marks={marks}
           brandName={brandName}
           onPick={pick}
           onHover={setActive}

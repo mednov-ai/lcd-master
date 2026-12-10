@@ -115,6 +115,47 @@
                 }
             }
         },
+        "/api/v1/admin/search-words/{id}": {
+            "put": {
+                "tags": [
+                    "search-word-controller"
+                ],
+                "operationId": "update_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SearchWordInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchWordView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/orders/{id}/master": {
             "put": {
                 "tags": [
@@ -1004,6 +1045,47 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/PublicKeyCredentialCreationOptions"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/search-words/{id}/reset": {
+            "post": {
+                "tags": [
+                    "search-word-controller"
+                ],
+                "operationId": "reset",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SearchWordReset"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchWordView"
                                 }
                             }
                         }
@@ -2009,12 +2091,35 @@
                 }
             }
         },
+        "/api/v1/admin/search-words": {
+            "get": {
+                "tags": [
+                    "search-word-controller"
+                ],
+                "operationId": "list_5",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SearchWordView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/reviews": {
             "get": {
                 "tags": [
                     "admin-reviews-controller"
                 ],
-                "operationId": "list_5",
+                "operationId": "list_6",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2034,7 +2139,7 @@
                 "tags": [
                     "admin-request-controller"
                 ],
-                "operationId": "list_6",
+                "operationId": "list_7",
                 "parameters": [
                     {
                         "name": "status",
@@ -2356,6 +2461,68 @@
                     "sort",
                     "version",
                     "visible"
+                ]
+            },
+            "SearchWordInput": {
+                "type": "object",
+                "properties": {
+                    "spellings": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "spellings",
+                    "version"
+                ]
+            },
+            "SearchWordView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "word": {
+                        "type": "string"
+                    },
+                    "spellings": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "edited": {
+                        "type": "boolean"
+                    },
+                    "models": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "edited",
+                    "id",
+                    "models",
+                    "spellings",
+                    "version",
+                    "word"
                 ]
             },
             "MasterChange": {
@@ -3929,6 +4096,21 @@
                     }
                 }
             },
+            "SearchWordReset": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "version"
+                ]
+            },
             "SheetChange": {
                 "type": "object",
                 "properties": {
@@ -5094,12 +5276,22 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "spellings": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
                     }
                 },
                 "required": [
                     "brands",
                     "favorites",
-                    "models"
+                    "models",
+                    "spellings"
                 ]
             },
             "PublicBrand": {

@@ -23,7 +23,7 @@ export function ModelPicker({ catalog, value, onChange, error }: Props) {
   const [open, setOpen] = useState(false);
   const found = useMemo(() => {
     if (!catalog || value.model) return [];
-    return searchModels(value.text, catalog.models, catalog.brands);
+    return searchModels(value.text, catalog);
   }, [catalog, value]);
 
   function pick(model: SearchModel) {

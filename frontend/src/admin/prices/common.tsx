@@ -15,6 +15,7 @@ const TABS = [
   { to: PRICES_ROOT, label: 'admin.prices.tabs.catalog' },
   { to: `${PRICES_ROOT}/services`, label: 'admin.prices.tabs.services' },
   { to: `${PRICES_ROOT}/favorites`, label: 'admin.prices.tabs.favorites' },
+  { to: `${PRICES_ROOT}/search`, label: 'admin.prices.tabs.search' },
   { to: `${PRICES_ROOT}/sheet`, label: 'admin.prices.tabs.sheet', adminOnly: true },
 ] as const;
 

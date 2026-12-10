@@ -81,6 +81,7 @@ test('fields and buttons of a row stand on one line in every admin section', asy
     `admin/prices/models/${models[0].id}`,
     'admin/prices/favorites',
     'admin/prices/services',
+    'admin/prices/search',
     'admin/staff',
     'admin/security',
   ];

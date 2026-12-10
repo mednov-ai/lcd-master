@@ -21,6 +21,8 @@ data class CatalogView(
     val models: List<PublicModel>,
     /** Slugs of the "most repaired" models in configured order. */
     val favorites: List<String>,
+    /** Russian spellings of the Latin words of the visible names, for the search, by the Latin word. */
+    val spellings: Map<String, List<String>>,
 )
 
 data class PublicBrand(val id: UUID, val name: String)

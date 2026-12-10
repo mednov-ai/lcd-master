@@ -16,7 +16,7 @@ export function ModelSearch({ onPick }: { onPick: (model: SearchModel) => void }
   const catalog = useQuery(loadCatalog);
   const [text, setText] = useState('');
   const found = useMemo(
-    () => (catalog.data ? searchModels(text, catalog.data.models, catalog.data.brands) : []),
+    () => (catalog.data ? searchModels(text, catalog.data) : []),
     [catalog.data, text],
   );
   return (

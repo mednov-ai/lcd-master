@@ -7,6 +7,7 @@ import ru.lcdmaster.catalog.entity.DeviceModel
 import ru.lcdmaster.catalog.entity.FavoriteModel
 import ru.lcdmaster.catalog.entity.ModelPrice
 import ru.lcdmaster.catalog.entity.RepairService
+import ru.lcdmaster.catalog.entity.SearchWord
 import ru.lcdmaster.common.entity.DeviceType
 import java.util.UUID
 
@@ -36,6 +37,10 @@ interface DeviceModelRepository : JpaRepository<DeviceModel, UUID> {
 
     @EntityGraph(attributePaths = ["brand"])
     fun findAllByOrderBySortAscNameAsc(): List<DeviceModel>
+
+    /** Every model with its names, for the words of the search. */
+    @EntityGraph(attributePaths = ["brand", "aliases"])
+    fun findAllWithAliasesBy(): List<DeviceModel>
 
     fun existsByBrandId(brandId: UUID): Boolean
 
@@ -68,4 +73,10 @@ interface ModelPriceRepository : JpaRepository<ModelPrice, UUID> {
 interface FavoriteModelRepository : JpaRepository<FavoriteModel, UUID> {
     @EntityGraph(attributePaths = ["model", "model.brand"])
     fun findAllByOrderByPositionAsc(): List<FavoriteModel>
+}
+
+interface SearchWordRepository : JpaRepository<SearchWord, UUID> {
+    fun findAllByOrderByWordAsc(): List<SearchWord>
+
+    fun findAllByWordIn(words: Collection<String>): List<SearchWord>
 }

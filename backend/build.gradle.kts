@@ -53,7 +53,12 @@ subprojects {
     extensions.configure<KotlinJvmProjectExtension> {
         jvmToolchain(25)
         compilerOptions {
-            freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
+            freeCompilerArgs.addAll(
+                "-Xjsr305=strict",
+                "-Xannotation-default-target=param-property",
+                // Annotations on type arguments (List<@Size String>) reach the bytecode, so element checks run.
+                "-Xemit-jvm-type-annotations",
+            )
         }
     }
     // JPA entities must be open for Hibernate lazy proxies.

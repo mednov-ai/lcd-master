@@ -28,6 +28,7 @@ class PriceSheetService(
     private val brands: BrandRepository,
     private val models: DeviceModelRepository,
     private val admin: CatalogAdminService,
+    private val searchWords: SearchWordService,
 ) {
     @Transactional(readOnly = true)
     fun download(): ByteArray = export.write(catalogs.load())
@@ -77,6 +78,7 @@ class PriceSheetService(
         }
         val model = DeviceModel(brand, source.type, source.name.trim(), "")
         model.slug = uniqueSlug(models, model, brand.name, model.name)
+        searchWords.refresh(searchNames(model))
         return models.save(model)
     }
 

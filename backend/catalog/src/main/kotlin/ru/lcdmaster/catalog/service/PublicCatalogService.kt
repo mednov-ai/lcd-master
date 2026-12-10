@@ -29,6 +29,7 @@ class PublicCatalogService(
     private val services: RepairServiceRepository,
     private val prices: ModelPriceRepository,
     private val favorites: FavoriteModelRepository,
+    private val searchWords: SearchWordService,
 ) : CatalogSnapshots {
 
     fun catalog(): CatalogView {
@@ -42,6 +43,7 @@ class PublicCatalogService(
             brands = visibleBrands.map { PublicBrand(it.id!!, it.name) },
             models = visibleModels.map { publicModel(it) },
             favorites = favoriteSlugs,
+            spellings = searchWords.spellingsOf(visibleBrands, visibleModels),
         )
     }
 

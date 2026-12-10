@@ -42,6 +42,11 @@ object Metadata {
         const val FAVORITES_LIMIT = "catalog.favorites.limit"
         const val FAVORITES_DUPLICATE = "catalog.favorites.duplicate"
         const val FAVORITES_MODEL_NOT_FOUND = "catalog.favorites.model-not-found"
+        const val SEARCH_WORD_NOT_FOUND = "catalog.search-word.not-found"
+        /** The same spelling twice in one word (case and the two Russian e letters ignored). */
+        const val SEARCH_WORD_DUPLICATE = "catalog.search-word.duplicate"
+        /** A spelling must be Russian letters, spaces and hyphens. */
+        const val SEARCH_WORD_LETTERS = "catalog.search-word.letters"
         const val SNAPSHOT_MODEL_NOT_FOUND = "request.model.not-found"
         const val SNAPSHOT_SERVICE_UNAVAILABLE = "request.service.unavailable"
     }
@@ -78,6 +83,25 @@ object Metadata {
         const val HOURS_FORMAT = "0.##"
         /** Device type names in sheet titles: the prefix is completed with the type, e.g. PHONE. */
         const val TYPE_PREFIX = "catalog.sheet.type."
+    }
+
+    /** Russian spellings of the Latin words of catalog names, for the search (specs/catalog-admin). */
+    object Search {
+        /** A word is a run of Latin letters of a lowercased name: "galaxy" of "Galaxy A55". */
+        const val WORD_PATTERN = "[a-z]+"
+        /** Shorter runs ("a" of "A55") are model codes, left to the site's look-alike letters. */
+        const val WORD_MIN = 2
+        const val WORD_MAX = 40
+        const val SPELLINGS_MAX = 10
+        const val SPELLING_MAX = 40
+        /** Russian letters (with both e letters), spaces and hyphens. */
+        const val SPELLING_PATTERN = """^[\u0430-\u044f\u0451\u0410-\u042f\u0401 -]+$"""
+        /** The rules give at most this many spellings of one word. */
+        const val RULE_VARIANTS_MAX = 4
+        /** Established spellings: Latin word -> Russian spellings. */
+        const val KNOWN = "search/ru-spellings.json"
+        /** Letter rules of the transliteration. */
+        const val RULES = "search/translit.json"
     }
 
     /** Field limits of admin forms. */

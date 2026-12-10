@@ -34,6 +34,18 @@ export const catalog = {
     model('xiaomi-redmi-note-13', 'Redmi Note 13', 'xiaomi'),
   ],
   favorites: ['samsung-galaxy-a55', 'apple-iphone-13'],
+  /** Russian spellings of the Latin words, as the server keeps them (written as escapes: no Cyrillic in code). */
+  spellings: {
+    apple: ['\u044d\u043f\u043b'],
+    iphone: ['\u0430\u0439\u0444\u043e\u043d', '\u0438\u0444\u043e\u043d'],
+    pro: ['\u043f\u0440\u043e'],
+    max: ['\u043c\u0430\u043a\u0441'],
+    samsung: ['\u0441\u0430\u043c\u0441\u0443\u043d\u0433'],
+    galaxy: ['\u0433\u0430\u043b\u0430\u043a\u0441\u0438', '\u0433\u044d\u043b\u0430\u043a\u0441\u0438'],
+    xiaomi: ['\u0441\u044f\u043e\u043c\u0438', '\u0448\u0430\u043e\u043c\u0438', '\u043a\u0441\u0438\u043e\u043c\u0438'],
+    redmi: ['\u0440\u0435\u0434\u043c\u0438'],
+    note: ['\u043d\u043e\u0443\u0442', '\u043d\u043e\u0442'],
+  },
 };
 
 const service = (

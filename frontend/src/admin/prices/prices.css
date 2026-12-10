@@ -124,7 +124,8 @@
 }
 
 .adm-split .adm-list__row,
-.adm-favs .adm-list__row {
+.adm-favs .adm-list__row,
+.adm-word.adm-list__row {
   align-items: center;
 }
 
@@ -255,4 +256,24 @@
   counter-increment: fav;
   content: counter(fav) '. ';
   color: var(--muted);
+}
+
+/* "Search" tab: the Latin word, then its Russian spellings. */
+.adm-word .adm-list__main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-1) var(--gap-2);
+  align-items: baseline;
+}
+
+.adm-word__latin {
+  font-weight: 600;
+}
+
+.adm-word__spellings {
+  color: var(--muted);
+}
+
+.adm-word__field {
+  width: min(520px, 100%);
 }

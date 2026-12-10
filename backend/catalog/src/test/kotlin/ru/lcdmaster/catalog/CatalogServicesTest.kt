@@ -29,6 +29,7 @@ import ru.lcdmaster.catalog.repo.RepairServiceRepository
 import ru.lcdmaster.catalog.service.CatalogAdminService
 import ru.lcdmaster.catalog.service.PublicCatalogService
 import ru.lcdmaster.catalog.service.PriceWriter
+import ru.lcdmaster.catalog.service.SearchWordService
 import ru.lcdmaster.catalog.dto.BrandInput
 import ru.lcdmaster.catalog.dto.ModelInput
 import ru.lcdmaster.catalog.dto.TariffRowInput
@@ -52,9 +53,12 @@ class CatalogServicesTest {
         every { favorites.save(any<FavoriteModel>()) } answers { firstArg() }
     }
 
-    private val public = PublicCatalogService(brands, models, services, prices, favorites)
-    private val admin =
-        CatalogAdminService(brands, models, services, prices, favorites, PriceWriter(prices), listOf(usage))
+    private val searchWords = mockk<SearchWordService>(relaxed = true)
+
+    private val public = PublicCatalogService(brands, models, services, prices, favorites, searchWords)
+    private val admin = CatalogAdminService(
+        brands, models, services, prices, favorites, PriceWriter(prices), listOf(usage), searchWords,
+    )
 
     private fun brand(id: UUID, name: String, visible: Boolean = true) = Brand(name, visible = visible).apply { this.id = id }
 

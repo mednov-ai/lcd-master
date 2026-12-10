@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/search-words/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{id}/master": {
         parameters: {
             query?: never;
@@ -350,6 +366,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["options"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/search-words/{id}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -772,7 +804,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/reviews": {
+    "/api/v1/admin/search-words": {
         parameters: {
             query?: never;
             header?: never;
@@ -788,7 +820,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/requests": {
+    "/api/v1/admin/reviews": {
         parameters: {
             query?: never;
             header?: never;
@@ -796,6 +828,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["list_6"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -923,6 +971,22 @@ export interface components {
             sort: number;
             visible: boolean;
             symptom?: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        SearchWordInput: {
+            spellings: string[] | null;
+            /** Format: int64 */
+            version: number | null;
+        };
+        SearchWordView: {
+            /** Format: uuid */
+            id: string;
+            word: string;
+            spellings: string[];
+            edited: boolean;
+            /** Format: int32 */
+            models: number;
             /** Format: int64 */
             version: number;
         };
@@ -1335,6 +1399,10 @@ export interface components {
         ResidentKeyRequirement: {
             value?: string;
         };
+        SearchWordReset: {
+            /** Format: int64 */
+            version: number | null;
+        };
         SheetChange: {
             brand: string;
             model: string;
@@ -1608,6 +1676,9 @@ export interface components {
             brands: components["schemas"]["PublicBrand"][];
             models: components["schemas"]["PublicModel"][];
             favorites: string[];
+            spellings: {
+                [key: string]: string[];
+            };
         };
         PublicBrand: {
             /** Format: uuid */
@@ -1773,6 +1844,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchWordInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchWordView"];
+                };
             };
         };
     };
@@ -2444,6 +2541,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PublicKeyCredentialCreationOptions"];
+                };
+            };
+        };
+    };
+    reset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchWordReset"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchWordView"];
                 };
             };
         };
@@ -3168,12 +3291,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["AdminReviews"];
+                    "*/*": components["schemas"]["SearchWordView"][];
                 };
             };
         };
     };
     list_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminReviews"];
+                };
+            };
+        };
+    };
+    list_7: {
         parameters: {
             query?: {
                 status?: "NEW" | "IN_PROGRESS" | "DONE" | "CANCELLED";
