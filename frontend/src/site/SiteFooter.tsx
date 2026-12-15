@@ -21,7 +21,6 @@ export function SiteFooter({ telegramBot }: { telegramBot: string | null | undef
             {t('site.footer.reviews')}
           </a>
           <a href={`#${ANCHORS.addresses}`}>{t('site.nav.addresses')}</a>
-          <a href={`${import.meta.env.BASE_URL}${PRIVACY_PATH}`}>{t('site.footer.privacy')}</a>
         </nav>
       </div>
       <div className="wrap site-ft__low">
@@ -32,10 +31,13 @@ export function SiteFooter({ telegramBot }: { telegramBot: string | null | undef
             </li>
           ))}
         </ul>
-        {/* Quiet on purpose: visitors do not need it, staff know where to look. */}
-        <a className="site-ft__staff" href={`${import.meta.env.BASE_URL}admin`} rel="nofollow">
-          {t('site.footer.staff')}
-        </a>
+        {/* The quiet links: the policy and, for staff only, the sign-in. */}
+        <div className="site-ft__quiet">
+          <a href={`${import.meta.env.BASE_URL}${PRIVACY_PATH}`}>{t('site.footer.privacy')}</a>
+          <a href={`${import.meta.env.BASE_URL}admin`} rel="nofollow">
+            {t('site.footer.staff')}
+          </a>
+        </div>
       </div>
     </footer>
   );

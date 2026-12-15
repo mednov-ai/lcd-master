@@ -573,29 +573,39 @@
 
 /* Footer and phone bar */
 .site-ft {
-  /* Room under the footer for the floating price reminder. */
-  padding-bottom: 96px;
   border-top: 1px solid var(--line);
-  padding: 32px 0 40px;
+  /* Room under the footer for the floating price reminder. */
+  padding: 32px 0 96px;
   font-size: 14px;
   color: var(--muted);
 }
 
-.site-ft__row {
+/* Logo and the visitor links on one line; the points and the quiet links on the next. */
+.site-ft__row,
+.site-ft__low {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+  gap: 8px 28px;
 }
 
-.site-ft nav {
+/* Two classes: .wrap sets its own margin and padding and would win. */
+.site-ft .site-ft__low {
+  margin-top: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.site-ft nav,
+.site-ft__quiet {
   display: flex;
-  gap: 18px;
   flex-wrap: wrap;
+  gap: 0 24px;
 }
 
-.site-ft nav a {
+.site-ft nav a,
+.site-ft__quiet a {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -605,32 +615,19 @@
   color: var(--ink);
 }
 
-.site-ft__low {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px 28px;
-  margin-top: 12px;
-}
-
 .site-ft__points {
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
+  display: grid;
+  gap: 4px;
 }
 
-/* Staff sign-in: small and grey, it is not for visitors. */
-.site-ft__staff {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+/* The policy and the staff sign-in: small and grey, visitors rarely need them. */
+.site-ft__quiet a {
   font-size: 13px;
   color: var(--muted);
 }
 
-.site-ft__staff:hover {
+.site-ft__quiet a:hover {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -740,6 +737,22 @@
 
   body {
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  /* On a phone the footer reads as columns: no half-wrapped rows of links. */
+  .site-ft {
+    padding-bottom: 32px;
+  }
+
+  .site-ft nav,
+  .site-ft__quiet,
+  .site-ft__low {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-ft .site-ft__low {
+    gap: 12px;
   }
 
   .dock {

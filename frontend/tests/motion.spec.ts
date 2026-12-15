@@ -57,8 +57,13 @@ test.describe('motion', () => {
     const book = await mainBook(page, true);
     await expect(book).not.toHaveAttribute('data-rest');
     expect(await sway(book)).toContain('btn-sway');
-    await book.hover();
-    expect(await sway(book)).toBe('none');
+    // The page still scrolls smoothly to the prices after opening: hover again until the pointer stays on it.
+    await expect
+      .poll(async () => {
+        await book.hover();
+        return sway(book);
+      })
+      .toBe('none');
   });
 
   test('only one "Book" shimmers, and none off screen', async ({ page, viewport }) => {
