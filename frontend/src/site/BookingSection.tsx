@@ -8,6 +8,7 @@ import { Field } from '../ui/Field';
 import { ANCHORS, PHONES, REPAIR_POINT } from './contacts';
 import { pointText, RepairPoint } from './RepairPoint';
 import type { PublicPrice } from './prices';
+import { revealRef } from './reveal';
 
 /** What the visitor chose above: the request is filled with it. */
 export interface Choice {
@@ -182,7 +183,7 @@ function RingSegment() {
  */
 export function BookingSection({ choice }: { choice: Choice | undefined }) {
   return (
-    <section className="end" id={ANCHORS.contacts}>
+    <section className="end" id={ANCHORS.contacts} ref={revealRef}>
       <RingSegment />
       <div className="wrap end__grid">
         <div className="end__info">

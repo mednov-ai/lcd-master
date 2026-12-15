@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import { ANCHORS, PICK_POINT_EVENT, POINTS } from './contacts';
 import { pointText } from './RepairPoint';
 import { loadYandexMaps, widgetUrl } from './yandexMaps';
+import { revealRef } from './reveal';
 
 /** Zoom 15 keeps both points (about 400 m apart) in view (AGENTS.md: the map is static). */
 const ZOOM = 15;
@@ -149,7 +150,7 @@ export function MapBlock({ apiKey }: { apiKey: string | null | undefined }) {
   const useApi = Boolean(apiKey) && !failed;
 
   return (
-    <section className="where" id={ANCHORS.addresses}>
+    <section className="where" id={ANCHORS.addresses} ref={revealRef}>
       <h2 className="big">{t('site.map.title')}</h2>
       <div className="map cut" ref={box}>
         <ul className="map__list cut">

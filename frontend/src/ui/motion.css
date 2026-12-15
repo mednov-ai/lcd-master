@@ -10,8 +10,8 @@
   --t-fast: 180ms;
   --t-mid: 300ms;
   --t-glint: 650ms;
-  /* The main button shimmers by itself: one 0.65 s pass, then about 4 s of rest. */
-  --shimmer-cycle: 4.65s;
+  /* The main button sways and shimmers by itself: one 0.65 s pass, then about 4.8 s of rest. */
+  --shimmer-cycle: 5.5s;
   --shimmer-start: 1.2s;
 }
 

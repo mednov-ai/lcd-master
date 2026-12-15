@@ -89,10 +89,17 @@
 }
 
 .site-hd {
-  transition: box-shadow var(--t-mid) var(--ease);
+  transition:
+    box-shadow var(--t-mid) var(--ease),
+    margin-bottom var(--t-mid) var(--ease);
 }
 
+/*
+ * The header is sticky, so it stands in the flow: the 10 px it loses when compact come back as a
+ * margin, in step with the height, and the page under it does not jump up when the scroll starts.
+ */
 .site-hd.is-scrolled {
+  margin-bottom: 10px;
   box-shadow: 0 10px 24px -18px rgba(29, 24, 28, 0.45);
 }
 
@@ -480,6 +487,11 @@
   .site-hd__row {
     height: 58px;
     gap: 10px;
+  }
+
+  /* On a phone the header is compact from the start: nothing to make up for. */
+  .site-hd.is-scrolled {
+    margin-bottom: 0;
   }
 
   .site-hd__end {

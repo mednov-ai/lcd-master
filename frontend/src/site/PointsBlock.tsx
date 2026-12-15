@@ -5,11 +5,12 @@ import master from './img/master-900.webp';
 import workshopWide from './img/shop18-1536.webp';
 import workshop from './img/shop18-900.webp';
 import { pointText } from './RepairPoint';
+import { revealRef } from './reveal';
 
 /** Both points on steel: devices are taken in at both, repaired at 18; the workshop, the master and the kiosk shown whole. */
 export function PointsBlock() {
   return (
-    <section className="visit" id={ANCHORS.visit}>
+    <section className="visit" id={ANCHORS.visit} ref={revealRef}>
       <div className="wrap visit__grid">
         <div className="visit__text">
           <p className="eyebrow eyebrow--light">{t('site.visit.eyebrow')}</p>

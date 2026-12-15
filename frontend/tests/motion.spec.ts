@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { SETTLE_MS } from '../src/site/reveal';
 import { site, stubSite } from './home-stubs';
 
 /** specs/brand-style, motion level "lots": the main button shimmers by itself, the rest answers the visitor. */
@@ -6,6 +7,16 @@ import { site, stubSite } from './home-stubs';
 const shift = (el: Locator) =>
   el.evaluate((node) => new DOMMatrix(getComputedStyle(node, '::after').transform).m41);
 const animation = (el: Locator) => el.evaluate((node) => getComputedStyle(node, '::after').animationName);
+/** The sway of the button itself (not its reflection). */
+const sway = (el: Locator) => el.evaluate((node) => getComputedStyle(node).animationName);
+/** Past the first moments of the page, when blocks on screen open at once (the browser restoring the scroll). */
+const settled = (page: Page) => page.waitForFunction((ms) => performance.now() > ms, SETTLE_MS);
+/** Top and height of a block in the page: the curtain must not change them. */
+const place = (el: Locator) =>
+  el.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    return [Math.round(box.top + window.scrollY), Math.round(box.height)];
+  });
 
 async function open(page: Page) {
   await stubSite(page);
@@ -34,6 +45,20 @@ test.describe('motion', () => {
     const call = page.locator('.panel__act a[href^="tel:"]');
     expect(await animation(call)).toBe('none');
     expect(await animation(page.locator('.site-hd__book'))).toBe('none');
+    // With the pass the button sways asking to be pressed; the header one and "Call" stand.
+    expect(await sway(book)).toContain('btn-sway');
+    expect(await sway(call)).toBe('none');
+    expect(await sway(page.locator('.site-hd__book'))).toBe('none');
+  });
+
+  test('the main "Book" stands straight under the pointer', async ({ page, viewport }) => {
+    test.skip((viewport?.width ?? 0) < 800, 'hover is a desktop thing');
+    await open(page);
+    const book = await mainBook(page, true);
+    await expect(book).not.toHaveAttribute('data-rest');
+    expect(await sway(book)).toContain('btn-sway');
+    await book.hover();
+    expect(await sway(book)).toBe('none');
   });
 
   test('only one "Book" shimmers, and none off screen', async ({ page, viewport }) => {
@@ -46,6 +71,7 @@ test.describe('motion', () => {
     await page.locator('.site-ft').scrollIntoViewIfNeeded();
     await expect(panel).toHaveAttribute('data-rest', '');
     expect(await animation(panel)).toBe('none');
+    expect(await sway(panel)).toBe('none');
   });
 
   test('a disabled send button does not shimmer', async ({ page }) => {
@@ -100,16 +126,71 @@ test.describe('motion', () => {
     await expect(page.locator('.site-hd')).toHaveClass(/is-scrolled/);
   });
 
-  test('blocks do not move in on scroll', async ({ page }) => {
-    await open(page);
-    await page.locator('#reviews').scrollIntoViewIfNeeded();
-    const moving = await page.evaluate(
-      () =>
-        [...document.querySelectorAll('#reviews, #reviews > *, #visit, #visit .photo, #where, .book, .end')].filter(
-          (el) => getComputedStyle(el).animationName !== 'none',
-        ).length,
+  test('a block below the first screen opens with a slanted curtain once, in its place', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('./');
+    const visit = page.locator('#visit');
+    await expect(visit).toHaveAttribute('data-reveal', 'armed');
+    const before = await place(visit);
+    await settled(page);
+    await visit.scrollIntoViewIfNeeded();
+    await expect(visit).toHaveAttribute('data-reveal', 'opening');
+    await expect(visit).not.toHaveAttribute('data-reveal');
+    expect(await visit.evaluate((el) => getComputedStyle(el).clipPath)).toBe('none');
+    expect(await place(visit)).toEqual(before);
+    // Up and down again: it stays open.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await visit.scrollIntoViewIfNeeded();
+    await expect(visit).not.toHaveAttribute('data-reveal');
+  });
+
+  test('blocks the page is put back to right after loading stand open without a curtain', async ({
+    page,
+  }) => {
+    await stubSite(page);
+    await page.goto('./');
+    // What the browser does on a reload or "Back": puts the page back right after it loads.
+    // (Real restoring depends on the browser's timing, so the test does it itself.)
+    await page
+      .locator('#where')
+      .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    const shut = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('[data-reveal]')]
+        .filter((el) => {
+          const box = el.getBoundingClientRect();
+          return box.top < window.innerHeight && box.bottom > 0;
+        })
+        .map((el) => el.id || el.className),
     );
-    expect(moving).toBe(0);
+    expect(shut).toEqual([]);
+  });
+
+  test('"Book" in the header (the bottom bar on a phone) leads to an open form in the same place', async ({
+    page,
+    viewport,
+  }) => {
+    await stubSite(page);
+    await page.goto('./');
+    const end = page.locator('#contacts');
+    const before = await place(end);
+    await settled(page);
+    const desktop = (viewport?.width ?? 0) >= 800;
+    await page.locator(desktop ? '.site-hd__book' : '.dock a[href="#book"]').click();
+    await expect(end).not.toHaveAttribute('data-reveal');
+    expect(await place(end)).toEqual(before);
+    await expect(page.locator('#book').getByRole('button', { name: site.form.send })).toBeInViewport();
+  });
+
+  test('with reduced motion blocks have no curtain and the main button does not sway', async ({
+    page,
+    viewport,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    expect(await page.locator('[data-reveal]').count()).toBe(0);
+    const book = await mainBook(page, (viewport?.width ?? 0) >= 800);
+    expect(await sway(book)).toBe('none');
   });
 
   test('with reduced motion nothing shimmers', async ({ page, viewport }) => {
@@ -152,7 +233,12 @@ test.describe('motion', () => {
       page.locator(selector).evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(await transition('.prices__body')).toBe('0s');
     expect(await transition('.nudge')).toBe('0s');
-    expect(await page.locator('.svc').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    expect(
+      await page
+        .locator('.svc')
+        .first()
+        .evaluate((el) => getComputedStyle(el).animationName),
+    ).toBe('none');
   });
 
   test('reviews drift from right to left by themselves when they do not all fit', async ({

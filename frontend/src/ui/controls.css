@@ -86,13 +86,54 @@
   .btn--shimmer.btn--glint[data-rest]:not(:disabled)::after {
     animation-name: btn-glint, none;
   }
+
+  /*
+   * Together with the pass the button sways a little, asking to be pressed. `rotate`, not
+   * `transform`: the hover and press transforms stay free. The resting one, the disabled or busy one and the one
+   * under the pointer or in focus stand straight.
+   */
+  .btn--shimmer:not(:disabled, [data-rest]) {
+    animation: btn-sway var(--shimmer-cycle) var(--shimmer-start) var(--ease) infinite;
+  }
+
+  /* After a ticked service: one sway with the glint, then in step with the shimmer again. */
+  .btn--shimmer.btn--glint:not(:disabled, [data-rest]) {
+    animation:
+      btn-sway var(--shimmer-cycle) 120ms var(--ease) 1,
+      btn-sway var(--shimmer-cycle) 4s var(--ease) infinite;
+  }
+
+  .btn--shimmer:is(:hover, :focus-visible, :active),
+  .btn--shimmer.btn--glint:is(:hover, :focus-visible, :active) {
+    animation: none;
+  }
+}
+
+/* The sway takes the first tenth of the cycle (about 0.55 s); the rest of it the button stands. */
+@keyframes btn-sway {
+  0% {
+    rotate: 0deg;
+  }
+  3% {
+    rotate: -3deg;
+  }
+  6% {
+    rotate: 3deg;
+  }
+  8% {
+    rotate: -1.5deg;
+  }
+  10%,
+  100% {
+    rotate: 0deg;
+  }
 }
 
 @keyframes btn-shimmer {
   0% {
     transform: translateX(-110%);
   }
-  14% {
+  12% {
     transform: translateX(110%);
   }
   100% {

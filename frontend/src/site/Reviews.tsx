@@ -4,6 +4,7 @@ import { t, type MessageKey } from '../i18n';
 import { ANCHORS, POINTS } from './contacts';
 import { plural } from './plural';
 import { useTicker } from './useTicker';
+import { revealRef } from './reveal';
 
 export type ReviewsData = components['schemas']['ReviewsView'];
 
@@ -139,7 +140,7 @@ export function Reviews({ data }: { data: ReviewsData | undefined }) {
   }
 
   return (
-    <section className="reviews" id={ANCHORS.reviews}>
+    <section className="reviews" id={ANCHORS.reviews} ref={revealRef}>
       <div className="rv-head">
         <h2 className="big">{t('site.reviews.title')}</h2>
         <div className="rv-nav">

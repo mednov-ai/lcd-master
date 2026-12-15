@@ -766,3 +766,30 @@
 .where {
   scroll-margin-top: 80px;
 }
+
+/*
+ * Slanted curtain of the blocks below the first screen (reveal.ts): the first time a block comes on
+ * screen it opens from the left with an edge at 60 degrees, like the side of the LCD triangle.
+ * Only clip-path moves: the block keeps its size and place. With reduced motion reveal.ts arms nothing.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='armed'],
+  [data-reveal='opening'] {
+    clip-path: polygon(
+      0 0,
+      0 0,
+      calc(-1 * var(--reveal-slant, 0px)) 100%,
+      calc(-1 * var(--reveal-slant, 0px)) 100%
+    );
+  }
+
+  [data-reveal='opening'] {
+    clip-path: polygon(
+      0 0,
+      calc(100% + var(--reveal-slant, 0px)) 0,
+      100% 100%,
+      calc(-1 * var(--reveal-slant, 0px)) 100%
+    );
+    transition: clip-path 0.6s var(--ease);
+  }
+}

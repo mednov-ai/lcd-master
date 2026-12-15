@@ -26,4 +26,16 @@ test.describe('steady first screen', () => {
     const after = [await title.boundingBox(), await field.boundingBox()];
     expect(after.map((box) => box?.y)).toEqual(before.map((box) => box?.y));
   });
+
+  test('the page under the header does not jump when the scroll starts', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('./');
+    const top = () =>
+      page.locator('.top').evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+    const before = await top();
+    await page.evaluate(() => window.scrollTo({ top: 40, behavior: 'instant' }));
+    await expect(page.locator('.site-hd')).toHaveClass(/is-scrolled/);
+    await page.waitForTimeout(400);
+    expect(await top()).toBe(before);
+  });
 });
