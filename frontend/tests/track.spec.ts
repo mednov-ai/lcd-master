@@ -45,7 +45,7 @@ test.describe('order tracking page', () => {
     const from = ru.common.price.from.replace('{price}', track.rub.replace('{sum}', '12\u00a0990'));
     await expect(page.getByText(from)).toBeVisible();
     const telegram = page.getByRole('link', { name: track.telegram });
-    await expect(telegram).toHaveAttribute('href', 'https://t.me/lcd_master_bot?startapp=known-code');
+    await expect(telegram).toHaveAttribute('href', 'https://t.me/lcd_master_bot?start=known-code');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });

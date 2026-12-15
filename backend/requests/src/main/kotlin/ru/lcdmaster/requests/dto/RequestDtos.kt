@@ -4,6 +4,10 @@ import jakarta.validation.constraints.AssertTrue
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
+import java.time.Instant
+import ru.lcdmaster.requests.entity.CancelReason
+import ru.lcdmaster.requests.entity.RequestEventKind
+import ru.lcdmaster.requests.entity.RequestEventVia
 import ru.lcdmaster.requests.entity.RequestSource
 import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.Metadata
@@ -42,6 +46,14 @@ data class RequestView(
     val modelName: String?,
     val source: RequestSource,
     val orderId: UUID?,
+    /** Employee who took the request into work. */
+    val takenByName: String?,
+    val visitAt: Instant?,
+    val visitPointId: UUID?,
+    val visitPointName: String?,
+    val cancelReason: CancelReason?,
+    val cancelComment: String?,
+    val orderNumber: String?,
     val items: List<RequestItemView>,
     val totalRub: Int,
     /** Some price in the total is "from", so the total is "from" too. */
@@ -51,10 +63,51 @@ data class RequestView(
     val version: Long,
 )
 
-data class RequestPage(val items: List<RequestView>, val page: Int, val totalPages: Int, val total: Long, val newCount: Long)
+/** [visitsToday] counts requests waiting for a customer today (Moscow). */
+data class RequestPage(
+    val items: List<RequestView>,
+    val page: Int,
+    val totalPages: Int,
+    val total: Long,
+    val newCount: Long,
+    val visitsToday: Long,
+)
 
-data class StatusChange(
+data class VersionForm(
     @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val version: Long?,
+)
+
+data class VisitForm(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val version: Long?,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val visitAt: Instant?,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val pointId: UUID?,
+)
+
+data class CancelForm(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val version: Long?,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val reason: CancelReason?,
+    @field:Size(max = Metadata.Limits.NOTE_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val comment: String? = null,
+)
+
+data class NoteForm(
+    @field:NotBlank(message = CommonMetadata.Validation.REQUIRED)
+    @field:Size(max = Metadata.Limits.NOTE_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val text: String,
+)
+
+data class RequestEventView(
+    val id: UUID,
+    val kind: RequestEventKind,
     val status: RequestStatus?,
-    val version: Long? = null,
+    val text: String,
+    val authorName: String,
+    val via: RequestEventVia,
+    val createdAt: Instant,
 )

@@ -36,6 +36,7 @@ import ru.lcdmaster.orders.entity.ShopPoint
 import ru.lcdmaster.orders.repo.OrderEventRepository
 import ru.lcdmaster.orders.repo.RepairOrderRepository
 import ru.lcdmaster.orders.service.OrderAccess
+import ru.lcdmaster.orders.service.OrderCards
 import ru.lcdmaster.orders.service.OrderJournal
 import ru.lcdmaster.orders.service.OrderStatusService
 
@@ -44,7 +45,8 @@ class OrderStatusServiceTest {
     private val orders = mockk<RepairOrderRepository>()
     private val events = mockk<OrderEventRepository>()
     private val staff = mockk<StaffDirectory>()
-    private val service = OrderStatusService(orders, OrderAccess(orders, staff), OrderJournal(events), clock)
+    private val cards = mockk<OrderCards>(relaxed = true)
+    private val service = OrderStatusService(orders, OrderAccess(orders, staff), OrderJournal(events), cards, clock)
 
     private val event = slot<OrderEvent>()
     private val point = ShopPoint("Point", "Address", null, 1).apply { id = uid(1) }
@@ -94,6 +96,8 @@ class OrderStatusServiceTest {
                 assertEquals(clock.instant(), order.statusChangedAt)
             }
         }
+        val moves = allowed.values.sumOf { it.size }
+        verify(exactly = moves) { cards.announce(order) }
     }
 
     @Test
@@ -105,6 +109,7 @@ class OrderStatusServiceTest {
             }
         }
         verify(exactly = 0) { events.save(any()) }
+        verify(exactly = 0) { cards.announce(any()) }
     }
 
     @Test

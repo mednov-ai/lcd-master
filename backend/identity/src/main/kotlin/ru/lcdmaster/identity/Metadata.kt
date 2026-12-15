@@ -1,5 +1,7 @@
 package ru.lcdmaster.identity
 
+import ru.lcdmaster.common.Metadata as CommonMetadata
+
 /** Constants of the identity module. Texts for codes live in messages.properties. */
 object Metadata {
     object Errors {
@@ -35,13 +37,13 @@ object Metadata {
         /** "{who}, {date}". */
         const val NAME = "auth.passkey.name"
         /** "{device} · {browser}". */
-        const val DEVICE_BROWSER = "auth.passkey.name.device-browser"
+        const val DEVICE_BROWSER = CommonMetadata.Devices.DEVICE_BROWSER
         const val UNKNOWN = "auth.passkey.name.unknown"
         /** "{name} ({n})" for a name the employee already has. */
         const val REPEAT = "auth.passkey.name.repeat"
-        /** Completed with a PasskeyDevice or PasskeyBrowser name. */
-        const val DEVICE_PREFIX = "auth.passkey.device."
-        const val BROWSER_PREFIX = "auth.passkey.browser."
+        /** Completed with a Device or Browser name (DeviceNames in common). */
+        const val DEVICE_PREFIX = CommonMetadata.Devices.DEVICE_PREFIX
+        const val BROWSER_PREFIX = CommonMetadata.Devices.BROWSER_PREFIX
     }
 
     /** Session attributes of the two-step sign-in. */

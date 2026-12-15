@@ -2,6 +2,7 @@ package ru.lcdmaster.orders
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -32,6 +33,7 @@ import ru.lcdmaster.orders.repo.OrderEventRepository
 import ru.lcdmaster.orders.repo.RepairOrderRepository
 import ru.lcdmaster.orders.service.OrderAccess
 import ru.lcdmaster.orders.service.OrderIssueService
+import ru.lcdmaster.orders.service.OrderCards
 import ru.lcdmaster.orders.service.OrderJournal
 import ru.lcdmaster.orders.service.OrderMasterService
 import ru.lcdmaster.orders.service.OrderStatusService
@@ -44,8 +46,10 @@ class OrderIssueServiceTest {
     private val staff = mockk<StaffDirectory>()
     private val access = OrderAccess(orders, staff)
     private val journal = OrderJournal(events)
-    private val statuses = OrderStatusService(orders, access, journal, clock)
-    private val service = OrderIssueService(orders, access, journal, OrdersProperties(defaultWarrantyDays = 60), clock)
+    private val cards = mockk<OrderCards>(relaxed = true)
+    private val statuses = OrderStatusService(orders, access, journal, cards, clock)
+    private val service =
+        OrderIssueService(orders, access, journal, cards, OrdersProperties(defaultWarrantyDays = 60), clock)
     private val works = OrderWorkService(orders, access, journal, statuses, mockk<CatalogSnapshots>(), clock)
     private val masters = OrderMasterService(orders, access, journal, staff, clock)
 
@@ -77,6 +81,7 @@ class OrderIssueServiceTest {
         assertEquals(OrderEventType.ISSUED, event.type)
         assertEquals(OrderStatus.READY, event.statusFrom)
         assertEquals("Paid by card", event.comment)
+        verify { cards.announce(order) }
     }
 
     @Test

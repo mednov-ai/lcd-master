@@ -14,7 +14,9 @@ class ArchitectureTest {
     private val backend: Path = Path.of(System.getProperty("user.dir")).parent
     private val project: Path = backend.parent
 
-    private val modules = listOf("app", "dto", "common", "catalog", "requests", "orders", "identity", "reviews")
+    private val modules = listOf(
+        "app", "dto", "common", "catalog", "requests", "orders", "identity", "reviews", "telegram", "push",
+    )
 
     private fun walk(dir: Path, extensions: Set<String>): List<Path> {
         if (!Files.exists(dir)) return emptyList()
@@ -65,7 +67,7 @@ class ArchitectureTest {
 
     @Test
     fun `domain modules do not import each other`() {
-        val domains = listOf("catalog", "requests", "orders", "identity", "reviews")
+        val domains = listOf("catalog", "requests", "orders", "identity", "reviews", "telegram", "push")
         val rules = mapOf(
             "dto" to domains + "common",
             "common" to domains,

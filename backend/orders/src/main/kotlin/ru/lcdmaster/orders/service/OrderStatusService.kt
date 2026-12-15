@@ -22,6 +22,7 @@ class OrderStatusService(
     private val orders: RepairOrderRepository,
     private val access: OrderAccess,
     private val journal: OrderJournal,
+    private val cards: OrderCards,
     private val clock: Clock,
 ) {
     @Transactional
@@ -49,6 +50,7 @@ class OrderStatusService(
         event.comment = comment
         order.status = target
         order.statusChangedAt = now
+        cards.announce(order)
     }
 
     /** Status name for the message text, resolved from messages.properties. */

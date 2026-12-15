@@ -36,6 +36,7 @@ import ru.lcdmaster.orders.repo.RepairOrderRepository
 import ru.lcdmaster.orders.repo.ShopPointRepository
 import ru.lcdmaster.orders.service.OrderAccess
 import ru.lcdmaster.orders.service.OrderCodes
+import ru.lcdmaster.orders.service.OrderCards
 import ru.lcdmaster.orders.service.OrderJournal
 import ru.lcdmaster.orders.service.OrderService
 
@@ -49,9 +50,10 @@ class OrderServiceTest {
     private val catalog = mockk<CatalogSnapshots>()
     private val staff = mockk<StaffDirectory>()
     private val requests = mockk<RepairRequests>(relaxed = true)
+    private val cards = mockk<OrderCards>(relaxed = true)
     private val service = OrderService(
         orders, customers, points, OrderJournal(events), OrderAccess(orders, staff), codes, catalog, staff,
-        requests, clock,
+        requests, cards, clock,
     )
 
     private val point = ShopPoint("Point", "Address", null, 1).apply { id = uid(1) }
@@ -104,6 +106,7 @@ class OrderServiceTest {
         assertEquals("Olga", order.createdByName)
         assertEquals(OrderEventType.CREATED, event.captured.type)
         assertEquals(uid(5), event.captured.staffId)
+        verify { cards.announce(order) }
     }
 
     @Test
@@ -174,7 +177,7 @@ class OrderServiceTest {
         assertEquals(listOf(4500, 1000), saved.captured.items.map { it.priceRub })
         assertEquals(5500, saved.captured.preliminaryRub)
         assertEquals(uid(30), saved.captured.requestId)
-        verify { requests.linkOrder(uid(30), uid(10)) }
+        verify { requests.linkOrder(uid(30), uid(10), any(), any()) }
     }
 
     @Test

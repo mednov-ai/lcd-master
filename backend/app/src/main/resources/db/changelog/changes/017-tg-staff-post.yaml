@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 017-tg-staff-post
+      author: lcd-master
+      context: schema
+      comment: >-
+        Staff Telegram linked to admin accounts, one-time link codes and the request messages each employee got,
+        to edit them later (telegram-bots-without-mini-app, link-staff-telegram).
+      changes:
+        - createTable:
+            tableName: tg_staff_link
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, primaryKeyName: pk_tg_staff_link } }
+              - column: { name: account_id, type: uuid, constraints: { nullable: false, unique: true, uniqueConstraintName: uq_tg_staff_link_account } }
+              - column: { name: telegram_user_id, type: bigint, constraints: { nullable: false, unique: true, uniqueConstraintName: uq_tg_staff_link_user } }
+              - column: { name: chat_id, type: bigint, constraints: { nullable: false } }
+              - column: { name: linked_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createTable:
+            tableName: tg_staff_link_code
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, primaryKeyName: pk_tg_staff_link_code } }
+              - column: { name: account_id, type: uuid, constraints: { nullable: false, unique: true, uniqueConstraintName: uq_tg_staff_link_code_account } }
+              - column: { name: code_hash, type: varchar(64), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_tg_staff_link_code_hash } }
+              - column: { name: expires_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createTable:
+            tableName: tg_staff_post
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, primaryKeyName: pk_tg_staff_post } }
+              - column: { name: request_id, type: uuid, constraints: { nullable: false, foreignKeyName: fk_tg_staff_post_request, references: repair_request(id), deleteCascade: true } }
+              - column: { name: account_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: chat_id, type: bigint, constraints: { nullable: false } }
+              - column: { name: message_id, type: bigint, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createIndex:
+            tableName: tg_staff_post
+            indexName: ix_tg_staff_post_request
+            columns:
+              - column: { name: request_id }
+        - createIndex:
+            tableName: tg_user_order
+            indexName: ix_tg_user_order_code
+            columns:
+              - column: { name: tracking_code }

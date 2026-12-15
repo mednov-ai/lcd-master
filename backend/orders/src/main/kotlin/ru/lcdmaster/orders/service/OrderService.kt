@@ -43,6 +43,7 @@ class OrderService(
     private val catalog: CatalogSnapshots,
     private val staff: StaffDirectory,
     private val requests: RepairRequests,
+    private val cards: OrderCards,
     private val clock: Clock,
 ) {
     @Transactional(readOnly = true)
@@ -84,7 +85,8 @@ class OrderService(
         val saved = orders.save(order)
         val created = journal.record(saved, OrderEventType.CREATED, author, authorName, now)
         created.statusTo = OrderStatus.ACCEPTED
-        if (requestId != null) requests.linkOrder(requestId, saved.id!!)
+        cards.announce(saved)
+        if (requestId != null) requests.linkOrder(requestId, saved.id!!, saved.number, authorName)
         return journal.view(saved)
     }
 

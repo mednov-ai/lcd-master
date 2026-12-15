@@ -21,7 +21,7 @@ const PAGE: Record<Size, string> = {
 interface Loaded {
   order: OrderView;
   trackUrl: string;
-  appUrl: string | null;
+  botUrl: string | null;
 }
 
 /** Links on paper lead outside the admin: the configured site address, else the address of this page. */
@@ -36,8 +36,8 @@ async function loadReceipt(id: string, signal: AbortSignal): Promise<Loaded> {
   const site = await config;
   const trackUrl = `${siteBase(site?.publicUrl)}/o/${order.trackingCode}`;
   const bot = site?.telegramBot;
-  const appUrl = bot ? `https://t.me/${bot}?startapp=${order.trackingCode}` : null;
-  return { order, trackUrl, appUrl };
+  const botUrl = bot ? `https://t.me/${bot}?start=${order.trackingCode}` : null;
+  return { order, trackUrl, botUrl };
 }
 
 function Line({ label, value }: { label: string; value: string | null | undefined }) {
@@ -50,7 +50,7 @@ function Line({ label, value }: { label: string; value: string | null | undefine
   );
 }
 
-function Receipt({ order, trackUrl, appUrl }: Loaded) {
+function Receipt({ order, trackUrl, botUrl }: Loaded) {
   const point = order.point;
   return (
     <article className="rc">
@@ -108,9 +108,9 @@ function Receipt({ order, trackUrl, appUrl }: Loaded) {
             <span className="rc-link">{trackUrl}</span>
           </figcaption>
         </figure>
-        {appUrl && (
+        {botUrl && (
           <figure>
-            <QrCode text={appUrl} label={t('admin.receipt.appQr')} />
+            <QrCode text={botUrl} label={t('admin.receipt.appQr')} />
             <figcaption>{t('admin.receipt.app')}</figcaption>
           </figure>
         )}

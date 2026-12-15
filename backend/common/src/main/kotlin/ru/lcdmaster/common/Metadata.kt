@@ -29,9 +29,6 @@ object Metadata {
         const val ROLE_PREFIX = "ROLE_"
         /** Granted instead of roles until a temporary password is changed. */
         const val PASSWORD_CHANGE_REQUIRED = "PASSWORD_CHANGE_REQUIRED"
-        /** Customer of the Telegram mini app: only the mini-app API, never the admin. */
-        const val TG_CLIENT_ROLE = "TG_CLIENT"
-        const val TG_CLIENT = "hasRole('TG_CLIENT')"
     }
 
     object Logging {
@@ -64,5 +61,14 @@ object Metadata {
         const val FIRST_DIGITS = "3489"
         /** Raw input length limit for phone fields. */
         const val INPUT_MAX = 32
+    }
+
+    /** Device and browser named from a User-Agent: passkeys and push notifications. */
+    object Devices {
+        /** "{device} · {browser}". */
+        const val DEVICE_BROWSER = "auth.passkey.name.device-browser"
+        /** Completed with a Device or Browser name. */
+        const val DEVICE_PREFIX = "auth.passkey.device."
+        const val BROWSER_PREFIX = "auth.passkey.browser."
     }
 }

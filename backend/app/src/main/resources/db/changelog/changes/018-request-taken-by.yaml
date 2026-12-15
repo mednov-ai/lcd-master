@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 018-request-taken-by
+      author: lcd-master
+      context: schema
+      comment: The employee (account name) who took a repair request into work (link-staff-telegram).
+      changes:
+        - addColumn:
+            tableName: repair_request
+            columns:
+              - column: { name: taken_by_name, type: varchar(200) }

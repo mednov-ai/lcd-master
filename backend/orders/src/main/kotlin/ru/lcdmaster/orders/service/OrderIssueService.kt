@@ -23,6 +23,7 @@ class OrderIssueService(
     private val orders: RepairOrderRepository,
     private val access: OrderAccess,
     private val journal: OrderJournal,
+    private val cards: OrderCards,
     private val settings: OrdersProperties,
     private val clock: Clock,
 ) {
@@ -48,6 +49,7 @@ class OrderIssueService(
         event.statusFrom = from
         event.statusTo = order.status
         event.comment = clean(form.comment)
+        cards.announce(order)
         return journal.view(orders.saveAndFlush(order))
     }
 

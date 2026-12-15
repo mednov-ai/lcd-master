@@ -1,71 +1,83 @@
 package ru.lcdmaster.telegram.service
 
-import org.springframework.beans.factory.annotation.Value
+import java.util.UUID
+import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
+import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.stereotype.Service
-import ru.lcdmaster.common.service.Messages
-import ru.lcdmaster.common.util.normalizeRussianPhone
 import ru.lcdmaster.telegram.Metadata
 import ru.lcdmaster.telegram.config.TelegramConfiguration
 import tools.jackson.databind.JsonNode
 
 /**
- * Answers messages from the bot's webhook: /start opens the mini app, a contact of the user's own
- * confirms his phone, anything else gets a hint with the shop phones.
+ * Sorts updates from the webhook: private messages go to [CustomerChat], "Take" is accepted only in a private
+ * chat from a linked employee, and groups get no answer at all.
  */
 @Service
 @ConditionalOnExpression(TelegramConfiguration.ENABLED)
 class BotService(
     private val bot: BotApi,
-    private val users: TelegramUsers,
-    private val messages: Messages,
-    @Value("\${lcd.site.public-url:}") private val publicUrl: String,
+    private val customers: CustomerChat,
+    private val staff: StaffRequests,
+    private val texts: BotTexts,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
+    private val uuid = Regex(Metadata.Staff.UUID_PATTERN)
+
     fun handle(update: JsonNode) {
+        val callback = update.path("callback_query")
+        if (callback.isObject) {
+            callback(callback)
+            return
+        }
         val message = update.path("message")
         val from = message.path("from").path("id")
-        val chat = message.path("chat").path("id")
-        if (!from.isIntegralNumber || !chat.isIntegralNumber) return
-        val userId = from.asLong()
-        val chatId = chat.asLong()
-        val contact = message.path("contact")
-        if (contact.isObject) {
-            contact(userId, chatId, contact)
-            return
-        }
-        users.seen(userId, chatId)
-        val text = message.path("text").asString("")
-        if (text.startsWith(Metadata.Api.START_COMMAND)) {
-            bot.sendMessage(chatId, messages.get(Metadata.Texts.WELCOME), openButton())
-            return
-        }
-        bot.sendMessage(chatId, messages.get(Metadata.Texts.HINT), openButton())
+        val chat = message.path("chat")
+        val chatId = chat.path("id")
+        if (!from.isIntegralNumber || !chatId.isIntegralNumber) return
+        if (!private(chat)) return
+        customers.message(from.asLong(), chatId.asLong(), message)
     }
 
-    /** Only a contact whose user_id is the sender himself is Telegram's proof of the phone. */
-    private fun contact(userId: Long, chatId: Long, contact: JsonNode) {
-        val owner = contact.path("user_id")
-        if (!owner.isIntegralNumber || owner.asLong() != userId) {
-            users.seen(userId, chatId)
-            bot.sendMessage(chatId, messages.get(Metadata.Texts.PHONE_FOREIGN))
+    private fun callback(callback: JsonNode) {
+        val id = callback.path("id").asString("")
+        if (id.isEmpty()) return
+        val from = callback.path("from").path("id")
+        val requestId = requestId(callback.path("data").asString(""))
+        val valid = from.isIntegralNumber && private(callback.path("message").path("chat"))
+        if (!valid || requestId == null) {
+            bot.answerCallbackQuery(id, "")
             return
         }
-        val phone = normalizeRussianPhone(contact.path("phone_number").asString(""))
-        if (phone == null) {
-            users.seen(userId, chatId)
-            bot.sendMessage(chatId, messages.get(Metadata.Texts.PHONE_INVALID))
-            return
+        bot.answerCallbackQuery(id, take(requestId, from.asLong()))
+    }
+
+    /** The answer the presser sees: the request is his, who was first, or that he has no rights. */
+    private fun take(requestId: UUID, telegramUserId: Long): String {
+        val result = tryTake(requestId, telegramUserId)
+        if (result == TakeResult.TAKEN) return texts.get(Metadata.Staff.TAKEN_BY_YOU)
+        if (result == TakeResult.NO_RIGHTS) return texts.get(Metadata.Staff.NO_RIGHTS)
+        val by = staff.takenBy(requestId)
+        return if (by == null) texts.get(Metadata.Staff.TAKEN) else texts.get(Metadata.Staff.TAKEN_BY, by)
+    }
+
+    /** Two presses at once: the second fails on the request version and loses. */
+    private fun tryTake(requestId: UUID, telegramUserId: Long): TakeResult {
+        var result = TakeResult.LATE
+        try {
+            result = staff.take(requestId, telegramUserId)
+        } catch (e: OptimisticLockingFailureException) {
+            log.info("Request taken concurrently: {}", e.javaClass.simpleName)
         }
-        users.linkPhone(userId, chatId, phone)
-        bot.sendMessage(chatId, messages.get(Metadata.Texts.PHONE_LINKED), openButton())
+        return result
     }
 
-    /** "Open" under the message; without the site address there is nothing to open. */
-    private fun openButton(): Map<String, Any>? {
-        if (publicUrl.isBlank()) return null
-        val button = mapOf("text" to messages.get(Metadata.Texts.OPEN_BUTTON), "web_app" to mapOf("url" to appUrl()))
-        return mapOf("inline_keyboard" to listOf(listOf(button)))
-    }
+    private fun private(chat: JsonNode) =
+        chat.path("type").asString(Metadata.Api.PRIVATE_CHAT) == Metadata.Api.PRIVATE_CHAT
 
-    fun appUrl(): String = publicUrl.trimEnd('/') + Metadata.Api.MINI_APP_PATH
+    private fun requestId(data: String): UUID? {
+        val id = data.removePrefix(Metadata.Staff.TAKE_PREFIX)
+        if (!data.startsWith(Metadata.Staff.TAKE_PREFIX) || !uuid.matches(id)) return null
+        return UUID.fromString(id)
+    }
 }

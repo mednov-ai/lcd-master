@@ -14,6 +14,7 @@ type StaffView = components['schemas']['StaffView'];
 const ROLES: Role[] = ['ADMIN', 'MASTER', 'SELLER'];
 
 const loadStaff = (signal: AbortSignal) => unwrap(api.GET('/api/v1/admin/staff', { signal }));
+const loadTelegram = (signal: AbortSignal) => unwrap(api.GET('/api/v1/admin/telegram/staff', { signal }));
 
 interface RoleChecksProps {
   value: Role[];
@@ -106,13 +107,35 @@ function CreateForm({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** The administrator drops the Telegram of an employee: requests stop coming to it. */
+function UnlinkTelegram({ accountId, onDone }: { accountId: string; onDone: () => void }) {
+  const { showMessage } = useToast();
+  const submit = useSubmit();
+  async function unlink() {
+    const params = { path: { accountId } };
+    const done = await submit.run(async () => {
+      await unwrap(api.DELETE('/api/v1/admin/telegram/staff/{accountId}', { params }));
+      return true;
+    });
+    if (!done) return;
+    showMessage(t('admin.staff.telegramUnlinked'));
+    onDone();
+  }
+  return (
+    <Button variant="ghost" busy={submit.busy} onClick={() => void unlink()}>
+      {t('admin.staff.unlinkTelegram')}
+    </Button>
+  );
+}
+
 interface EditProps {
   member: StaffView;
+  telegram: boolean;
   onDone: () => void;
   onCancel: () => void;
 }
 
-function EditForm({ member, onDone, onCancel }: EditProps) {
+function EditForm({ member, telegram, onDone, onCancel }: EditProps) {
   const { showMessage } = useToast();
   const submit = useSubmit();
   const [name, setName] = useState(member.name);
@@ -162,6 +185,7 @@ function EditForm({ member, onDone, onCancel }: EditProps) {
         <Button variant="ghost" busy={submit.busy} onClick={() => void save(!member.enabled)}>
           {member.enabled ? t('admin.staff.disable') : t('admin.staff.enable')}
         </Button>
+        {telegram && <UnlinkTelegram accountId={member.id} onDone={onDone} />}
         <Button variant="ghost" onClick={onCancel}>
           {t('admin.staff.cancel')}
         </Button>
@@ -184,7 +208,13 @@ function EditForm({ member, onDone, onCancel }: EditProps) {
   );
 }
 
-function MemberRow({ member, onChanged }: { member: StaffView; onChanged: () => void }) {
+interface RowProps {
+  member: StaffView;
+  telegram: boolean;
+  onChanged: () => void;
+}
+
+function MemberRow({ member, telegram, onChanged }: RowProps) {
   const [editing, setEditing] = useState(false);
   function done() {
     setEditing(false);
@@ -208,8 +238,11 @@ function MemberRow({ member, onChanged }: { member: StaffView; onChanged: () => 
         ))}
         {!member.enabled && <span className="adm-chip adm-chip--dark">{t('admin.staff.disabled')}</span>}
         {member.mustChangePassword && <span className="adm-chip">{t('admin.staff.mustChange')}</span>}
+        {telegram && <span className="adm-chip">{t('admin.staff.telegram')}</span>}
       </span>
-      {editing && <EditForm member={member} onDone={done} onCancel={() => setEditing(false)} />}
+      {editing && (
+        <EditForm member={member} telegram={telegram} onDone={done} onCancel={() => setEditing(false)} />
+      )}
     </li>
   );
 }
@@ -217,13 +250,24 @@ function MemberRow({ member, onChanged }: { member: StaffView; onChanged: () => 
 /** Administrators only: accounts, roles, switching off, temporary passwords. */
 export function StaffPage() {
   const query = useQuery(loadStaff);
+  const telegram = useQuery(loadTelegram);
+  const linked = telegram.data?.accountIds ?? [];
+  function changed() {
+    query.reload();
+    telegram.reload();
+  }
   return (
     <section className="adm-page">
       <h1 className="disp adm-title">{t('admin.staff.title')}</h1>
       {query.showLoader && <LcdLoader />}
       <ul className="adm-list">
         {(query.data ?? []).map((member) => (
-          <MemberRow key={`${member.id}-${member.version}`} member={member} onChanged={query.reload} />
+          <MemberRow
+            key={`${member.id}-${member.version}`}
+            member={member}
+            telegram={linked.includes(member.id)}
+            onChanged={changed}
+          />
         ))}
       </ul>
       <CreateForm onDone={query.reload} />

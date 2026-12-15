@@ -8,12 +8,16 @@ import io.mockk.verify
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.Optional
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.autoconfigure.SpringBootApplication
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Import
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
@@ -22,10 +26,16 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.post
 import ru.lcdmaster.common.contract.CatalogSnapshots
 import ru.lcdmaster.dto.PriceSnapshot
+import ru.lcdmaster.dto.RepairRequestCreated
+import ru.lcdmaster.dto.RepairRequestStatusChanged
 import ru.lcdmaster.dto.SnapshotItem
 import ru.lcdmaster.common.error.ApiException
 import ru.lcdmaster.requests.entity.RepairRequest
+import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.repo.RepairRequestRepository
+import ru.lcdmaster.requests.service.RequestHistory
+import ru.lcdmaster.requests.service.RequestOrders
+import ru.lcdmaster.requests.entity.RequestEventVia
 import ru.lcdmaster.requests.service.RequestService
 import ru.lcdmaster.common.util.normalizeRussianPhone
 import ru.lcdmaster.requests.controller.PublicRequestController
@@ -38,7 +48,8 @@ class RequestServiceTest {
     private val catalog = mockk<CatalogSnapshots>()
     private val clock = Clock.fixed(Instant.parse("2026-12-04T10:00:00Z"), ZoneOffset.UTC)
     private val messages = mockk<Messages> { every { get(any(), *anyVararg()) } returns "text" }
-    private val service = RequestService(repo, catalog, clock, messages)
+    private val events = mockk<ApplicationEventPublisher>(relaxed = true)
+    private val service = RequestService(repo, catalog, clock, messages, events)
 
     @Test
     fun `phones are normalized to E164`() {
@@ -66,6 +77,11 @@ class RequestServiceTest {
         assertEquals("+79161234567", saved.captured.phone)
         assertEquals("Apple iPhone 13", saved.captured.modelName)
         assertEquals(4990, saved.captured.items.single().priceRub)
+        val created = slot<RepairRequestCreated>()
+        verify { events.publishEvent(capture(created)) }
+        assertEquals(uid(1), created.captured.request.id)
+        assertEquals("NEW", created.captured.request.status)
+        assertEquals("Screen", created.captured.request.items.single().serviceName)
     }
 
     @Test
@@ -80,6 +96,86 @@ class RequestServiceTest {
     fun `honeypot is not saved`() {
         service.submit(RequestForm(phone = "x", website = "http://spam"), "1.1.1.3")
         verify(exactly = 0) { repo.save(any()) }
+        verify(exactly = 0) { events.publishEvent(any<Any>()) }
+    }
+}
+
+class RequestOrdersTest {
+    private val repo = mockk<RepairRequestRepository>()
+    private val clock = Clock.fixed(Instant.parse("2026-12-04T10:00:00Z"), ZoneOffset.UTC)
+    private val events = mockk<ApplicationEventPublisher>(relaxed = true)
+    private val history = mockk<RequestHistory>(relaxed = true)
+    private val orders = RequestOrders(repo, clock, events, history)
+
+    private fun request(status: RequestStatus): RepairRequest {
+        val request = RepairRequest("+79161234567", "Ann", null, null, null, clock.instant())
+        request.id = uid(1)
+        request.status = status
+        every { repo.findById(uid(1)) } returns Optional.of(request)
+        every { repo.saveAndFlush(request) } returns request
+        return request
+    }
+
+    @Test
+    fun `take moves a new request into work and announces it`() {
+        val request = request(RequestStatus.NEW)
+        assertTrue(orders.take(uid(1), "Olga"))
+        assertEquals(RequestStatus.IN_PROGRESS, request.status)
+        assertEquals("Olga", request.takenByName)
+        assertEquals("Olga", orders.takenBy(uid(1)))
+        verify {
+            events.publishEvent(
+                match<RepairRequestStatusChanged> {
+                    it.request.status == "IN_PROGRESS" && it.request.takenBy == "Olga"
+                },
+            )
+        }
+    }
+
+    @Test
+    fun `a request that is no longer new is not taken again`() {
+        val request = request(RequestStatus.IN_PROGRESS)
+        request.takenByName = "Olga"
+        assertFalse(orders.take(uid(1), "Ivan"))
+        assertEquals("Olga", request.takenByName)
+        verify(exactly = 0) { repo.saveAndFlush(any()) }
+        verify(exactly = 0) { events.publishEvent(any<Any>()) }
+    }
+
+    @Test
+    fun `an unknown request is not taken`() {
+        every { repo.findById(uid(9)) } returns Optional.empty()
+        assertFalse(orders.take(uid(9), "Olga"))
+    }
+
+    @Test
+    fun `an order made from a request announces the request as done with the number in the history`() {
+        val request = request(RequestStatus.WAITING)
+        orders.linkOrder(uid(1), uid(5), "Z-FOX-07", "Olga")
+        assertEquals("Z-FOX-07", request.orderNumber)
+        verify { history.status(request, "Olga", RequestEventVia.ADMIN, Metadata.Events.ORDER, "Z-FOX-07") }
+        verify {
+            events.publishEvent(
+                match<RepairRequestStatusChanged> {
+                    it.request.status == "DONE" && it.request.orderNumber == "Z-FOX-07"
+                },
+            )
+        }
+    }
+
+    @Test
+    fun `no order from a refused request`() {
+        request(RequestStatus.CANCELLED)
+        val e = assertThrows<ApiException> { orders.linkOrder(uid(1), uid(5), "Z-FOX-07", "Olga") }
+        assertEquals("requestId", e.fields.keys.single())
+        assertThrows<ApiException> { orders.draft(uid(1)) }
+    }
+
+    @Test
+    fun `taken in Telegram goes into the history`() {
+        val request = request(RequestStatus.NEW)
+        orders.take(uid(1), "Olga")
+        verify { history.status(request, "Olga", RequestEventVia.TELEGRAM, Metadata.Events.TAKE_TELEGRAM) }
     }
 }
 

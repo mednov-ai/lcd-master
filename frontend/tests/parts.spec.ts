@@ -21,18 +21,15 @@ function chunk(urls: string[], name: string): string[] {
 
 test.describe('each part loads only its own code', () => {
   for (const path of ['./', 'o/some-code']) {
-    test(`${path} loads neither the admin nor the mini app`, async ({ page }) => {
+    test(`${path} does not load the admin`, async ({ page }) => {
       const urls = await scriptsLoaded(page, path);
       expect(chunk(urls, 'AdminApp')).toEqual([]);
-      expect(chunk(urls, 'TgApp')).toEqual([]);
-      expect(chunk(urls, 'telegram-web-app')).toEqual([]);
     });
   }
 
   test('the admin loads its own chunk', async ({ page }) => {
     const urls = await scriptsLoaded(page, 'admin/');
     expect(chunk(urls, 'AdminApp')).toHaveLength(1);
-    expect(chunk(urls, 'TgApp')).toEqual([]);
   });
 
   test('the public page has no horizontal scroll', async ({ page }) => {

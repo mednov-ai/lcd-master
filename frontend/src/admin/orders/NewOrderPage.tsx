@@ -48,8 +48,8 @@ const EMPTY: Form = {
   comment: '',
 };
 
-/** A site request fills the form: phone, name, model and the works with promised prices. */
-function fromRequest(request: RequestView | undefined, catalog: CatalogView | undefined): Partial<Form> {
+/** A site request fills the form: phone, name, model, the works with promised prices and the visit point. */
+export function fromRequest(request: RequestView | undefined, catalog: CatalogView | undefined): Partial<Form> {
   if (!request) return {};
   const model = catalog?.models.find((m) => m.id === request.modelId) ?? null;
   const services: string[] = [];
@@ -60,6 +60,7 @@ function fromRequest(request: RequestView | undefined, catalog: CatalogView | un
     device: { model, text: model?.name ?? request.modelName ?? '' },
     serviceIds: model ? services : [],
     problem: request.comment ?? '',
+    pointId: request.visitPointId ?? '',
   };
 }
 

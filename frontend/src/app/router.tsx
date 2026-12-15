@@ -4,8 +4,8 @@ import { HomePage } from '../site/HomePage';
 import { NotFound, RouteError, RouteLoading } from './RouteStates';
 
 /**
- * Four parts of one SPA (design.md): the public site is in the main bundle,
- * the tracking page, the admin and the Telegram mini app are lazy chunks.
+ * Three parts of one SPA (design.md): the public site is in the main bundle,
+ * the tracking page and the admin are lazy chunks.
  */
 function Root() {
   return (
@@ -30,10 +30,6 @@ export const router = createBrowserRouter(
         {
           path: 'admin/*',
           lazy: async () => ({ Component: (await import('../admin/AdminApp')).AdminApp }),
-        },
-        {
-          path: 'tg/*',
-          lazy: async () => ({ Component: (await import('../tg/TgApp')).TgApp }),
         },
         { path: '*', element: <NotFound /> },
       ],

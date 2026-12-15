@@ -662,36 +662,6 @@
                 }
             }
         },
-        "/api/v1/tg/requests": {
-            "post": {
-                "tags": [
-                    "telegram-request-controller"
-                ],
-                "operationId": "submit",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RequestForm"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RequestAccepted"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/requests": {
             "post": {
                 "tags": [
@@ -1817,47 +1787,6 @@
                 }
             }
         },
-        "/api/v1/admin/requests/{id}": {
-            "patch": {
-                "tags": [
-                    "admin-request-controller"
-                ],
-                "operationId": "change",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/StatusChange"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RequestView"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/track/{code}": {
             "get": {
                 "tags": [
@@ -1881,79 +1810,6 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/TrackView"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/tg/orders": {
-            "get": {
-                "tags": [
-                    "client-order-controller"
-                ],
-                "operationId": "list_3",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/ClientOrderRow"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/tg/orders/{code}": {
-            "get": {
-                "tags": [
-                    "client-order-controller"
-                ],
-                "operationId": "open",
-                "parameters": [
-                    {
-                        "name": "code",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/TrackView"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/tg/me": {
-            "get": {
-                "tags": [
-                    "tg-me-controller"
-                ],
-                "operationId": "me",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/TgMe"
                                 }
                             }
                         }
@@ -2150,6 +2006,7 @@
                             "enum": [
                                 "NEW",
                                 "IN_PROGRESS",
+                                "WAITING",
                                 "DONE",
                                 "CANCELLED"
                             ]
@@ -2278,19 +2135,430 @@
                 }
             }
         },
-        "/api/v1/tg/me/phone": {
-            "delete": {
+        "/api/v1/admin/telegram/me": {
+            "get": {
                 "tags": [
-                    "tg-me-controller"
+                    "staff-telegram-controller"
                 ],
-                "operationId": "unlink",
+                "operationId": "telegramStatus",
                 "responses": {
                     "200": {
                         "description": "OK",
                         "content": {
                             "*/*": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/TgMe"
+                                    "$ref": "#/components/schemas/StaffTelegramStatus"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "staff-telegram-controller"
+                ],
+                "operationId": "telegramUnlinkMe",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/telegram/me/link": {
+            "post": {
+                "tags": [
+                    "staff-telegram-controller"
+                ],
+                "operationId": "telegramLink",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffTelegramLink"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/telegram/staff": {
+            "get": {
+                "tags": [
+                    "staff-telegram-controller"
+                ],
+                "operationId": "telegramLinked",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffTelegramLinked"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/telegram/staff/{accountId}": {
+            "delete": {
+                "tags": [
+                    "staff-telegram-controller"
+                ],
+                "operationId": "telegramUnlink",
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/requests/{id}/take": {
+            "post": {
+                "tags": [
+                    "admin-request-controller"
+                ],
+                "operationId": "takeRequest",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VersionForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/requests/{id}/visit": {
+            "post": {
+                "tags": [
+                    "admin-request-controller"
+                ],
+                "operationId": "visitRequest",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VisitForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/requests/{id}/cancel": {
+            "post": {
+                "tags": [
+                    "admin-request-controller"
+                ],
+                "operationId": "cancelRequest",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/requests/{id}/reopen": {
+            "post": {
+                "tags": [
+                    "admin-request-controller"
+                ],
+                "operationId": "reopenRequest",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VersionForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/requests/{id}/events": {
+            "get": {
+                "tags": [
+                    "admin-request-controller"
+                ],
+                "operationId": "requestEvents",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RequestEventView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/requests/{id}/notes": {
+            "post": {
+                "tags": [
+                    "admin-request-controller"
+                ],
+                "operationId": "requestNote",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NoteForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RequestEventView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/push": {
+            "get": {
+                "tags": [
+                    "push-controller"
+                ],
+                "operationId": "pushStatus",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PushStatus"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/push/devices": {
+            "post": {
+                "tags": [
+                    "push-controller"
+                ],
+                "operationId": "pushEnable",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PushSubscriptionForm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PushDevice"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/push/devices/{id}": {
+            "delete": {
+                "tags": [
+                    "push-controller"
+                ],
+                "operationId": "pushRemove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/push/test": {
+            "post": {
+                "tags": [
+                    "push-controller"
+                ],
+                "operationId": "pushTest",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PushTestResult"
                                 }
                             }
                         }
@@ -4725,33 +4993,6 @@
                     "version"
                 ]
             },
-            "StatusChange": {
-                "type": "object",
-                "properties": {
-                    "status": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "enum": [
-                            "NEW",
-                            "IN_PROGRESS",
-                            "DONE",
-                            "CANCELLED"
-                        ]
-                    },
-                    "version": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "format": "int64"
-                    }
-                },
-                "required": [
-                    "status"
-                ]
-            },
             "RequestItemView": {
                 "type": "object",
                 "properties": {
@@ -4793,6 +5034,7 @@
                         "enum": [
                             "NEW",
                             "IN_PROGRESS",
+                            "WAITING",
                             "DONE",
                             "CANCELLED"
                         ]
@@ -4838,6 +5080,58 @@
                             "null"
                         ],
                         "format": "uuid"
+                    },
+                    "takenByName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "visitAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "visitPointId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "visitPointName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancelReason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "NO_ANSWER",
+                            "TOO_EXPENSIVE",
+                            "CHANGED_MIND",
+                            "SPAM",
+                            "OTHER",
+                            null
+                        ]
+                    },
+                    "cancelComment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "orderNumber": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "items": {
                         "type": "array",
@@ -5019,61 +5313,6 @@
                     "status",
                     "statusChangedAt"
                 ]
-            },
-            "ClientOrderRow": {
-                "type": "object",
-                "properties": {
-                    "code": {
-                        "type": "string"
-                    },
-                    "number": {
-                        "type": "string"
-                    },
-                    "deviceName": {
-                        "type": "string"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "ACCEPTED",
-                            "DIAGNOSTICS",
-                            "AWAITING_APPROVAL",
-                            "AWAITING_PART",
-                            "IN_REPAIR",
-                            "READY",
-                            "ISSUED",
-                            "REFUSED",
-                            "ISSUED_UNREPAIRED"
-                        ]
-                    },
-                    "statusChangedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "code",
-                    "createdAt",
-                    "deviceName",
-                    "number",
-                    "status",
-                    "statusChangedAt"
-                ]
-            },
-            "TgMe": {
-                "type": "object",
-                "properties": {
-                    "phone": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    }
-                }
             },
             "SiteConfig": {
                 "type": "object",
@@ -5486,6 +5725,10 @@
                     "newCount": {
                         "type": "integer",
                         "format": "int64"
+                    },
+                    "visitsToday": {
+                        "type": "integer",
+                        "format": "int64"
                     }
                 },
                 "required": [
@@ -5493,7 +5736,8 @@
                     "newCount",
                     "page",
                     "total",
-                    "totalPages"
+                    "totalPages",
+                    "visitsToday"
                 ]
             },
             "OrderPage": {
@@ -5619,6 +5863,288 @@
                         ]
                     }
                 }
+            },
+            "StaffTelegramStatus": {
+                "type": "object",
+                "properties": {
+                    "available": {
+                        "type": "boolean"
+                    },
+                    "linked": {
+                        "type": "boolean"
+                    },
+                    "linkedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "available",
+                    "linked"
+                ]
+            },
+            "StaffTelegramLink": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "expiresAt",
+                    "url"
+                ]
+            },
+            "StaffTelegramLinked": {
+                "type": "object",
+                "properties": {
+                    "accountIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                },
+                "required": [
+                    "accountIds"
+                ]
+            },
+            "VersionForm": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "version"
+                ]
+            },
+            "VisitForm": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "visitAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "pointId": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "pointId",
+                    "version",
+                    "visitAt"
+                ]
+            },
+            "CancelForm": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "NO_ANSWER",
+                            "TOO_EXPENSIVE",
+                            "CHANGED_MIND",
+                            "SPAM",
+                            "OTHER"
+                        ]
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "reason",
+                    "version"
+                ]
+            },
+            "NoteForm": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "text"
+                ]
+            },
+            "RequestEventView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "NOTE",
+                            "STATUS"
+                        ]
+                    },
+                    "status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "NEW",
+                            "IN_PROGRESS",
+                            "WAITING",
+                            "DONE",
+                            "CANCELLED",
+                            null
+                        ]
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "authorName": {
+                        "type": "string"
+                    },
+                    "via": {
+                        "type": "string",
+                        "enum": [
+                            "ADMIN",
+                            "TELEGRAM"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "authorName",
+                    "createdAt",
+                    "id",
+                    "kind",
+                    "text",
+                    "via"
+                ]
+            },
+            "PushDevice": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "lastSentAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "createdAt"
+                ]
+            },
+            "PushStatus": {
+                "type": "object",
+                "properties": {
+                    "available": {
+                        "type": "boolean"
+                    },
+                    "publicKey": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "devices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PushDevice"
+                        }
+                    }
+                },
+                "required": [
+                    "available",
+                    "devices"
+                ]
+            },
+            "PushKeys": {
+                "type": "object",
+                "properties": {
+                    "p256dh": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    },
+                    "auth": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "p256dh",
+                    "auth"
+                ]
+            },
+            "PushSubscriptionForm": {
+                "type": "object",
+                "properties": {
+                    "endpoint": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "minLength": 1
+                    },
+                    "keys": {
+                        "$ref": "#/components/schemas/PushKeys"
+                    }
+                },
+                "required": [
+                    "endpoint",
+                    "keys"
+                ]
+            },
+            "PushTestResult": {
+                "type": "object",
+                "properties": {
+                    "sent": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "sent"
+                ]
             }
         }
     }

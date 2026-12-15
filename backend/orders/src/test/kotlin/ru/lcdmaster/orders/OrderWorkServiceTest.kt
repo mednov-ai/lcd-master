@@ -2,6 +2,7 @@ package ru.lcdmaster.orders
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -32,6 +33,7 @@ import ru.lcdmaster.orders.entity.ShopPoint
 import ru.lcdmaster.orders.repo.OrderEventRepository
 import ru.lcdmaster.orders.repo.RepairOrderRepository
 import ru.lcdmaster.orders.service.OrderAccess
+import ru.lcdmaster.orders.service.OrderCards
 import ru.lcdmaster.orders.service.OrderJournal
 import ru.lcdmaster.orders.service.OrderStatusService
 import ru.lcdmaster.orders.service.OrderWorkService
@@ -44,8 +46,9 @@ class OrderWorkServiceTest {
     private val catalog = mockk<CatalogSnapshots>()
     private val access = OrderAccess(orders, staff)
     private val journal = OrderJournal(events)
-    private val service =
-        OrderWorkService(orders, access, journal, OrderStatusService(orders, access, journal, clock), catalog, clock)
+    private val cards = mockk<OrderCards>(relaxed = true)
+    private val statuses = OrderStatusService(orders, access, journal, cards, clock)
+    private val service = OrderWorkService(orders, access, journal, statuses, catalog, clock)
 
     private val saved = mutableListOf<OrderEvent>()
     private val point = ShopPoint("Point", "Address", null, 1).apply { id = uid(1) }
@@ -80,6 +83,7 @@ class OrderWorkServiceTest {
         assertEquals(7500, grown.totalRub)
         assertEquals(OrderStatus.AWAITING_APPROVAL, order.status)
         assertEquals(listOf(OrderEventType.ITEMS, OrderEventType.STATUS), saved.map { it.type })
+        verify(exactly = 1) { cards.announce(order) }
 
         val agreed = service.agree(uid(10), OrderVersion(), "olga")
         assertEquals(7500, agreed.agreedRub)

@@ -27,6 +27,7 @@ import ru.lcdmaster.orders.entity.ShopPoint
 import ru.lcdmaster.orders.repo.OrderEventRepository
 import ru.lcdmaster.orders.repo.RepairOrderRepository
 import ru.lcdmaster.orders.service.OrderAccess
+import ru.lcdmaster.orders.service.OrderCards
 import ru.lcdmaster.orders.service.OrderJournal
 import ru.lcdmaster.orders.service.OrderMasterService
 import ru.lcdmaster.orders.service.OrderStatusService
@@ -39,7 +40,8 @@ class OrderMasterServiceTest {
     private val access = OrderAccess(orders, staff)
     private val journal = OrderJournal(events)
     private val service = OrderMasterService(orders, access, journal, staff, clock)
-    private val statuses = OrderStatusService(orders, access, journal, clock)
+    private val cards = mockk<OrderCards>(relaxed = true)
+    private val statuses = OrderStatusService(orders, access, journal, cards, clock)
 
     private val event = slot<OrderEvent>()
     private val point = ShopPoint("Point", "Address", null, 1).apply { id = uid(1) }

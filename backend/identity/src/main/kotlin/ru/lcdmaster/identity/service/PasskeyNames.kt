@@ -3,6 +3,7 @@ package ru.lcdmaster.identity.service
 import com.webauthn4j.converter.util.ObjectConverter
 import org.springframework.core.io.ClassPathResource
 import org.springframework.stereotype.Component
+import ru.lcdmaster.common.service.DeviceNames
 import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.identity.Metadata
 import tools.jackson.databind.json.JsonMapper
@@ -13,33 +14,12 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-/** Device in a User-Agent, checked in this order: an iPad with desktop Safari says "Macintosh" and is a Mac. */
-enum class PasskeyDevice(val token: String) {
-    IPHONE("iPhone"),
-    IPAD("iPad"),
-    ANDROID("Android"),
-    MAC("Macintosh"),
-    WINDOWS("Windows"),
-    LINUX("Linux"),
-}
-
-/** Browser in a User-Agent, checked in this order: Edge and Yandex also say "Chrome", Chrome also says "Safari". */
-enum class PasskeyBrowser(val tokens: List<String>) {
-    YANDEX(listOf("YaBrowser/")),
-    EDGE(listOf("Edg/", "EdgA/", "EdgiOS/")),
-    FIREFOX(listOf("Firefox/", "FxiOS/")),
-    CHROME(listOf("Chrome/", "CriOS/")),
-    SAFARI(listOf("Safari/")),
-}
-
 /** authenticatorData: rpIdHash (32 bytes), flags (1), signCount (4), then the AAGUID (16) when AT is set. */
 private const val AAGUID_OFFSET = 37
 private const val AAGUID_LENGTH = 16
 private const val FLAGS_OFFSET = 32
 private const val ATTESTED_DATA_FLAG = 0x40
 private const val FIRST_REPEAT = 2
-private const val DEVICE = Metadata.PasskeyNames.DEVICE_PREFIX
-private const val BROWSER = Metadata.PasskeyNames.BROWSER_PREFIX
 
 /**
  * Name of a passkey added without one (specs/admin-auth): the password manager that keeps it, found by the
@@ -51,6 +31,7 @@ class PasskeyNames(private val messages: Messages, json: JsonMapper, private val
     private val providers: Map<UUID, String> = loadProviders(json)
     private val cbor = ObjectConverter().cborConverter
     private val zone = ZoneId.of(Metadata.PasskeyNames.ZONE)
+    private val devices = DeviceNames(messages)
 
     fun name(attestationObject: ByteArray, userAgent: String?, taken: Collection<String>): String {
         val who = provider(attestationObject) ?: device(userAgent) ?: messages.get(Metadata.PasskeyNames.UNKNOWN)
@@ -70,17 +51,7 @@ class PasskeyNames(private val messages: Messages, json: JsonMapper, private val
         return providers[aaguid]
     }
 
-    fun device(userAgent: String?): String? {
-        if (userAgent.isNullOrBlank()) return null
-        val device = PasskeyDevice.entries.firstOrNull { userAgent.contains(it.token) }
-        val browser = PasskeyBrowser.entries.firstOrNull { browser -> browser.tokens.any { userAgent.contains(it) } }
-        if (device == null && browser == null) return null
-        val deviceName = if (device == null) null else messages.get(DEVICE + device.name)
-        val browserName = if (browser == null) null else messages.get(BROWSER + browser.name)
-        if (deviceName == null) return browserName
-        if (browserName == null) return deviceName
-        return messages.get(Metadata.PasskeyNames.DEVICE_BROWSER, deviceName, browserName)
-    }
+    fun device(userAgent: String?): String? = devices.name(userAgent)
 
     /** CBOR is read by webauthn4j (it comes with Spring Security WebAuthn); the AAGUID sits at a fixed place. */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")

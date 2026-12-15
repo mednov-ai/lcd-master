@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: 019-request-outcome
+      author: lcd-master
+      context: schema
+      comment: >-
+        Outcome of the call on a repair request: the visit, the refusal with a reason, the order number,
+        and the history of notes and status changes (request-call-outcome).
+      changes:
+        - addColumn:
+            tableName: repair_request
+            columns:
+              - column: { name: visit_at, type: timestamp with time zone }
+              - column: { name: visit_point_id, type: uuid }
+              - column: { name: visit_point_name, type: varchar(200) }
+              - column: { name: cancel_reason, type: varchar(32) }
+              - column: { name: cancel_comment, type: varchar(500) }
+              - column: { name: order_number, type: varchar(32) }
+        - createIndex:
+            tableName: repair_request
+            indexName: ix_repair_request_status_visit
+            columns:
+              - column: { name: status }
+              - column: { name: visit_at }
+        - createTable:
+            tableName: request_event
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, primaryKeyName: pk_request_event } }
+              - column: { name: request_id, type: uuid, constraints: { nullable: false, foreignKeyName: fk_request_event_request, references: repair_request(id), deleteCascade: true } }
+              - column: { name: kind, type: varchar(16), constraints: { nullable: false } }
+              - column: { name: status, type: varchar(16) }
+              - column: { name: text, type: varchar(500), constraints: { nullable: false } }
+              - column: { name: author_name, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: via, type: varchar(16), constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createIndex:
+            tableName: request_event
+            indexName: ix_request_event_request
+            columns:
+              - column: { name: request_id }
+              - column: { name: created_at }

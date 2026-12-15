@@ -1,7 +1,6 @@
 package ru.lcdmaster.config
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication
-import org.springframework.beans.factory.ObjectProvider
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -10,7 +9,6 @@ import org.springframework.http.MediaType
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.web.SecurityFilterChain
-import org.springframework.security.web.access.intercept.AuthorizationFilter
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler
@@ -19,8 +17,6 @@ import ru.lcdmaster.common.controller.deniedCode
 import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.dto.ApiError
-import ru.lcdmaster.telegram.service.InitDataVerifier
-import ru.lcdmaster.telegram.service.TelegramAuthFilter
 import tools.jackson.databind.json.JsonMapper
 import ru.lcdmaster.common.Metadata
 
@@ -34,7 +30,6 @@ class SecurityConfiguration {
         http: HttpSecurity,
         json: JsonMapper,
         messages: Messages,
-        telegram: ObjectProvider<InitDataVerifier>,
     ): SecurityFilterChain {
         fun write(res: jakarta.servlet.http.HttpServletResponse, status: HttpStatus, code: String) {
             val error = ApiError(code, messages.get(code))
@@ -50,12 +45,9 @@ class SecurityConfiguration {
         http.csrf {
             it.csrfTokenRepository(csrfTokens)
             it.csrfTokenRequestHandler(CsrfTokenRequestAttributeHandler())
-            // The webhook proves itself with a secret header, the mini app with signed launch data: no cookies.
-            it.ignoringRequestMatchers("/api/v1/requests", "/api/v1/telegram/webhook", "/api/v1/tg/**")
+            // The webhook proves itself with a secret header: no cookies.
+            it.ignoringRequestMatchers("/api/v1/requests", "/api/v1/telegram/webhook")
         }
-        // Without a bot token there is no verifier: every /api/v1/tg/** call stays unauthenticated.
-        val verifier = telegram.ifAvailable
-        if (verifier != null) http.addFilterBefore(TelegramAuthFilter(verifier), AuthorizationFilter::class.java)
         http.formLogin { it.disable() }
         http.httpBasic { it.disable() }
         http.logout { it.disable() }
@@ -65,7 +57,6 @@ class SecurityConfiguration {
             it.requestMatchers(HttpMethod.POST, "/api/v1/requests").permitAll()
             it.requestMatchers(HttpMethod.GET, "/api/v1/track/*").permitAll()
             it.requestMatchers(HttpMethod.POST, "/api/v1/telegram/webhook").permitAll()
-            it.requestMatchers("/api/v1/tg/**").hasRole(Metadata.Access.TG_CLIENT_ROLE)
             it.requestMatchers("/api/v1/auth/**").permitAll()
             // Roles per action are checked by @PreAuthorize on each controller (specs/staff-roles).
             it.requestMatchers("/api/v1/admin/security/password").authenticated()

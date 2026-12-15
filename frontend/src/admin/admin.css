@@ -587,3 +587,37 @@ a.adm-list__row:hover {
   flex-wrap: wrap;
   gap: var(--gap-2);
 }
+
+/* Telegram link on the security page: the QR code beside the link and its expiry. */
+.adm-tg-link {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: var(--gap-3);
+  align-items: start;
+}
+
+.adm-tg-link .qr {
+  width: 168px;
+  height: 168px;
+}
+
+@media (max-width: 640px) {
+  .adm-tg-link {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* History of a request: the note field, then the records newest first. */
+.adm-history {
+  display: grid;
+  gap: var(--gap-2);
+  grid-column: 1 / -1;
+}
+
+.adm-history__list {
+  display: grid;
+  gap: var(--gap-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

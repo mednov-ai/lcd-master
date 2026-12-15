@@ -1,0 +1,151 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { api, unwrap } from '../../api/client';
+import { useSubmit } from '../../api/hooks';
+import { t } from '../../i18n';
+import { formatDayTime, formatPhone, formatPrice } from '../../track/format';
+import { Button } from '../../ui/Button';
+import { orderPath, type RequestView } from '../orders/model';
+import { CancelForm } from './CancelForm';
+import { RequestHistory } from './RequestHistory';
+import { isLate } from './requestTime';
+import { VisitForm } from './VisitForm';
+
+type Open = 'visit' | 'cancel' | undefined;
+
+/** The outcome of the call in one line: the visit, the refusal or the order. */
+function Outcome({ request }: { request: RequestView }) {
+  const parts: string[] = [];
+  if (request.status === 'WAITING' && request.visitAt) {
+    parts.push(
+      t('admin.requests.visitLine', {
+        time: formatDayTime(request.visitAt),
+        point: request.visitPointName ?? '',
+      }),
+    );
+  }
+  if (request.status === 'CANCELLED' && request.cancelReason) {
+    const reason = t(`admin.requests.reasons.${request.cancelReason}`);
+    parts.push(request.cancelComment ? `${reason}: ${request.cancelComment}` : reason);
+  }
+  if (request.takenByName) parts.push(t('admin.requests.takenBy', { name: request.takenByName }));
+  if (parts.length === 0) return null;
+  return <span className="adm-list__sub">{parts.join(' · ')}</span>;
+}
+
+/** Items the customer chose on the site, with the prices of that moment. */
+function Items({ request }: { request: RequestView }) {
+  if (request.items.length === 0) return null;
+  return (
+    <ul className="adm-request__items">
+      {request.items.map((item, index) => (
+        <li key={index}>
+          {item.serviceName} —{' '}
+          {item.priceRub == null ? t('admin.order.priceOnCheck') : formatPrice(item.priceRub, item.fromPrice)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface ActionsProps {
+  request: RequestView;
+  onOpen: (open: Open) => void;
+  onChanged: () => void;
+}
+
+/** Steps open to the status (specs/repair-requests); the server checks every transition again. */
+function Actions({ request, onOpen, onChanged }: ActionsProps) {
+  const navigate = useNavigate();
+  const submit = useSubmit();
+  const status = request.status;
+  const open = status === 'NEW' || status === 'IN_PROGRESS' || status === 'WAITING';
+
+  async function step(action: 'take' | 'reopen') {
+    const path = { params: { path: { id: request.id } } };
+    const body = { version: request.version };
+    const call =
+      action === 'take'
+        ? api.POST('/api/v1/admin/requests/{id}/take', { ...path, body })
+        : api.POST('/api/v1/admin/requests/{id}/reopen', { ...path, body });
+    const saved = await submit.run(() => unwrap(call));
+    if (saved) onChanged();
+  }
+
+  return (
+    <div className="adm-actions">
+      {request.orderId && (
+        <Link className="btn btn--ghost cut" to={orderPath(request.orderId)}>
+          {t('admin.requests.openOrder')}
+        </Link>
+      )}
+      {open && !request.orderId && (
+        <Button onClick={() => void navigate('/admin/orders/new', { state: { request } })}>
+          {t('admin.requests.makeOrder')}
+        </Button>
+      )}
+      {status === 'NEW' && (
+        <Button variant="ghost" busy={submit.busy} onClick={() => void step('take')}>
+          {t('admin.requests.take')}
+        </Button>
+      )}
+      {open && (
+        <Button variant="ghost" onClick={() => onOpen('visit')}>
+          {status === 'WAITING' ? t('admin.requests.moveVisit') : t('admin.requests.visit')}
+        </Button>
+      )}
+      {open && (
+        <Button variant="ghost" onClick={() => onOpen('cancel')}>
+          {t('admin.requests.cancel')}
+        </Button>
+      )}
+      {status === 'CANCELLED' && (
+        <Button variant="ghost" busy={submit.busy} onClick={() => void step('reopen')}>
+          {t('admin.requests.reopen')}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** A request with its outcome, the steps after the call and the history (specs/repair-requests). */
+export function RequestCard({ request, onChanged }: { request: RequestView; onChanged: () => void }) {
+  const [open, setOpen] = useState<Open>();
+  const [history, setHistory] = useState(false);
+  const late = request.status === 'WAITING' && isLate(request.visitAt);
+  function done() {
+    setOpen(undefined);
+    onChanged();
+  }
+  return (
+    <li className="adm-list__row adm-request">
+      <span className="adm-list__main">
+        <b>{request.name ?? formatPhone(request.phone)}</b> {request.modelName}
+      </span>
+      <span className="adm-list__side">
+        {request.source === 'TELEGRAM' && (
+          <span className="adm-chip adm-chip--dark">{t('admin.requests.telegram')}</span>
+        )}
+        {late && <span className="adm-chip adm-chip--red">{t('admin.requests.noShow')}</span>}
+        <span className="adm-chip">{t(`admin.requests.status.${request.status}`)}</span>
+      </span>
+      <span className="adm-list__sub">
+        <a href={`tel:${request.phone}`}>{formatPhone(request.phone)}</a> · {formatDayTime(request.createdAt)}
+        {request.items.length > 0 && <> · {formatPrice(request.totalRub, request.totalFrom)}</>}
+        {request.orderNumber && <> · {t('admin.requests.order', { number: request.orderNumber })}</>}
+      </span>
+      <Outcome request={request} />
+      <Items request={request} />
+      {request.comment && <p className="adm-request__comment">{request.comment}</p>}
+      <Actions request={request} onOpen={setOpen} onChanged={onChanged} />
+      {open === 'visit' && <VisitForm request={request} onDone={done} onCancel={() => setOpen(undefined)} />}
+      {open === 'cancel' && (
+        <CancelForm request={request} onDone={done} onCancel={() => setOpen(undefined)} />
+      )}
+      <Button variant="ghost" onClick={() => setHistory(!history)} aria-expanded={history}>
+        {history ? t('admin.requests.hideHistory') : t('admin.requests.history')}
+      </Button>
+      {history && <RequestHistory requestId={request.id} />}
+    </li>
+  );
+}

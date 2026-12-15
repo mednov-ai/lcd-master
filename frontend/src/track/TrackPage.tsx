@@ -65,7 +65,7 @@ export function TrackPage() {
   if (loaded && loaded.order === null) body = <NotFoundOrder />;
   if (loaded?.order) {
     const bot = loaded.telegramBot;
-    const link = bot ? `https://t.me/${bot}?startapp=${encodeURIComponent(code)}` : undefined;
+    const link = bot ? `https://t.me/${bot}?start=${encodeURIComponent(code)}` : undefined;
     body = <TrackOrder order={loaded.order} telegramLink={link} />;
   }
   if (query.error && !loaded) {

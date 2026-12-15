@@ -1,0 +1,31 @@
+/** Visit times in the request forms: the browser's datetime-local value and back. */
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "2026-12-12T15:00" in the local time of the browser. */
+export function toLocalInput(date: Date): string {
+  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${day}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** The ISO instant of a datetime-local value, or null when it is empty or broken. */
+export function fromLocalInput(value: string): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+/** Hour of the default visit: tomorrow at noon. */
+const DEFAULT_HOUR = 12;
+
+/** The current visit, or tomorrow at noon. */
+export function defaultVisit(current: string | null | undefined, now: Date = new Date()): string {
+  if (current) return toLocalInput(new Date(current));
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, DEFAULT_HOUR, 0);
+  return toLocalInput(tomorrow);
+}
+
+/** A waiting customer is late when the visit time has passed. */
+export function isLate(visitAt: string | null | undefined, now: Date = new Date()): boolean {
+  return visitAt != null && new Date(visitAt).getTime() < now.getTime();
+}

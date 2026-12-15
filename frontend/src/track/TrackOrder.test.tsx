@@ -38,13 +38,13 @@ describe('TrackOrder', () => {
       status: 'READY',
       pickup: { name: 'Point 18', address: 'Khimki', phone: '+79636564312' },
     };
-    render(<TrackOrder order={ready} telegramLink="https://t.me/bot?startapp=code" />);
+    render(<TrackOrder order={ready} telegramLink="https://t.me/bot?start=code" />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('track.status.READY'));
     expect(screen.getByRole('link', { name: new RegExp(t('track.call')) }).getAttribute('href')).toBe(
       'tel:+79636564312',
     );
     expect(screen.getByRole('link', { name: t('track.telegram') }).getAttribute('href')).toContain(
-      'startapp=code',
+      'start=code',
     );
   });
 

@@ -9,7 +9,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.ConfigurableApplicationContext
 import org.springframework.stereotype.Component
-import ru.lcdmaster.common.service.Messages
 import ru.lcdmaster.telegram.Metadata
 import ru.lcdmaster.telegram.config.TelegramConfiguration
 import ru.lcdmaster.telegram.config.TelegramProperties
@@ -17,7 +16,7 @@ import ru.lcdmaster.telegram.config.TelegramProperties
 /**
  * Deployment step, not done on every start (design.md):
  * `java -jar lcd.jar --spring.main.web-application-type=none --lcd.telegram.webhook=register` sets the webhook
- * and the menu button; `--lcd.telegram.webhook=delete` removes the webhook for a rollback.
+ * (messages and button presses) and the standard menu button; `--lcd.telegram.webhook=delete` removes the webhook.
  */
 @Component
 @ConditionalOnProperty("lcd.telegram.webhook")
@@ -25,7 +24,6 @@ import ru.lcdmaster.telegram.config.TelegramProperties
 class WebhookRegistration(
     private val bot: BotApi,
     private val properties: TelegramProperties,
-    private val messages: Messages,
     private val context: ConfigurableApplicationContext,
     @Value("\${lcd.site.public-url:}") private val publicUrl: String,
 ) : ApplicationRunner {
@@ -49,7 +47,7 @@ class WebhookRegistration(
             return false
         }
         val hook = bot.setWebhook(site + Metadata.Api.WEBHOOK_PATH, properties.webhookSecret)
-        val menu = bot.setMenuButton(messages.get(Metadata.Texts.MENU_BUTTON), site + Metadata.Api.MINI_APP_PATH)
+        val menu = bot.resetMenuButton()
         return hook && menu
     }
 }

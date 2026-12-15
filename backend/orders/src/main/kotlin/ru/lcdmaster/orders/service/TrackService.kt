@@ -30,7 +30,7 @@ class TrackService(
     )
     private val codeFormat = Regex(Metadata.Tracking.CODE_PATTERN)
 
-    /** [address] keys the rate limit: the client address, or the Telegram user for the mini app. */
+    /** [address] keys the rate limit: the client address. */
     @Transactional(readOnly = true)
     fun track(code: String, address: String): TrackView {
         if (!limiter.tryAcquire(address)) tooManyRequests(Metadata.Errors.TRACK_TOO_MANY)
@@ -47,7 +47,7 @@ class TrackService(
         return clock.instant().isAfter(issuedAt.plus(Duration.ofDays(days)))
     }
 
-    /** What the customer may see: the same for the tracking page and the mini app. */
+    /** What the customer may see on the tracking page. */
     fun view(order: RepairOrder): TrackView {
         val steps = mutableListOf<TrackStep>()
         for (event in events.findAllByOrderIdOrderByCreatedAtAscIdAsc(order.id!!)) {

@@ -18,6 +18,11 @@ export default defineConfig(
     },
   },
   {
+    // The admin service worker is plain JS served as is.
+    files: ['public/admin-sw.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     // describe() blocks wrap whole test suites.
     files: ['**/*.test.{ts,tsx}', 'tests/**'],
     rules: { 'max-lines-per-function': 'off' },

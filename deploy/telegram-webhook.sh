@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Registers the bot webhook and the menu button, or deletes the webhook for a rollback.
+# Registers the bot webhook (messages and button presses) and resets the menu button, or deletes the webhook.
 # Runs on the stand as root; the token and the secret are read from /etc/lcd/lcd.env by the app.
 #   telegram-webhook.sh register | delete
 set -euo pipefail

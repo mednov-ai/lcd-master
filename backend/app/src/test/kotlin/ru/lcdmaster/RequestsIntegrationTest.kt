@@ -1,5 +1,8 @@
 package ru.lcdmaster
 
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import java.nio.file.Files
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -102,16 +105,94 @@ class RequestsIntegrationTest : IntegrationTest() {
     }
 
     @Test
-    fun `admin changes status and anonymous cannot read requests`() {
+    fun `a request goes from the call to the order, every step lands in the history`() {
         assertEquals(401, client("10.3.0.5").get("/api/v1/admin/requests").status)
-        client("10.3.0.6").post("/api/v1/requests", mapOf("phone" to "89165554433", "consent" to true), withCsrf = false)
+        val sent = mapOf("phone" to "89165554433", "consent" to true)
+        client("10.3.0.6").post("/api/v1/requests", sent, withCsrf = false)
         val s = staff()
-        val item = s.get("/api/v1/admin/requests?status=NEW").json!!["items"].first { it["phone"].asString() == "+79165554433" }
-        val change = mapOf("status" to "IN_PROGRESS", "version" to item["version"].asLong())
-        val changed = s.patch("/api/v1/admin/requests/${item["id"].asString()}", change)
-        assertEquals(200, changed.status)
-        assertEquals("IN_PROGRESS", changed.json!!["status"].asString())
         val news = s.get("/api/v1/admin/requests?status=NEW").json!!["items"]
-        assertTrue(news.none { it["id"].asString() == item["id"].asString() })
+        val item = news.first { it["phone"].asString() == "+79165554433" }
+        val id = item["id"].asString()
+        val base = "/api/v1/admin/requests/$id"
+
+        val taken = s.post("$base/take", mapOf("version" to item["version"].asLong()))
+        assertEquals(200, taken.status, taken.body)
+        assertEquals("IN_PROGRESS", taken.json!!["status"].asString())
+        assertTrue(s.get("/api/v1/admin/requests?status=NEW").json!!["items"].none { it["id"].asString() == id })
+        val stale = s.post("$base/take", mapOf("version" to item["version"].asLong()))
+        assertEquals(409, stale.status)
+
+        val point = s.get("/api/v1/admin/points").json!![0]
+        val yesterday = Instant.now().minus(Duration.ofDays(1)).toString()
+        val version = taken.json!!["version"].asLong()
+        val pointId = point["id"].asString()
+        val past = s.post("$base/visit", mapOf("version" to version, "visitAt" to yesterday, "pointId" to pointId))
+        assertEquals(400, past.status)
+        assertTrue(past.json!!["fields"].has("visitAt"), past.body)
+        val visitAt = Instant.now().plus(Duration.ofMinutes(5))
+        val before = s.get("/api/v1/admin/requests").json!!["visitsToday"].asLong()
+        val visit = mapOf("version" to version, "visitAt" to visitAt.toString(), "pointId" to pointId)
+        val waiting = s.post("$base/visit", visit)
+        assertEquals(200, waiting.status, waiting.body)
+        assertEquals("WAITING", waiting.json!!["status"].asString())
+        assertEquals(point["name"].asString(), waiting.json!!["visitPointName"].asString())
+        val zone = ZoneId.of("Europe/Moscow")
+        val today = visitAt.atZone(zone).toLocalDate() == Instant.now().atZone(zone).toLocalDate()
+        val list = s.get("/api/v1/admin/requests?status=WAITING").json!!
+        assertEquals(before + if (today) 1 else 0, list["visitsToday"].asLong())
+        assertTrue(list["items"].any { it["id"].asString() == id })
+
+        val other = s.post("$base/cancel", mapOf("version" to waiting.json!!["version"].asLong(), "reason" to "OTHER"))
+        assertEquals(400, other.status)
+        assertTrue(other.json!!["fields"].has("comment"), other.body)
+        assertEquals(201, s.post("$base/notes", mapOf("text" to "called twice, no answer")).status)
+
+        val form = mapOf(
+            "phone" to "+79165554433", "pointId" to point["id"].asString(), "deviceName" to "Nokia 3310",
+            "serviceIds" to emptyList<String>(), "problem" to "no sound", "requestId" to id,
+        )
+        val order = s.post("/api/v1/admin/orders", form)
+        assertEquals(201, order.status, order.body)
+        val number = order.json!!["number"].asString()
+        val done = s.get("/api/v1/admin/requests?status=DONE").json!!["items"].single { it["id"].asString() == id }
+        assertEquals(number, done["orderNumber"].asString())
+
+        val events = s.get("$base/events").json!!
+        val history = mutableListOf<String>()
+        for (index in 0 until events.size()) history.add(events[index]["text"].asString())
+        assertEquals(4, history.size, history.toString())
+        assertTrue(history[0].contains(number), history.toString())
+        assertEquals("called twice, no answer", history[1])
+        assertTrue(history[2].contains(point["name"].asString()), history.toString())
+    }
+
+    @Test
+    fun `a refused request has a reason, can be reopened, and gives no order`() {
+        val form = mapOf("phone" to "89165554400", "consent" to true)
+        client("10.3.0.7").post("/api/v1/requests", form, withCsrf = false)
+        val s = staff()
+        val news = s.get("/api/v1/admin/requests?status=NEW").json!!["items"]
+        val item = news.first { it["phone"].asString() == "+79165554400" }
+        val base = "/api/v1/admin/requests/${item["id"].asString()}"
+        val reason = mapOf(
+            "version" to item["version"].asLong(), "reason" to "TOO_EXPENSIVE", "comment" to "found cheaper",
+        )
+        val refused = s.post("$base/cancel", reason)
+        assertEquals(200, refused.status, refused.body)
+        assertEquals("TOO_EXPENSIVE", refused.json!!["cancelReason"].asString())
+
+        val point = s.get("/api/v1/admin/points").json!![0]["id"].asString()
+        val orderForm = mapOf(
+            "phone" to "+79165554400", "pointId" to point, "deviceName" to "Nokia 3310",
+            "serviceIds" to emptyList<String>(), "problem" to "no sound", "requestId" to item["id"].asString(),
+        )
+        val order = s.post("/api/v1/admin/orders", orderForm)
+        assertEquals(400, order.status, order.body)
+        assertTrue(order.json!!["fields"].has("requestId"), order.body)
+
+        val reopened = s.post("$base/reopen", mapOf("version" to refused.json!!["version"].asLong()))
+        assertEquals(200, reopened.status, reopened.body)
+        assertEquals("IN_PROGRESS", reopened.json!!["status"].asString())
+        assertTrue(reopened.json!!["cancelReason"].isNull)
     }
 }

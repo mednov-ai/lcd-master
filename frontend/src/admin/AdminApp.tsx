@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
+import { t } from '../i18n';
 import { LcdLoader } from '../ui/LcdLogo';
 import { useDelayed } from '../ui/useDelayed';
 import { AuthProvider, useAuth } from './auth/auth';
@@ -12,6 +13,7 @@ import { NewOrderPage } from './orders/NewOrderPage';
 import { OrderPage } from './orders/OrderPage';
 import { RequestsPage } from './requests/RequestsPage';
 import { StaffPage } from './staff/StaffPage';
+import { installAdminManifest } from './security/push';
 import { SecurityPage } from './security/SecurityPage';
 import { ReceiptPage } from './receipt/ReceiptPage';
 import { CatalogPage } from './prices/CatalogPage';
@@ -56,6 +58,8 @@ function Gate() {
 }
 
 export function AdminApp() {
+  // The admin, not the site, is what an employee adds to the home screen to get notifications.
+  useEffect(() => installAdminManifest(t('admin.push.appTitle')), []);
   return (
     <AuthProvider>
       <Gate />

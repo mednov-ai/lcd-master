@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { admin, call, openAs } from './helpers';
+import ru from '../../src/i18n/ru.json' with { type: 'json' };
 
 /**
  * One form layout in every admin section (specs/admin-workspace, "Uniform form layout"):
@@ -116,4 +117,25 @@ test('an error under a field does not move the button beside it', async ({ page 
   const after = await button.boundingBox();
   expect(after?.y).toBe(before?.y);
   await expectAligned(page, 'orders search with an error');
+});
+
+test('the visit and refusal forms of a request stand on one line', async ({ page }) => {
+  const digits = String(Date.now()).slice(-7);
+  const sent = await page.request.post('api/v1/requests', {
+    data: { name: 'Layout', phone: `+7 916 ${digits}`, consent: true },
+  });
+  expect(sent.ok(), await sent.text()).toBeTruthy();
+  await openAs(page, admin(), 'admin/requests?status=NEW');
+  const row = page
+    .getByRole('listitem')
+    .filter({ has: page.locator(`a[href="tel:+7916${digits}"]`) })
+    .first();
+  await row.getByRole('button', { name: ru.admin.requests.visit }).click();
+  await expect(row.getByRole('form', { name: ru.admin.requests.visitTitle })).toBeVisible();
+  await expectAligned(page, 'visit form');
+  await expectNoSideScroll(page, 'visit form');
+  await row.getByRole('button', { name: ru.admin.requests.cancel }).first().click();
+  await expect(row.getByRole('form', { name: ru.admin.requests.refuseTitle })).toBeVisible();
+  await expectAligned(page, 'refusal form');
+  await expectNoSideScroll(page, 'refusal form');
 });

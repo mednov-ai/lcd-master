@@ -1,6 +1,7 @@
 package ru.lcdmaster.common.contract
 
 import ru.lcdmaster.common.entity.StaffRole
+import ru.lcdmaster.dto.OrderCard
 import ru.lcdmaster.dto.PriceSnapshot
 import ru.lcdmaster.dto.RequestDraft
 import java.util.UUID
@@ -39,21 +40,33 @@ interface RepairRequests {
     /** Request without an order yet; an unknown request or one already taken is an error. */
     fun draft(requestId: UUID): RequestDraft
 
-    /** Links the order to the request and marks the request done. */
-    fun linkOrder(requestId: UUID, orderId: UUID)
+    /**
+     * Links the order [orderNumber] to an open request, marks the request done and writes it into the request
+     * history in the name of [staffName]; a closed request is an error.
+     */
+    fun linkOrder(requestId: UUID, orderId: UUID, orderNumber: String, staffName: String)
+
+    /**
+     * Takes a new request into work from a staff channel on behalf of [staffName] (the account name).
+     * False when it is no longer new; a concurrent take of the same request fails on its version.
+     */
+    fun take(requestId: UUID, staffName: String): Boolean
+
+    /** Account name of whoever took the request, or null. */
+    fun takenBy(requestId: UUID): String?
 }
 
-/** Customer of the Telegram mini app, proved by signed launch data; the security principal of the mini-app API. */
-data class TelegramClient(val userId: Long)
+/** Implemented by the orders module: names of service points for other modules (a visit in a request). */
+fun interface ServicePoints {
+    /** Name of the point, or null for an unknown one. */
+    fun name(pointId: UUID): String?
+}
 
-/** Implemented by the telegram module: what the mini app knows about its user. */
-interface TelegramCustomers {
-    /** Phone that Telegram confirmed for this user (a contact of his own), or null. */
-    fun verifiedPhone(userId: Long): String?
+/** Implemented by the orders module: order cards for customer channels (the bot), no personal data. */
+interface CustomerOrders {
+    /** Card by a valid tracking code, or null for an unknown code or an order whose tracking has expired. */
+    fun byCode(code: String): OrderCard?
 
-    /** Tracking codes of orders the user opened by a receipt link or QR code, newest first. */
-    fun openedCodes(userId: Long): List<String>
-
-    /** Keeps an order opened by its code in the user's list. */
-    fun rememberCode(userId: Long, code: String)
+    /** Orders by the confirmed [phone] and by the opened [codes]: unfinished first, then the newest. */
+    fun forCustomer(phone: String?, codes: List<String>): List<OrderCard>
 }

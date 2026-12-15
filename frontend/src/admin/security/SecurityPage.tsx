@@ -7,6 +7,8 @@ import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
 import { useToast } from '../../ui/Toast';
 import { useAuth } from '../auth/auth';
+import { PushBlock } from './PushBlock';
+import { TelegramLink } from './TelegramLink';
 import { useAddPasskey } from './useAddPasskey';
 
 const loadPasskeys = (signal: AbortSignal) => unwrap(api.GET('/api/v1/admin/security/passkeys', { signal }));
@@ -197,6 +199,8 @@ export function SecurityPage() {
     <section className="adm-page">
       <h1 className="disp adm-title">{t('admin.security.title')}</h1>
       <Passkeys />
+      <PushBlock />
+      <TelegramLink />
       <PasswordForm />
     </section>
   );

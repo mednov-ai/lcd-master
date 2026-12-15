@@ -78,13 +78,22 @@ lcd:
     # Warranty offered at issue; the owner confirms the value (AGENTS.md: up to 180 days).
     default-warranty-days: ${LCD_DEFAULT_WARRANTY_DAYS:90}
   telegram:
-    # Bot of the mini app. Without the token the bot, the mini-app API and the Telegram buttons are off.
+    # Bot for customers and linked employees. Without the token the bot and the Telegram buttons are off.
     bot-token: ${LCD_TELEGRAM_BOT_TOKEN:}
     bot-username: ${LCD_TELEGRAM_BOT_USERNAME:}
     # Telegram sends it in X-Telegram-Bot-Api-Secret-Token: 1-256 chars of A-Z a-z 0-9 _ -.
     webhook-secret: ${LCD_TELEGRAM_WEBHOOK_SECRET:}
     # Optional outgoing HTTP proxy to api.telegram.org, host:port.
     proxy: ${LCD_TELEGRAM_PROXY:}
+  push:
+    # Browser notifications to staff about new requests (web push). Without the keys they are off.
+    # Keys: java -jar lcd.jar --spring.main.web-application-type=none --lcd.push-generate-keys
+    vapid-public-key: ${LCD_PUSH_VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${LCD_PUSH_VAPID_PRIVATE_KEY:}
+    # Contact for push services: mailto: or the site address.
+    subject: ${LCD_PUSH_SUBJECT:}
+    # Optional outgoing HTTP proxy to the push services, host:port.
+    proxy: ${LCD_PUSH_PROXY:}
   webauthn:
     rp-id: ${LCD_RP_ID:localhost}
     rp-name: LCD Master
