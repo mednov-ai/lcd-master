@@ -24,3 +24,16 @@
 ## Откат
 
 `deploy/publish.sh rollback` — вернёт `f0d7c3a5f0ae`. База не менялась.
+
+## Дополнение: значок сайта в Safari (релиз `218ead1582f7`, было `c7aa32edb5ea`)
+
+- **Причина:** у сайта был только SVG-значок. Safari на Mac и iPhone его во вкладке не показывает и запрашивает `/favicon.ico` от корня домена, а там на стенде 404 от Play&Say.
+- **Что сделано:** рядом с `favicon.svg` подключены `site-icon-32.png`, `site-icon-16.png` и `apple-touch-icon` `site-icon-180.png` (эмблема на белом поле), все из `/lcd/`. Админка при загрузке заменяет `apple-touch-icon` сайта своим `admin-icon-180.png`.
+- **Проверки:**
+  - локально: vitest — 142 passed, ESLint, Playwright `site-icon`, `staff-link`, `home-steady` — 10 passed;
+  - дамп перед выкладкой `/var/backups/lcd/lcd-20261215-200711-before-218ead1582f7.dump`, health поднялся;
+  - отвечают 200 с картинкой: `/lcd/favicon.svg`, `/lcd/site-icon-16.png`, `/lcd/site-icon-32.png`, `/lcd/site-icon-180.png`, `/lcd/admin-icon-180.png`; страницы `/lcd/`, `/lcd/admin`, `/lcd/privacy`, `/lcd/api/v1/catalog`, `/repair_demo/` — 200;
+  - `lcd` и `repairdevice` active, ошибок в журнале `lcd` нет; доступно 783 МБ, RSS `lcd` — 378 МБ;
+  - Playwright стенда (Chromium и WebKit, 375 и 1440 px, с новым тестом значков) — 256 passed, 12 skipped.
+- **Не проверено:** вкладка в настоящем Safari на Mac и iPhone. Safari долго хранит значки сайта: смотреть в приватном окне.
+- **Откат:** `deploy/publish.sh rollback` вернёт `c7aa32edb5ea`.
