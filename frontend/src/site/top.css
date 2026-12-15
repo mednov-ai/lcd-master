@@ -103,6 +103,16 @@ body:has(main.home) {
   font-weight: 600;
 }
 
+/* Stand-ins that hold the place of data still on its way (HomeTop, QuickPick): the screen does not jump. */
+.top__rating.is-waiting,
+.quick-wait {
+  visibility: hidden;
+}
+
+.quick-wait__pill {
+  width: 7.5em;
+}
+
 .top__find {
   margin-top: 40px;
   max-width: 760px;

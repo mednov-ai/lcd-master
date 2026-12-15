@@ -10,15 +10,26 @@ type Catalog = components['schemas']['CatalogView'];
 
 const rating = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-/** The lower rating of the two points on Yandex Maps, when the reviews have come. */
+/** Stands in for the rating while the reviews load: the line keeps its length and does not jump. */
+const PLACEHOLDER_RATING = 5;
+
+/**
+ * The lower rating of the two points on Yandex Maps. While the reviews load (undefined) an invisible
+ * stand-in holds its place; when they fail (null) or carry no rating the place goes.
+ */
 function Facts({ reviews }: { reviews: ReviewsData | null | undefined }) {
   const ratings = (reviews?.sources ?? []).map((s) => s.rating).filter((r): r is number => r != null);
+  const waiting = reviews === undefined;
+  const shown = waiting ? PLACEHOLDER_RATING : Math.min(...ratings);
   return (
     <p className="top__sub">
-      {ratings.length > 0 && (
-        <span className="top__rating">
+      {(waiting || ratings.length > 0) && (
+        <span
+          className={waiting ? 'top__rating is-waiting' : 'top__rating'}
+          aria-hidden={waiting || undefined}
+        >
           <span aria-hidden="true">★ </span>
-          {t('site.top.rating', { rating: rating.format(Math.min(...ratings)) })}
+          {t('site.top.rating', { rating: rating.format(shown) })}
         </span>
       )}
       {t('site.top.facts')}
@@ -73,6 +84,7 @@ export function HomeTop({ catalog, reviews, selected, onPick, onReset, inputRef,
             favorites={catalog?.favorites ?? []}
             selectedSlug={selected?.slug}
             onPick={onPick}
+            waiting={catalog === undefined}
           />
         </div>
       </div>

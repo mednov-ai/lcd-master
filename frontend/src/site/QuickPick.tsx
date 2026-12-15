@@ -9,6 +9,8 @@ interface QuickPickProps {
   favorites: string[];
   selectedSlug: string | undefined;
   onPick: (model: SearchModel) => void;
+  /** The catalog has not come yet: hold its place. */
+  waiting?: boolean;
 }
 
 function pillClass(on: boolean): string {
@@ -128,8 +130,40 @@ function Brands({ models, brands, selectedSlug, onPick }: Omit<QuickPickProps, '
   );
 }
 
+/** Invisible pills that hold the place of "most repaired" until the catalog comes. */
+const GHOST_PILLS = 6;
+
+/**
+ * Until the catalog comes: an invisible stand-in of the same height. The first screen stands on its
+ * bottom edge, so without it the title and the search would jump up when the models arrive.
+ */
+function Waiting() {
+  return (
+    <div className="quick-wait" aria-hidden="true">
+      <div className="quick">
+        <div className="quick__head">
+          <span>{t('site.quick.popular')}</span>
+          <span className="quick__howto">{t('site.quick.howtoButton')}</span>
+        </div>
+        <div className="scroller">
+          {Array.from({ length: GHOST_PILLS }, (_, i) => (
+            <span key={i} className="pill cut quick-wait__pill" />
+          ))}
+        </div>
+      </div>
+      <div className="brands">
+        <p className="brands__row">
+          <span className="brands__lead">{t('site.quick.otherBrand')}</span>
+          <span className="brands__b" />
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /** Popular models (one tap to prices) and brand, then model (two taps). */
 export function QuickPick(props: QuickPickProps) {
+  if (props.waiting) return <Waiting />;
   return (
     <>
       <Popular {...props} />
