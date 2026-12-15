@@ -5,7 +5,7 @@ import { t } from '../i18n';
 import { formatPhone } from '../track/format';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
-import { ANCHORS, PHONES, REPAIR_POINT } from './contacts';
+import { ANCHORS, PHONES, PRIVACY_PATH, REPAIR_POINT } from './contacts';
 import { pointText, RepairPoint } from './RepairPoint';
 import type { PublicPrice } from './prices';
 import { revealRef } from './reveal';
@@ -57,7 +57,7 @@ function Done({ onAgain }: { onAgain: () => void }) {
   );
 }
 
-/** Consent to personal data processing; the text itself is a placeholder until the customer gives it. */
+/** Consent to personal data processing, with a link to the policy in a new tab: the form keeps what was typed. */
 function Consent({
   checked,
   error,
@@ -72,7 +72,11 @@ function Consent({
       <label className={error ? 'book__consent book__consent--error' : 'book__consent'}>
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
         <span>
-          {t('site.form.consent')} <span className="stub">{t('site.form.consentStub')}</span>
+          {t('site.form.consent')}{' '}
+          <a href={`${import.meta.env.BASE_URL}${PRIVACY_PATH}`} target="_blank" rel="noopener">
+            {t('site.form.consentLink')}
+          </a>
+          . {t('site.form.consentAction')}
         </span>
       </label>
       {error && (

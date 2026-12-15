@@ -1,5 +1,6 @@
 import { createBrowserRouter, Outlet } from 'react-router';
 import { ToastProvider } from '../ui/Toast';
+import { PRIVACY_PATH } from '../site/contacts';
 import { HomePage } from '../site/HomePage';
 import { NotFound, RouteError, RouteLoading } from './RouteStates';
 
@@ -26,6 +27,10 @@ export const router = createBrowserRouter(
         {
           path: 'o/:code',
           lazy: async () => ({ Component: (await import('../track/TrackPage')).TrackPage }),
+        },
+        {
+          path: PRIVACY_PATH,
+          lazy: async () => ({ Component: (await import('../site/legal/PrivacyPage')).PrivacyPage }),
         },
         {
           path: 'admin/*',

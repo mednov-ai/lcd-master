@@ -36,6 +36,9 @@ export const PHONES = ['+79636564312', '+79686102010', '+79253586689'];
 
 export const MAIN_PHONE = PHONES[0];
 
+/** Path of the personal data processing policy, from the root of the site (router.tsx, specs/privacy-policy). */
+export const PRIVACY_PATH = 'privacy';
+
 /** Element ids the header and the bottom bar link to. */
 export const ANCHORS = {
   prices: 'prices',

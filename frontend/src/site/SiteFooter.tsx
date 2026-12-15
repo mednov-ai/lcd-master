@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { ANCHORS, MAIN_PHONE, POINTS } from './contacts';
+import { ANCHORS, MAIN_PHONE, POINTS, PRIVACY_PATH } from './contacts';
 import { BookLink, type BookLinkProps } from './BookLink';
 import { pointText } from './RepairPoint';
 import { Wordmark } from './Wordmark';
@@ -21,6 +21,7 @@ export function SiteFooter({ telegramBot }: { telegramBot: string | null | undef
             {t('site.footer.reviews')}
           </a>
           <a href={`#${ANCHORS.addresses}`}>{t('site.nav.addresses')}</a>
+          <a href={`${import.meta.env.BASE_URL}${PRIVACY_PATH}`}>{t('site.footer.privacy')}</a>
         </nav>
       </div>
       <div className="wrap site-ft__low">

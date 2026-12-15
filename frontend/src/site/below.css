@@ -564,6 +564,13 @@
   accent-color: var(--accent-main);
 }
 
+/* The policy link inside the consent: underlined like the other text links, the label stays a checkbox target. */
+.book__consent a {
+  color: var(--accent-main);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Footer and phone bar */
 .site-ft {
   /* Room under the footer for the floating price reminder. */

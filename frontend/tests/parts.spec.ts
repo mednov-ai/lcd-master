@@ -27,6 +27,11 @@ test.describe('each part loads only its own code', () => {
     });
   }
 
+  test('the home page does not load the privacy policy, its own page does', async ({ page }) => {
+    expect(chunk(await scriptsLoaded(page, './'), 'PrivacyPage')).toEqual([]);
+    expect(chunk(await scriptsLoaded(page, 'privacy'), 'PrivacyPage')).toHaveLength(1);
+  });
+
   test('the admin loads its own chunk', async ({ page }) => {
     const urls = await scriptsLoaded(page, 'admin/');
     expect(chunk(urls, 'AdminApp')).toHaveLength(1);
