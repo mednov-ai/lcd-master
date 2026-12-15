@@ -110,6 +110,8 @@ export function installAdminManifest(title: string, base = import.meta.env.BASE_
     head.appendChild(element);
   };
   add('link', { rel: 'manifest', href: `${base}admin.webmanifest` });
+  // The page already has the site icon: the admin replaces it, so iOS has only one to choose from.
+  for (const siteIcon of head.querySelectorAll('link[rel="apple-touch-icon"]')) siteIcon.remove();
   add('link', { rel: 'apple-touch-icon', href: `${base}admin-icon-180.png` });
   add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   add('meta', { name: 'apple-mobile-web-app-title', content: title });

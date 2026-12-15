@@ -24,6 +24,13 @@
 - [x] 4.3 Поставить `PhoneField` в форму записи (`BookingSection.tsx`), отправлять `+7` и 10 цифр, заменить `isPhoneComplete` проверкой 10 цифр; проверка — `tests/home-booking.spec.ts`: все сценарии «Маска телефона в заявке» (ввод, буквы, лишняя цифра, вставка с 8, неподходящая вставка, неполный номер) в Chromium и WebKit, 375 и 1440 px
 - [x] 4.4 Поставить `PhoneField` в `CustomerBlock.tsx`: телефон из заявки показывается по маске, поиск клиента после 10-й цифры или потери фокуса с полным номером; проверка — `tests/admin/orders.spec.ts`: заказ из заявки и ввод при приёмке показывают прошлые заказы
 
+## 6. Значок сайта
+
+- [x] 6.1 Сделать `public/site-icon-16.png`, `site-icon-32.png` и `site-icon-180.png` (белое поле) из эмблемы `sketches/logo/lcd-master-full-flat.svg`; проверка — размеры файлов в пикселях верные, эмблема видна на 16 px. Итог: отрисованы Chrome из `favicon.svg` (в нём эмблема из `lcd-master-full-flat.svg`); у 180 px белое поле и отступ 12 %, как у `admin-icon-180.png`
+- [x] 6.2 Подключить их в `index.html` (`icon` PNG 32 и 16, `apple-touch-icon` 180) рядом с `favicon.svg`; проверка — в собранном `dist/index.html` все пути начинаются с `BASE_URL`, `/lcd` в исходниках нет
+- [x] 6.3 Тест Playwright (Chromium и WebKit): каждый `link[rel~=icon]` и `apple-touch-icon` главной отвечает 200 с типом `image/*`, запросов к `/favicon.ico` от корня домена нет; админка на «Домой» по-прежнему ставит `admin-icon-180.png`. Итог: сайт — `tests/site-icon.spec.ts` (Chrome), WebKit — `tests/stand/site.spec.ts` на стенде; админка теперь заменяет `apple-touch-icon` сайта своим, а не добавляет второй (`push.ts`, юнит-тест)
+- [ ] 6.4 После выкладки открыть стенд в Safari (Mac и iPhone, приватное окно): эмблема во вкладке видна
+
 ## 5. Общая проверка
 
 - [x] 5.1 `npm run build` (ESLint, типы, длина файлов и функций), `npm test` и Playwright в `frontend/` проходят; русских букв в `.ts/.tsx` нет

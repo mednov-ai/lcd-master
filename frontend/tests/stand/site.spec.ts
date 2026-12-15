@@ -111,3 +111,18 @@ test('the stand is closed from search engines', async ({ page }) => {
     expect(response.headers()['x-robots-tag']).toContain('noindex');
   }
 });
+
+test('the site icons are images under the site path, for Safari too', async ({ page, baseURL }) => {
+  await page.goto('./');
+  const base = new URL(baseURL!).pathname;
+  const hrefs = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href') ?? ''));
+  expect(hrefs.length).toBe(4);
+  for (const href of hrefs) {
+    expect(href.startsWith(base), href).toBe(true);
+    const response = await page.request.get(new URL(href, baseURL).toString());
+    expect(response.status(), href).toBe(200);
+    expect(response.headers()['content-type'], href).toMatch(/^image\//);
+  }
+});
