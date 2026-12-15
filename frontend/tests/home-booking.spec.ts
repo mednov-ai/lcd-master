@@ -1,5 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
+import ru from '../src/i18n/ru.json' with { type: 'json' };
 import { site, stubSite } from './home-stubs';
+
+/** A paste the way a browser sends it: the field reads the clipboard text from the event. */
+async function paste(page: Page, text: string) {
+  await page
+    .locator('#book')
+    .getByLabel(site.form.phone)
+    .evaluate((input, value) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', value);
+      input.dispatchEvent(
+        new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }),
+      );
+    }, text);
+}
 
 const form = (page: Page) => page.locator('#book');
 
@@ -14,6 +29,64 @@ async function fill(page: Page, phone: string, consent = true) {
 
 const send = (page: Page) => form(page).getByRole('button', { name: site.form.send }).click();
 
+test.describe('phone mask', () => {
+  const field = (page: Page) => form(page).getByLabel(site.form.phone);
+
+  test('typed digits become +7 (XXX) XXX-XX-XX, letters and an 11th digit do not get in', async ({
+    page,
+  }) => {
+    const stubs = await stubSite(page);
+    await page.goto('./');
+    await field(page).click();
+    await page.keyboard.type('96a3656431299');
+    await expect(field(page)).toHaveValue('(963) 656-43-12');
+    await expect(form(page).locator('.phone__prefix')).toHaveText('+7');
+    await form(page)
+      .getByRole('checkbox', { name: new RegExp(site.form.consent) })
+      .check();
+    await send(page);
+    await expect(form(page).getByRole('heading', { name: site.form.doneTitle })).toBeVisible();
+    expect(stubs.requests[0]).toMatchObject({ phone: '+79636564312' });
+  });
+
+  test('a country code typed out of habit is dropped, Backspace skips the dashes', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('./');
+    await field(page).click();
+    await page.keyboard.type('89636564312');
+    await expect(field(page)).toHaveValue('(963) 656-43-12');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await expect(field(page)).toHaveValue('(963) 656-4');
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(field(page)).toHaveValue('(963) 656-43');
+  });
+
+  for (const [pasted, shown] of [
+    ['8 (963) 656-43-12', '(963) 656-43-12'],
+    ['+7 963 656 43 12', '(963) 656-43-12'],
+  ]) {
+    test(`a pasted "${pasted}" becomes the number`, async ({ page }) => {
+      await stubSite(page);
+      await page.goto('./');
+      await field(page).click();
+      await paste(page, pasted);
+      await expect(field(page)).toHaveValue(shown);
+    });
+  }
+
+  test('a pasted text that is not a number keeps the input and explains', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('./');
+    await field(page).click();
+    await page.keyboard.type('963');
+    await paste(page, 'call me later');
+    await expect(field(page)).toHaveValue('(963');
+    await expect(form(page).getByText(ru.ui.phone.paste)).toBeVisible();
+  });
+});
+
 test.describe('booking', () => {
   test('the request carries the model and the ticked services', async ({ page }) => {
     const stubs = await stubSite(page);
@@ -26,7 +99,7 @@ test.describe('booking', () => {
     expect(stubs.requests).toEqual([
       {
         name: 'Ivan',
-        phone: '+7 916 123-45-67',
+        phone: '+79161234567',
         modelSlug: 'apple-iphone-13',
         serviceIds: ['screen'],
         comment: null,

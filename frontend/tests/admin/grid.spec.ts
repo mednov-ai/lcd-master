@@ -216,7 +216,7 @@ test('the service names stay under the admin header while the page scrolls down 
   const names = Array.from({ length: 30 }, (_, i) => `Phone-${i}`);
   const brand = await brandWithModels(api, names);
   await openAs(page, boss, `admin/prices?brand=${brand.id}`);
-  const head = page.locator('.adm-grid__table thead th').nth(1);
+  const head = page.locator('.adm-grid__head thead th').nth(1);
   const menu = page.locator('.adm-hd');
   const middle = page.getByRole('link', { name: brand.models[20].name });
   // The page itself scrolls, whatever the pointer is over: the names follow it down.
@@ -234,10 +234,73 @@ test('the service names stay under the admin header while the page scrolls down 
   await expect(page.getByRole('button', { name: p.saveAll })).toBeInViewport();
   // Past the table the names leave with it.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const table = (await page.locator('.adm-grid__table').boundingBox())!;
+  const table = (await page.locator('.adm-grid__rows').boundingBox())!;
   const headBox = (await head.boundingBox())!;
   expect(headBox.y + headBox.height).toBeLessThanOrEqual(table.y + table.height);
   await api.dispose();
+});
+
+test('the service names stand still under the header in every frame of a wheel scroll', async ({
+  page,
+  baseURL,
+}) => {
+  const boss = await employee(baseURL!, ['ADMIN']);
+  const api = await signedApi(baseURL!, boss);
+  const brand = await brandWithModels(
+    api,
+    Array.from({ length: 40 }, (_, i) => `Phone-${i}`),
+  );
+  await openAs(page, boss, `admin/prices?brand=${brand.id}`);
+  await expect(page.getByRole('link', { name: brand.models[0].name })).toBeVisible();
+  // Held by CSS sticky, not moved by script after the scroll.
+  const head = page.locator('.adm-grid__head');
+  expect(await head.evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
+  // Every frame of a smooth wheel scroll: the names stay right under the menu once they reached it.
+  const box = await page.locator('.adm-grid__frame').boundingBox();
+  await page.mouse.move(box!.x + 200, 300);
+  const gaps = page.evaluate(
+    () =>
+      new Promise<number[]>((done) => {
+        const seen: number[] = [];
+        const frame = () => {
+          const menu = document.querySelector('.adm-hd')!.getBoundingClientRect().bottom;
+          const names = document.querySelector('.adm-grid__head')!.getBoundingClientRect().top;
+          if (names <= menu + 0.5) seen.push(Math.abs(names - menu));
+          if (seen.length < 40) requestAnimationFrame(frame);
+          else done(seen);
+        };
+        requestAnimationFrame(frame);
+      }),
+  );
+  for (let i = 0; i < 30; i++) await page.mouse.wheel(0, 120);
+  expect(Math.max(...(await gaps))).toBeLessThanOrEqual(0.5);
+  // Sideways the names move with their columns.
+  const rows = page.locator('.adm-grid__scroll');
+  await rows.evaluate((el) => (el.scrollLeft = 150));
+  const name = page.locator('.adm-grid__head thead th').nth(2);
+  const cell = page.locator('.adm-grid__rows tbody tr').first().locator('td').nth(1);
+  await expect(async () => {
+    const a = (await name.boundingBox())!;
+    const b = (await cell.boundingBox())!;
+    expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(a.width - b.width)).toBeLessThanOrEqual(1);
+  }).toPass();
+  await api.dispose();
+});
+
+test('the admin header links to the site, and the site links back', async ({ page, baseURL }) => {
+  const seller = await employee(baseURL!, ['SELLER']);
+  await openAs(page, seller);
+  await page.getByRole('banner').getByRole('link', { name: ru.admin.menu.site }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.getByRole('banner').getByRole('link', { name: ru.site.header.admin }).click();
+  await expect(page.getByRole('navigation', { name: ru.admin.title })).toBeVisible();
+  // After signing out the site no longer offers the admin.
+  await page.getByRole('button', { name: ru.admin.menu.logout }).click();
+  await expect(page.getByRole('heading', { name: ru.admin.login.title })).toBeVisible();
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: ru.site.header.admin })).toHaveCount(0);
 });
 
 test('on a phone the search is in view and the other filters open under "Filters"', async ({
@@ -268,7 +331,7 @@ test('on a phone the search is in view and the other filters open under "Filters
 test('a seller sees the brand grid without inputs, and it fits the screen', async ({ page, baseURL }) => {
   const seller = await employee(baseURL!, ['SELLER']);
   await openAs(page, seller, 'admin/prices');
-  await expect(page.locator('.adm-grid__table').first()).toBeVisible();
+  await expect(page.locator('.adm-grid__rows').first()).toBeVisible();
   await expect(page.locator('.adm-grid__input')).toHaveCount(0);
   await expect(page.getByRole('button', { name: p.saveAll })).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

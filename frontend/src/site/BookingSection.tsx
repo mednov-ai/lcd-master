@@ -5,6 +5,8 @@ import { t } from '../i18n';
 import { formatPhone } from '../track/format';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
+import { fullPhone, isNationalComplete } from '../ui/phone';
+import { PhoneField } from '../ui/PhoneField';
 import { ANCHORS, PHONES, PRIVACY_PATH, REPAIR_POINT } from './contacts';
 import { pointText, RepairPoint } from './RepairPoint';
 import type { PublicPrice } from './prices';
@@ -17,18 +19,9 @@ export interface Choice {
   services: PublicPrice[];
 }
 
-const RUSSIAN_DIGITS = 10;
-const WITH_COUNTRY = 11;
-
-/** All digits of a Russian number are there: 10 digits, or 11 starting with 7 or 8. */
-export function isPhoneComplete(text: string): boolean {
-  const digits = text.replace(/\D/g, '');
-  if (digits.length === RUSSIAN_DIGITS) return true;
-  return digits.length === WITH_COUNTRY && (digits.startsWith('7') || digits.startsWith('8'));
-}
-
 interface FormState {
   name: string;
+  /** The 10 digits after +7. */
   phone: string;
   comment: string;
   consent: boolean;
@@ -40,7 +33,7 @@ const EMPTY: FormState = { name: '', phone: '', comment: '', consent: false, web
 
 function localErrors(form: FormState): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (!isPhoneComplete(form.phone)) errors.phone = t('site.form.phoneBad');
+  if (!isNationalComplete(form.phone)) errors.phone = t('site.form.phoneBad');
   if (!form.consent) errors.consent = t('site.form.consentRequired');
   return errors;
 }
@@ -103,7 +96,7 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
     if (Object.keys(found).length > 0) return;
     const body = {
       name: form.name.trim() || null,
-      phone: form.phone,
+      phone: fullPhone(form.phone),
       modelSlug: choice?.slug ?? null,
       serviceIds: choice ? choice.services.map((s) => s.serviceId) : [],
       comment: form.comment.trim() || null,
@@ -137,14 +130,11 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
         error={errors.name}
         onChange={(e) => set({ name: e.target.value })}
       />
-      <Field
+      <PhoneField
         label={t('site.form.phone')}
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel"
         value={form.phone}
         error={errors.phone}
-        onChange={(e) => set({ phone: e.target.value })}
+        onChange={(phone) => set({ phone })}
       />
       <Field
         label={choice ? t('site.form.comment') : t('site.form.device')}

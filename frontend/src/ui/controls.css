@@ -238,3 +238,123 @@ textarea.field__input {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* Password field: the eye sits inside the frame on the right (specs/admin-auth). */
+.field__pass {
+  position: relative;
+}
+
+.field__pass .field__input {
+  padding-right: calc(var(--control-h) + 4px);
+}
+
+.field__eye {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.field__eye:hover,
+.field__eye[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.field__eye:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
+}
+
+.field__eye svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * Phone field (specs/repair-requests): "+7" in front, the digits over a pale template of the rest. The input
+ * text is transparent and the same text is drawn in the mask under it, so typed digits and the template
+ * stand in one line; the caret and the selection are the input's own.
+ */
+.phone {
+  display: flex;
+  align-items: stretch;
+  gap: 0.3em;
+  height: var(--control-h);
+  padding-top: 0;
+  padding-bottom: 0;
+  cursor: text;
+}
+
+.phone:focus-within {
+  border-color: var(--ink);
+  background: var(--w);
+}
+
+.field--error .phone {
+  border-color: var(--red);
+}
+
+.phone__prefix {
+  flex: none;
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone__box {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.phone__input,
+.phone__mask {
+  font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.phone__input {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: transparent;
+  caret-color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+/* The frame shows the focus (.phone:focus-within); a ring of the input itself would be cut by the frame. */
+.phone__input:focus-visible {
+  outline: none;
+}
+
+.phone__mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  white-space: pre;
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
+  pointer-events: none;
+}
+
+.phone__typed {
+  color: var(--ink);
+}

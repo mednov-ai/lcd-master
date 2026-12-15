@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, refreshCsrf, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { markStaff } from '../../staffMark';
 
 export type AuthState = components['schemas']['AuthState'];
 export type Role = AuthState['roles'][number];
@@ -49,6 +50,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.addEventListener(AUTH_LOST_EVENT, lost);
     return () => window.removeEventListener(AUTH_LOST_EVENT, lost);
   }, [refresh]);
+
+  // The site shows its "Admin" link by this note; a sign-out or an ended session removes it.
+  useEffect(() => {
+    if (state) markStaff(state.stage === 'FULL');
+  }, [state]);
 
   const value = useMemo(() => ({ state, setState, refresh, logout }), [state, refresh, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

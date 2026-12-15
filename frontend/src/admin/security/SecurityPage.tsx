@@ -5,6 +5,7 @@ import { t } from '../../i18n';
 import { formatDay } from '../../track/format';
 import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
+import { PasswordField } from '../../ui/PasswordField';
 import { useToast } from '../../ui/Toast';
 import { useAuth } from '../auth/auth';
 import { PushBlock } from './PushBlock';
@@ -131,9 +132,8 @@ function Passkeys() {
         )}
       </ul>
       {last && (
-        <Field
+        <PasswordField
           label={t('admin.security.passwordForLast')}
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -167,18 +167,16 @@ function PasswordForm() {
   return (
     <form className="adm-section adm-form" onSubmit={onSubmit}>
       <h2 className="disp adm-h2">{t('admin.security.passwordTitle')}</h2>
-      <Field
+      <PasswordField
         label={t('admin.security.current')}
-        type="password"
         autoComplete="current-password"
         value={current}
         onChange={(e) => setCurrent(e.target.value)}
         error={submit.fieldErrors.current}
         required
       />
-      <Field
+      <PasswordField
         label={t('admin.security.next')}
-        type="password"
         autoComplete="new-password"
         value={next}
         onChange={(e) => setNext(e.target.value)}

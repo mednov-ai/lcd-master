@@ -12,12 +12,54 @@
 }
 
 /*
- * The table scrolls sideways inside its block, the page scrolls it down: the model column sticks to the
- * block (left: 0), the service names follow the window under the admin header (--head-shift, gridScroll.ts).
+ * The rows scroll sideways inside their block, the page scrolls them down: the model column sticks to the
+ * block (left: 0). The service names are their own block, sticky to the page right under the admin header
+ * (--adm-hd-h, Shell.tsx): the browser holds it in the same frame as the scroll, nothing shakes. Sideways
+ * it follows the rows (useSideSync); its own scroll bar is hidden.
  */
 .adm-grid__scroll {
+  /* Positioned, so the hidden header labels of the rows table stay clipped inside it. */
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--line);
+  border-top: 0;
+}
+
+.adm-grid__head {
+  position: sticky;
+  top: var(--adm-hd-h, 0px);
+  z-index: 3;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: var(--soft);
+}
+
+.adm-grid__head::-webkit-scrollbar {
+  display: none;
+}
+
+/* Both tables share these widths: a name stands exactly over its column. */
+.adm-grid {
+  --grid-model-w: 180px;
+  --grid-price-w: 120px;
+}
+
+.adm-grid__col-model {
+  width: var(--grid-model-w);
+}
+
+.adm-grid__col-price {
+  width: var(--grid-price-w);
+}
+
+/* The headers of the rows table are for screen readers only: the names block shows them. */
+.adm-grid__rows thead th {
+  height: 0;
+  padding: 0;
+  border: 0;
+  line-height: 0;
 }
 
 /* A shadow at the right edge while more columns hide to the right. */
@@ -87,7 +129,8 @@
 .adm-grid__table {
   border-collapse: separate;
   border-spacing: 0;
-  width: 100%;
+  table-layout: fixed;
+  width: max(100%, var(--grid-model-w) + var(--grid-cols, 0) * var(--grid-price-w));
   font-size: 15px;
 }
 
@@ -97,14 +140,9 @@
   border-right: 1px solid var(--line);
 }
 
-.adm-grid__table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  transform: translateY(var(--head-shift, 0px));
+.adm-grid__head thead th {
   padding: 8px 10px;
-  min-width: 96px;
-  max-width: 140px;
+  overflow-wrap: anywhere;
   background: var(--soft);
   color: var(--muted);
   font-size: 13px;
@@ -119,16 +157,15 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 150px;
-  max-width: 220px;
   padding: 0 12px;
+  overflow-wrap: anywhere;
   background: var(--w);
   text-align: left;
   font-weight: 700;
   box-shadow: 1px 0 0 var(--line);
 }
 
-.adm-grid__table thead .adm-grid__model {
+.adm-grid__head thead .adm-grid__model {
   z-index: 3;
   background: var(--soft);
 }
@@ -163,7 +200,6 @@
 .adm-grid__input {
   display: block;
   width: 100%;
-  min-width: 96px;
   height: var(--control-h);
   padding: 0 12px;
   font: inherit;
@@ -219,15 +255,17 @@
     flex: none;
   }
 
+  .adm-grid {
+    --grid-model-w: 124px;
+    --grid-price-w: 96px;
+  }
+
   .adm-grid__table .adm-grid__model {
-    min-width: 112px;
-    max-width: 132px;
     padding: 0 8px;
     font-size: 14px;
   }
 
   .adm-grid__input {
-    min-width: 84px;
     padding: 0 8px;
   }
 }

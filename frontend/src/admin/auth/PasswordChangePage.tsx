@@ -3,7 +3,7 @@ import { api, refreshCsrf, unwrap } from '../../api/client';
 import { useSubmit } from '../../api/hooks';
 import { t } from '../../i18n';
 import { Button } from '../../ui/Button';
-import { Field } from '../../ui/Field';
+import { PasswordField } from '../../ui/PasswordField';
 import { LcdLogo } from '../../ui/LcdLogo';
 import { useAuth } from './auth';
 
@@ -34,27 +34,24 @@ export function PasswordChangePage() {
       <h1 className="disp adm-login__title">{t('admin.password.title')}</h1>
       <p className="adm-login__text">{t('admin.password.text')}</p>
       <form className="adm-login__form" onSubmit={onSubmit}>
-        <Field
+        <PasswordField
           label={t('admin.password.current')}
-          type="password"
           autoComplete="current-password"
           value={current}
           onChange={(e) => setCurrent(e.target.value)}
           error={submit.fieldErrors.current}
           required
         />
-        <Field
+        <PasswordField
           label={t('admin.password.next')}
-          type="password"
           autoComplete="new-password"
           value={next}
           onChange={(e) => setNext(e.target.value)}
           error={submit.fieldErrors.next}
           required
         />
-        <Field
+        <PasswordField
           label={t('admin.password.repeat')}
-          type="password"
           autoComplete="new-password"
           value={repeat}
           onChange={(e) => setRepeat(e.target.value)}

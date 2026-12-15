@@ -36,6 +36,23 @@ test('an order link without a session asks to sign in and then opens that order'
   expect(page.url()).toContain(`admin/orders/${order.id}`);
 });
 
+test('the eye shows the typed password and the sign-in works with it shown', async ({ page, baseURL }) => {
+  const seller = await employee(baseURL!, ['SELLER']);
+  await page.goto('admin');
+  const password = page.getByLabel(a.login.password, { exact: true });
+  await page.getByLabel(a.login.username).fill(seller.username);
+  await password.fill(seller.password);
+  await expect(password).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: ru.ui.password.show }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await expect(password).toHaveValue(seller.password);
+  await page.getByRole('button', { name: ru.ui.password.hide }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: ru.ui.password.show }).click();
+  await page.getByRole('button', { name: a.login.submit }).click();
+  await expect(menu(page)).toBeVisible();
+});
+
 test('a new employee changes the temporary password before anything else', async ({ page, baseURL }) => {
   const fresh = await employee(baseURL!, ['MASTER'], false);
   await page.goto('admin');

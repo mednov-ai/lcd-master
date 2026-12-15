@@ -4,6 +4,7 @@ import { useSubmit } from '../../api/hooks';
 import { t } from '../../i18n';
 import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
+import { PasswordField } from '../../ui/PasswordField';
 import { LcdLogo } from '../../ui/LcdLogo';
 import { forgetLater } from '../security/PasskeyOffer';
 import { useAuth, type AuthState } from './auth';
@@ -67,10 +68,9 @@ function PasswordStep({ onAutomaticTried }: { onAutomaticTried: () => void }) {
         error={submit.fieldErrors.username}
         required
       />
-      <Field
+      <PasswordField
         label={t('admin.login.password')}
         name="password"
-        type="password"
         autoComplete="current-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}

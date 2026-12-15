@@ -49,6 +49,22 @@ test('the accept form fits a phone: 16 px text, 44 px targets', async ({ page, b
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
+test('the customer phone is typed in the mask and a returning customer shows up after the 10th digit', async ({
+  page,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'one path is enough');
+  const seller = await employee(baseURL!, ['SELLER']);
+  await openAs(page, seller, 'admin/orders/new');
+  await accept(page);
+  await page.goto('admin/orders/new');
+  const phone = page.getByLabel(a.order.phone);
+  await phone.click();
+  await page.keyboard.type('8916x5551234');
+  await expect(phone).toHaveValue('(916) 555-12-34');
+  await expect(page.getByText(a.order.returning.split(':')[0])).toBeVisible();
+});
+
 test('an order goes from Accepted to Issued with a seller and a master', async ({
   page,
   browser,

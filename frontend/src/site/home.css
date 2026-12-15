@@ -123,6 +123,21 @@
   white-space: nowrap;
 }
 
+/* For an employee signed in to the admin on this device only (specs/admin-workspace): quiet, grey. */
+.site-hd__admin {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.site-hd__admin:hover {
+  color: var(--ink);
+}
+
 /* Search */
 .search {
   position: relative;
@@ -494,7 +509,8 @@
     margin-bottom: 0;
   }
 
-  .site-hd__end {
+  /* Phone and booking are in the bottom dock on a phone; only the admin link stays up here. */
+  .site-hd__end > :not(.site-hd__admin) {
     display: none;
   }
 

@@ -16,7 +16,8 @@ interface Box {
 /** Controls of every labelled form row and every two-column block on the page, grouped by row. */
 async function rows(page: Page): Promise<Box[][]> {
   return page.evaluate(() => {
-    const control = 'input:not([type=checkbox]):not([type=hidden]), select, .btn, .adm-check';
+    // The phone field's frame is the control: its input sits inside the frame, after "+7".
+    const control = '.phone, input:not([type=checkbox]):not([type=hidden]), select, .btn, .adm-check';
     const box = (el: Element, what: string) => {
       const r = el.getBoundingClientRect();
       return { what, top: Math.round(r.top), bottom: Math.round(r.bottom) };

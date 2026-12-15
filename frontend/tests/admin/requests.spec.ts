@@ -36,6 +36,10 @@ test('a site request becomes an order with the request data, the request links t
 
   await expect(page.getByRole('heading', { name: a.order.fromRequest })).toBeVisible();
   await expect(page.getByLabel(a.order.name)).toHaveValue('Anna');
+  // The phone from the request in the mask: +7 stands in front, the digits as (916) XXX-XX-XX.
+  await expect(page.getByLabel(a.order.phone)).toHaveValue(
+    `(916) ${digits.slice(0, 3)}-${digits.slice(3, 5)}-${digits.slice(5)}`,
+  );
   await expect(page.getByRole('combobox', { name: a.order.device })).toHaveValue('iPhone 13');
   await expect(
     page.getByRole('group', { name: a.order.services }).getByRole('checkbox', { checked: true }),

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { t } from '../../i18n';
 import { TabBar } from '../../ui/TabBar';
@@ -13,14 +13,38 @@ function link(path: string): string {
   return path ? `${ADMIN_ROOT}/${path}` : ADMIN_ROOT;
 }
 
+/**
+ * Keeps --adm-hd-h equal to the height of the admin header: the service names of the price grid stick right
+ * under it. It changes only when the header itself does (the menu wraps on a phone), never on a scroll.
+ */
+function useHeaderHeight() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = ref.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty('--adm-hd-h', `${header.offsetHeight}px`);
+    set();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(set);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--adm-hd-h');
+    };
+  }, []);
+  return ref;
+}
+
 /** Frame of every admin page: the menu shows only sections the employee's roles open. */
 export function Shell() {
   const staff = useStaff();
   const { logout } = useAuth();
   const sections = SECTIONS.filter((section) => allowed(staff.roles, section));
+  const headerRef = useHeaderHeight();
   return (
     <div className="adm">
-      <header className="adm-hd">
+      <header className="adm-hd" ref={headerRef}>
         <div className="adm-hd__row">
           <NavLink className="adm-hd__brand" to={ADMIN_ROOT} end>
             <LcdLogo play="hover" size={32} />
@@ -39,6 +63,10 @@ export function Shell() {
             <TabBar />
           </nav>
           <div className="adm-hd__me">
+            {/* A full page load: the site is another part of the app, and its prices are fetched anew. */}
+            <a className="adm-hd__site" href={import.meta.env.BASE_URL}>
+              {t('admin.menu.site')}
+            </a>
             <span className="adm-hd__name">{staff.name}</span>
             <button type="button" className="adm-hd__logout" onClick={() => void logout()}>
               {t('admin.menu.logout')}

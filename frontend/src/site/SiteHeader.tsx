@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t } from '../i18n';
+import { isStaffMarked } from '../staffMark';
 import { formatPhone } from '../track/format';
 import { ANCHORS, MAIN_PHONE } from './contacts';
 import { SiteNav } from './SiteNav';
@@ -21,6 +22,8 @@ function useScrolled(): boolean {
 
 export function SiteHeader() {
   const scrolled = useScrolled();
+  // Read once before the first paint: the link is there from the start, the header does not shift.
+  const [staff] = useState(isStaffMarked);
   return (
     <header className={scrolled ? 'site-hd is-scrolled' : 'site-hd'}>
       <div className="wrap site-hd__row">
@@ -29,6 +32,11 @@ export function SiteHeader() {
         </a>
         <SiteNav />
         <div className="site-hd__end">
+          {staff && (
+            <a className="site-hd__admin" href={`${import.meta.env.BASE_URL}admin`} rel="nofollow">
+              {t('site.header.admin')}
+            </a>
+          )}
           <a className="site-hd__phone" href={`tel:${MAIN_PHONE}`}>
             {formatPhone(MAIN_PHONE)}
           </a>
