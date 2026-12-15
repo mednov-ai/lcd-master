@@ -102,7 +102,7 @@ test('an unknown tracking code says so', async ({ page }) => {
 
 test('the admin opens with its login form', async ({ page }) => {
   await page.goto('admin/');
-  await expect(page.getByLabel(ru.admin.login.password)).toBeVisible();
+  await expect(page.getByLabel(ru.admin.login.password, { exact: true })).toBeVisible();
 });
 
 test('the stand is closed from search engines', async ({ page }) => {
