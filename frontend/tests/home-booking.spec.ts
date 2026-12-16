@@ -104,6 +104,7 @@ test.describe('booking', () => {
         serviceIds: ['screen'],
         comment: null,
         consent: true,
+        contactChannel: null,
         website: null,
       },
     ]);
@@ -211,5 +212,37 @@ test.describe('points and reviews', () => {
     await form(page).getByRole('link', { name: repair }).click();
     await expect(points.nth(0)).toHaveClass(/is-on/);
     await expect(page).toHaveURL(/#where$/);
+  });
+});
+
+test.describe('contact channel', () => {
+  const channel = (page: Page, name: string) =>
+    form(page).getByRole('group', { name: site.form.channel }).getByRole('button', { name });
+
+  test('the chosen channel goes with the request, a second press takes it back', async ({ page }) => {
+    const stubs = await stubSite(page);
+    await page.goto('./');
+    await fill(page, '9636564312');
+    await channel(page, site.form.channelTelegram).click();
+    await channel(page, site.form.channelTelegram).click();
+    await expect(channel(page, site.form.channelTelegram)).toHaveAttribute('aria-pressed', 'false');
+    await channel(page, site.form.channelWhatsapp).click();
+    await expect(channel(page, site.form.channelWhatsapp)).toHaveAttribute('aria-pressed', 'true');
+    await expect(channel(page, site.form.channelWhatsapp)).toHaveCSS('background-color', 'rgb(46, 63, 85)');
+    await form(page).screenshot({ path: `test-results/book-channel-${page.viewportSize()?.width}.png` });
+    await send(page);
+    await expect(form(page).getByRole('heading', { name: site.form.doneTitle })).toBeVisible();
+    expect(stubs.requests[0]).toMatchObject({ contactChannel: 'WHATSAPP' });
+  });
+
+  test('nothing is chosen at first and the request goes without a channel', async ({ page }) => {
+    const stubs = await stubSite(page);
+    await page.goto('./');
+    for (const name of [site.form.channelPhone, site.form.channelWhatsapp, site.form.channelTelegram])
+      await expect(channel(page, name)).toHaveAttribute('aria-pressed', 'false');
+    await fill(page, '9636564312');
+    await send(page);
+    await expect(form(page).getByRole('heading', { name: site.form.doneTitle })).toBeVisible();
+    expect(stubs.requests[0]).toMatchObject({ contactChannel: null });
   });
 });

@@ -539,6 +539,35 @@
   background: var(--soft);
 }
 
+/* "How should we contact you": three toggles in a row, as tall as the fields. */
+.book__channels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.book__channels button {
+  --cut: 7px;
+  min-height: var(--control-h);
+  padding: 0 8px;
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.book__channels button:hover {
+  background: var(--line);
+}
+
+.book__channels button.is-on,
+.book__channels button.is-on:hover {
+  background: var(--accent-2);
+  color: #fff;
+}
+
 .book__trap {
   position: absolute;
   left: -10000px;

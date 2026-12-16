@@ -7,6 +7,8 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { fullPhone, isNationalComplete } from '../ui/phone';
 import { PhoneField } from '../ui/PhoneField';
+import type { Channel } from '../contact/links';
+import { ChannelChoice } from './ChannelChoice';
 import { ANCHORS, PHONES, PRIVACY_PATH, REPAIR_POINT } from './contacts';
 import { pointText, RepairPoint } from './RepairPoint';
 import type { PublicPrice } from './prices';
@@ -23,13 +25,15 @@ interface FormState {
   name: string;
   /** The 10 digits after +7. */
   phone: string;
+  /** How the visitor wants to be contacted; nothing chosen is null. */
+  channel: Channel | null;
   comment: string;
   consent: boolean;
   /** Hidden field: people never fill it, bots do. */
   website: string;
 }
 
-const EMPTY: FormState = { name: '', phone: '', comment: '', consent: false, website: '' };
+const EMPTY: FormState = { name: '', phone: '', channel: null, comment: '', consent: false, website: '' };
 
 function localErrors(form: FormState): Record<string, string> {
   const errors: Record<string, string> = {};
@@ -101,6 +105,7 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
       serviceIds: choice ? choice.services.map((s) => s.serviceId) : [],
       comment: form.comment.trim() || null,
       consent: form.consent,
+      contactChannel: form.channel,
       website: form.website || null,
     };
     const created = await submit.run(() => unwrap(api.POST('/api/v1/requests', { body })));
@@ -136,6 +141,7 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
         error={errors.phone}
         onChange={(phone) => set({ phone })}
       />
+      <ChannelChoice value={form.channel} onChange={(channel) => set({ channel })} />
       <Field
         label={choice ? t('site.form.comment') : t('site.form.device')}
         value={form.comment}
