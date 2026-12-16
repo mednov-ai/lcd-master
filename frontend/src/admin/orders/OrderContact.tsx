@@ -10,7 +10,7 @@ import {
   useContactData,
   type TemplateKind,
 } from '../contact/contactData';
-import type { Channel } from '../contact/contactLinks';
+import type { Channel } from '../../contact/links';
 import { fillTemplate } from '../contact/template';
 import { StaleNote, useOrderAction, type PanelProps } from './actions';
 import { isClosed, type OrderView } from './model';

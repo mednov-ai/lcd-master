@@ -7,15 +7,15 @@
 
 ## 2. Frontend: общий модуль ссылок
 
-- [ ] 2.1 Перенести `contactLink`, `Channel`, `CHANNELS`, `MESSENGERS` из `src/admin/contact/contactLinks.ts` в `src/contact/links.ts` и перевести импорты админки. Проверить, что `contact.test.ts` и `ContactButtons.test.tsx` проходят без изменений.
-- [ ] 2.2 Функция `masterMessage(model, services)` с текстами `site.contactMaster.message` и `messageNoServices` из `ru.json`. Unit-тест: с услугами, без услуг, услуги через запятую.
+- [x] 2.1 Перенести `contactLink`, `Channel`, `CHANNELS`, `MESSENGERS` из `src/admin/contact/contactLinks.ts` в `src/contact/links.ts` и перевести импорты админки. Проверить, что `contact.test.ts` и `ContactButtons.test.tsx` проходят без изменений.
+- [x] 2.2 Функция `masterMessage(model, services)` с текстами `site.contactMaster.message` и `messageNoServices` из `ru.json`. Unit-тест: с услугами, без услуг, услуги через запятую.
 
 ## 3. Frontend: блок и окно связи
 
-- [ ] 3.1 Компонент `ContactMaster` в панели цен после `Symptoms`: стальной блок со срезанным углом, заголовок, строка пояснения, кнопка «Связаться с мастером». Тексты в `ru.json`. Проверить в браузере на 1440 и 375 px.
-- [ ] 3.2 Окно `ContactSheet` на `<dialog>`: подзаголовок с моделью, четыре строки-ссылки с иконками SVG, крестик, закрытие по подложке. До 640 px — лист снизу, при `prefers-reduced-motion` без движения. Esc закрывает только окно (`preventDefault`), фокус возвращается на кнопку. Файлы не длиннее 300 строк, функции не длиннее 80 (`npm run lint`).
-- [ ] 3.3 Строки WhatsApp и Telegram — `<a target="_blank">` на `MAIN_PHONE` с текстом из 2.2, в `onClick` текст копируется в буфер. «Позвонить» — `tel:`. «Оставить заявку» закрывает окно и ведёт к форме, как «Записаться».
-- [ ] 3.4 Playwright `tests/home-contact.spec.ts` (Chromium и WebKit, 1440 и 375 px):
+- [x] 3.1 Компонент `ContactMaster` в панели цен после `Symptoms`: стальной блок со срезанным углом, заголовок, строка пояснения, кнопка «Связаться с мастером». Тексты в `ru.json`. Проверить в браузере на 1440 и 375 px.
+- [x] 3.2 Окно `ContactSheet` на `<dialog>`: подзаголовок с моделью, четыре строки-ссылки с иконками SVG, крестик, закрытие по подложке. До 640 px — лист снизу, при `prefers-reduced-motion` без движения. Esc закрывает только окно (`preventDefault`), фокус возвращается на кнопку. Файлы не длиннее 300 строк, функции не длиннее 80 (`npm run lint`).
+- [x] 3.3 Строки WhatsApp и Telegram — `<a target="_blank">` на `MAIN_PHONE` с текстом из 2.2, в `onClick` текст копируется в буфер. «Позвонить» — `tel:`. «Оставить заявку» закрывает окно и ведёт к форме, как «Записаться».
+- [x] 3.4 Playwright `tests/home-contact.spec.ts` (Chromium и WebKit, 1440 и 375 px):
   - блока нет до выбора модели, после выбора он есть;
   - `href` WhatsApp и Telegram содержат номер и модель с отмеченной услугой;
   - запросов к API при нажатии на мессенджер нет;

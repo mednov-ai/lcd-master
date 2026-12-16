@@ -1,5 +1,5 @@
 import { t } from '../../i18n';
-import { CHANNELS, type Channel } from './contactLinks';
+import { CHANNELS, type Channel } from '../../contact/links';
 
 interface Props {
   value: Channel | null | undefined;

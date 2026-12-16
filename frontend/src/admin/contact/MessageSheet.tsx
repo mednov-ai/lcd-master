@@ -3,7 +3,7 @@ import { t } from '../../i18n';
 import { Button } from '../../ui/Button';
 import { TextArea } from '../../ui/Field';
 import { useToast } from '../../ui/Toast';
-import { contactLink, type Channel } from './contactLinks';
+import { contactLink, type Channel } from '../../contact/links';
 
 export interface TemplateChoice {
   value: string;

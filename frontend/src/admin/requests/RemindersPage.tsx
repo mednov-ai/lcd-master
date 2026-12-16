@@ -5,7 +5,7 @@ import { formatDayTime, formatPhone, formatRub } from '../../track/format';
 import { LcdLoader } from '../../ui/LcdLogo';
 import { ContactButtons } from '../contact/ContactButtons';
 import { templateBody, useContactData, type ContactData } from '../contact/contactData';
-import type { Channel } from '../contact/contactLinks';
+import type { Channel } from '../../contact/links';
 import { fillTemplate } from '../contact/template';
 import { orderPath, type OrderRow } from '../orders/model';
 import { useReloadOnReturn } from '../contact/useReloadOnReturn';

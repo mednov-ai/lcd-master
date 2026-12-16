@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { errorText } from '../../api/client';
 import { t } from '../../i18n';
 import { useToast } from '../../ui/Toast';
-import { CHANNELS, contactLink, type Channel } from './contactLinks';
+import { CHANNELS, contactLink, type Channel } from '../../contact/links';
 import { MessageSheet, type TemplateChoice } from './MessageSheet';
 
 interface Props {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Query } from '../api/hooks';
 import { t } from '../i18n';
 import { Button } from '../ui/Button';
+import { ContactMaster } from './ContactMaster';
 import { LcdLoader } from '../ui/LcdLogo';
 import { PanelList } from './PanelList';
 import { splitRows, type ModelPrices } from './prices';
@@ -26,7 +27,7 @@ interface SideProps {
   onOtherModel: () => void;
 }
 
-/** The model, the way back to the search, "What happened?" and where the repair is done. */
+/** The model, the way back to the search, "What happened?", asking the master and where the repair is done. */
 function PanelSide({ data, picked, onSymptom, onOtherModel }: SideProps) {
   return (
     <div className="panel__side">
@@ -39,6 +40,7 @@ function PanelSide({ data, picked, onSymptom, onOtherModel }: SideProps) {
         {t('site.panel.change')}
       </button>
       <Symptoms services={data.services} picked={picked} onPick={onSymptom} />
+      <ContactMaster model={data.name} services={data.services} picked={picked} />
       <div className="panel__notes">
         <p className="panel__note">{t('site.panel.note')}</p>
         <RepairPoint className="panel__where" />

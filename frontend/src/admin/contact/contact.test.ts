@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contactLink } from './contactLinks';
+import { contactLink } from '../../contact/links';
 import { fillTemplate, fromRussian, toRussian } from './template';
 
 describe('contact links', () => {

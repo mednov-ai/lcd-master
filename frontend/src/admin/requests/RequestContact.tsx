@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import { ChannelPicker } from '../contact/ChannelPicker';
 import { ContactButtons } from '../contact/ContactButtons';
 import { requestValues, templateBody, useContactData } from '../contact/contactData';
-import type { Channel } from '../contact/contactLinks';
+import type { Channel } from '../../contact/links';
 import { fillTemplate } from '../contact/template';
 import type { RequestView } from '../orders/model';
 

@@ -10,7 +10,7 @@ import { fullPhone, nationalOf } from '../../ui/phone';
 import { PhoneField } from '../../ui/PhoneField';
 import { useToast } from '../../ui/Toast';
 import { ChannelPicker } from '../contact/ChannelPicker';
-import type { Channel } from '../contact/contactLinks';
+import type { Channel } from '../../contact/links';
 import { ModelPicker, type Device } from '../orders/ModelPicker';
 import { loadCatalog } from '../orders/model';
 
