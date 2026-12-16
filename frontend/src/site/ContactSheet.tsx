@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import { t } from '../i18n';
 import { formatPhone } from '../track/format';
 import { ANCHORS, MAIN_PHONE } from './contacts';
@@ -11,6 +11,11 @@ interface ContactSheetProps {
   /** Ready text for the messengers: the model and the ticked services. */
   text: string;
   onClose: () => void;
+  /**
+   * Gets the focus back once the dialog has closed. Not before: while the dialog is modal the page under it
+   * is inert, and Safari does not focus a button on a click, so close() alone would leave the focus on the body.
+   */
+  returnFocus: RefObject<HTMLElement | null>;
 }
 
 const ICONS = {
@@ -76,18 +81,27 @@ function focusForm() {
   });
 }
 
-/**
- * "How is it easier for you?" (specs/site-contact): a request, WhatsApp, Telegram or a call to the main phone.
- * A modal dialog: the browser keeps the focus inside; Esc closes only the dialog, the chosen model stays.
- */
-export function ContactSheet({ open, model, text, onClose }: ContactSheetProps) {
+/** Opens the dialog as modal and closes it, then gives the focus back (see returnFocus). */
+function useModal(open: boolean, returnFocus: RefObject<HTMLElement | null>) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+    if (!open && dialog.open) {
+      dialog.close();
+      returnFocus.current?.focus({ preventScroll: true });
+    }
+  }, [open, returnFocus]);
+  return ref;
+}
+
+/**
+ * "How is it easier for you?" (specs/site-contact): a request, WhatsApp, Telegram or a call to the main phone.
+ * A modal dialog: the browser keeps the focus inside; Esc closes only the dialog, the chosen model stays.
+ */
+export function ContactSheet({ open, model, text, onClose, returnFocus }: ContactSheetProps) {
+  const ref = useModal(open, returnFocus);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDialogElement>) => {
     if (e.key !== 'Escape') return;

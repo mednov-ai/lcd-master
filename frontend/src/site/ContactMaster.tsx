@@ -17,10 +17,6 @@ interface ContactMasterProps {
 export function ContactMaster({ model, services, picked }: ContactMasterProps) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const close = () => {
-    setOpen(false);
-    button.current?.focus({ preventScroll: true });
-  };
   const text = masterMessage(model, pickedNames(services, picked));
   return (
     <div className="ask-master cut">
@@ -30,7 +26,7 @@ export function ContactMaster({ model, services, picked }: ContactMasterProps) {
         {t('site.contactMaster.open')}
         <span aria-hidden="true">↗</span>
       </button>
-      <ContactSheet open={open} model={model} text={text} onClose={close} />
+      <ContactSheet open={open} model={model} text={text} onClose={() => setOpen(false)} returnFocus={button} />
     </div>
   );
 }
