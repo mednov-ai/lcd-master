@@ -69,6 +69,7 @@ class RequestService(
             modelName = snapshot?.modelName,
             createdAt = clock.instant(),
         )
+        request.contactChannel = form.contactChannel
         if (snapshot != null) {
             for ((index, item) in snapshot.items.withIndex()) {
                 val saved = RepairRequestItem(request, item.serviceId, item.serviceName, item.priceRub, index)

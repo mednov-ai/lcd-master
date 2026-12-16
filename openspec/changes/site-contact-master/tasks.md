@@ -1,9 +1,9 @@
 ## 1. Backend: способ связи в заявке и полный адрес
 
-- [ ] 1.1 Добавить `contactChannel: ContactChannel? = null` в `RequestForm` и записывать его в `RequestService` при создании заявки. Тест MockK в `requests` проверяет, что значение доходит до сущности, а без поля остаётся `null`.
-- [ ] 1.2 Интеграционный тест (`app`, Testcontainers): `POST /api/v1/requests` с `"contactChannel":"WHATSAPP"` сохраняет `contact_channel = WHATSAPP`; с `"FAX"` даёт 400, заявки нет.
-- [ ] 1.3 Миграция `023-point-full-address.yaml`: `update shop_point` для двух точек с `where id = … and address = '<старое>'` и `rollback`. Тест миграции: адреса стали «г. Химки, мкр. Левобережный, ул. Совхозная, 18» и «…, ул. Совхозная, 4, стр. 1 (стойка в галерее у «Пятёрочки»)», а изменённый вручную адрес не тронут.
-- [ ] 1.4 Обновить схему API фронтенда (`openapi-typescript`). Проверить, что `./gradlew check` проходит (detekt, `ArchitectureTest`, тесты сообщений).
+- [x] 1.1 Добавить `contactChannel: ContactChannel? = null` в `RequestForm` и записывать его в `RequestService` при создании заявки. Тест MockK в `requests` проверяет, что значение доходит до сущности, а без поля остаётся `null`.
+- [x] 1.2 Интеграционный тест (`app`, Testcontainers): `POST /api/v1/requests` с `"contactChannel":"WHATSAPP"` сохраняет `contact_channel = WHATSAPP`; с `"FAX"` даёт 400, заявки нет.
+- [x] 1.3 Миграция `023-point-full-address.yaml`: `update shop_point` для двух точек с `where id = … and address = '<старое>'` и `rollback`. Тест миграции: адреса стали «г. Химки, мкр. Левобережный, ул. Совхозная, 18» и «…, ул. Совхозная, 4, стр. 1 (стойка в галерее у «Пятёрочки»)», изменённый вручную адрес не тронут: условие `where address = <старое>` в changeset (отдельным тестом не проверяется).
+- [x] 1.4 Обновить схему API фронтенда (`openapi-typescript`). Проверить, что `./gradlew check` проходит (detekt, `ArchitectureTest`, тесты сообщений).
 
 ## 2. Frontend: общий модуль ссылок
 

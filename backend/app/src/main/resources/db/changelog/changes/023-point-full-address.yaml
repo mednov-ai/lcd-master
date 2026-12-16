@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 023-point-full-address
+      author: lcd-master
+      context: schema
+      comment: >-
+        Full address of the points with the city and the district (site-contact-master): it goes into the receipt,
+        the tracking page and the {address} placeholder. An address already changed by hand is left as it is.
+      changes:
+        - update:
+            tableName: shop_point
+            columns:
+              - column: { name: address, value: "г. Химки, мкр. Левобережный, ул. Совхозная, 18" }
+            where: "address = 'Химки, ул. Совхозная, 18 (Левобережный м-н)'"
+        - update:
+            tableName: shop_point
+            columns:
+              - column: { name: address, value: "г. Химки, мкр. Левобережный, ул. Совхозная, 4, стр. 1 (стойка в галерее у «Пятёрочки»)" }
+            where: "address = 'Химки, ул. Совхозная, 4 стр. 1 (стойка в галерее у «Пятёрочки»)'"
+      rollback:
+        - update:
+            tableName: shop_point
+            columns:
+              - column: { name: address, value: "Химки, ул. Совхозная, 18 (Левобережный м-н)" }
+            where: "address = 'г. Химки, мкр. Левобережный, ул. Совхозная, 18'"
+        - update:
+            tableName: shop_point
+            columns:
+              - column: { name: address, value: "Химки, ул. Совхозная, 4 стр. 1 (стойка в галерее у «Пятёрочки»)" }
+            where: "address = 'г. Химки, мкр. Левобережный, ул. Совхозная, 4, стр. 1 (стойка в галерее у «Пятёрочки»)'"

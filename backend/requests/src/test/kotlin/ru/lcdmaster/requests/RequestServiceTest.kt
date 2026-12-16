@@ -25,6 +25,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.post
 import ru.lcdmaster.common.contract.CatalogSnapshots
+import ru.lcdmaster.dto.ContactChannel
 import ru.lcdmaster.dto.PriceSnapshot
 import ru.lcdmaster.dto.RepairRequestCreated
 import ru.lcdmaster.dto.RepairRequestStatusChanged
@@ -91,6 +92,19 @@ class RequestServiceTest {
             service.submit(RequestForm(phone = "89161234567", serviceIds = listOf(uid(2)), consent = true), "1.1.1.2")
         }
         assertEquals("modelSlug", e.fields.keys.single())
+    }
+
+    @Test
+    fun `the contact channel chosen by the visitor is stored`() {
+        val saved = slot<RepairRequest>()
+        every { repo.save(capture(saved)) } answers { saved.captured.apply { id = uid(1) } }
+
+        val form = RequestForm(phone = "89161234567", consent = true, contactChannel = ContactChannel.WHATSAPP)
+        service.submit(form, "1.1.1.4")
+        assertEquals(ContactChannel.WHATSAPP, saved.captured.contactChannel)
+
+        service.submit(RequestForm(phone = "89161234567", consent = true), "1.1.1.5")
+        assertNull(saved.captured.contactChannel)
     }
 
     @Test

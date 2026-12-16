@@ -4354,6 +4354,17 @@
                     "consent": {
                         "type": "boolean"
                     },
+                    "contactChannel": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "PHONE",
+                            "WHATSAPP",
+                            "TELEGRAM"
+                        ]
+                    },
                     "website": {
                         "type": [
                             "string",

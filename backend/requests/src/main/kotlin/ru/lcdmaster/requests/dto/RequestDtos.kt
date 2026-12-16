@@ -29,6 +29,8 @@ data class RequestForm(
     val comment: String? = null,
     @field:AssertTrue(message = Metadata.Errors.CONSENT_REQUIRED)
     val consent: Boolean = false,
+    /** How the visitor wants to be contacted (specs/repair-requests); none chosen is null. */
+    val contactChannel: ContactChannel? = null,
     /** Honeypot field: hidden from people, filled in only by bots. */
     val website: String? = null,
 )

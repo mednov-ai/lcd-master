@@ -17,6 +17,7 @@ import ru.lcdmaster.catalog.repo.DeviceModelRepository
 import ru.lcdmaster.catalog.service.CatalogAdminService
 import ru.lcdmaster.catalog.dto.TariffRowInput
 import ru.lcdmaster.catalog.dto.TariffUpdate
+import ru.lcdmaster.dto.ContactChannel
 import ru.lcdmaster.identity.service.AdminBootstrapper
 import ru.lcdmaster.requests.repo.RepairRequestRepository
 import ru.lcdmaster.support.ApiClient
@@ -92,6 +93,20 @@ class RequestsIntegrationTest : IntegrationTest() {
         val sixth = c.post("/api/v1/requests", mapOf("phone" to "89160000000", "consent" to true), withCsrf = false)
         assertEquals(429, sixth.status)
         assertTrue(sixth.json!!["message"].asString().contains("+7 (963) 656-43-12"))
+    }
+
+    @Test
+    fun `the contact channel chosen on the site is stored, an unknown one is rejected`() {
+        val c = client("10.3.0.7")
+        val sent = mapOf("phone" to "89167770011", "consent" to true, "contactChannel" to "WHATSAPP")
+        assertEquals(201, c.post("/api/v1/requests", sent, withCsrf = false).status)
+        val saved = requests.findAll().single { it.phone == "+79167770011" }
+        assertEquals(ContactChannel.WHATSAPP, saved.contactChannel)
+
+        val before = requests.count()
+        val fax = mapOf("phone" to "89167770022", "consent" to true, "contactChannel" to "FAX")
+        assertEquals(400, c.post("/api/v1/requests", fax, withCsrf = false).status)
+        assertEquals(before, requests.count())
     }
 
     @Test

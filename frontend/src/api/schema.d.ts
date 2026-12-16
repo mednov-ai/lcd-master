@@ -1585,6 +1585,8 @@ export interface components {
             serviceIds: string[];
             comment?: string | null;
             consent: boolean;
+            /** @enum {string|null} */
+            contactChannel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
             website?: string | null;
         };
         RequestAccepted: {
