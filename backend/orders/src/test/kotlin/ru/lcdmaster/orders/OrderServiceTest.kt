@@ -21,6 +21,7 @@ import ru.lcdmaster.common.contract.StaffMember
 import ru.lcdmaster.common.entity.StaffRole
 import ru.lcdmaster.common.error.ApiException
 import ru.lcdmaster.dto.PriceSnapshot
+import ru.lcdmaster.dto.ContactChannel
 import ru.lcdmaster.dto.RequestDraft
 import ru.lcdmaster.dto.SnapshotItem
 import ru.lcdmaster.orders.dto.OrderCreate
@@ -167,6 +168,7 @@ class OrderServiceTest {
     fun `an order from a request keeps the promised prices and closes the request`() {
         every { requests.draft(uid(30)) } returns RequestDraft(
             uid(30), "+79161234567", "Petr", uid(7), null, listOf(SnapshotItem(uid(2), "Screen", 4500)),
+            ContactChannel.TELEGRAM,
         )
         every { catalog.snapshotById(uid(7), listOf(uid(2), uid(4))) } returns PriceSnapshot(
             uid(7), "Apple iPhone 13",
@@ -177,7 +179,8 @@ class OrderServiceTest {
         assertEquals(listOf(4500, 1000), saved.captured.items.map { it.priceRub })
         assertEquals(5500, saved.captured.preliminaryRub)
         assertEquals(uid(30), saved.captured.requestId)
-        verify { requests.linkOrder(uid(30), uid(10), any(), any()) }
+        assertEquals(ContactChannel.TELEGRAM, saved.captured.contactChannel)
+        verify { requests.linkOrder(uid(30), uid(10), any(), any(), any()) }
     }
 
     @Test

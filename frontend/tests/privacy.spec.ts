@@ -53,6 +53,6 @@ test.describe('privacy policy', () => {
     await form(page).getByRole('button', { name: site.form.send }).click();
     await expect(form(page).getByText(site.form.consentRequired)).toBeVisible();
     expect(stubs.requests).toEqual([]);
-    await expect(form(page).getByText('уточнить')).toHaveCount(0);
+    await expect(form(page).getByText(/\u0443\u0442\u043e\u0447\u043d\u0438\u0442\u044c/)).toHaveCount(0);
   });
 });

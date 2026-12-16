@@ -35,13 +35,13 @@ internal fun RepairOrder.brief() = OrderBrief(id!!, number, status, deviceName, 
 
 internal fun RepairOrder.row() = OrderRow(
     id!!, number, status, statusChangedAt, deviceName, customer.name, customer.phone, point.name,
-    masterId, masterName, total(), dueAt, createdAt,
+    masterId, masterName, total(), dueAt, createdAt, contactChannel, lastContactAt,
 )
 
 internal fun RepairOrderItem.view() =
     OrderItemView(id!!, serviceId, serviceName, catalogPriceRub, priceRub, fromPrice, fromCatalog, manualPrice)
 
-internal fun OrderEvent.view() = OrderEventView(type, statusFrom, statusTo, staffName, comment, createdAt)
+internal fun OrderEvent.view() = OrderEventView(type, statusFrom, statusTo, staffName, comment, createdAt, channel)
 
 internal fun RepairOrder.view(history: List<OrderEvent>): OrderView {
     val masterId = masterId
@@ -79,5 +79,7 @@ internal fun RepairOrder.view(history: List<OrderEvent>): OrderView {
         createdByName = createdByName,
         history = history.map { it.view() },
         version = version,
+        contactChannel = contactChannel,
+        lastContactAt = lastContactAt,
     )
 }

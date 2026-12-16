@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import java.time.Instant
 import java.util.UUID
+import ru.lcdmaster.dto.ContactChannel
 import ru.lcdmaster.orders.Metadata
 import ru.lcdmaster.orders.entity.OrderEventType
 import ru.lcdmaster.orders.entity.OrderStatus
@@ -40,6 +41,8 @@ data class OrderCreate(
     val dueAt: Instant? = null,
     /** Request this order is made from: prices promised there are kept, the request gets a link to the order. */
     val requestId: UUID? = null,
+    /** The way the customer prefers; without it the order takes the one of its request. */
+    val contactChannel: ContactChannel? = null,
 )
 
 /** Manual status change. [version] is the order version the employee saw; a newer order gives a conflict. */
@@ -119,6 +122,8 @@ data class OrderRow(
     val totalRub: Int,
     val dueAt: Instant?,
     val createdAt: Instant,
+    val contactChannel: ContactChannel? = null,
+    val lastContactAt: Instant? = null,
 )
 
 data class OrderPage(val items: List<OrderRow>, val page: Int, val totalPages: Int, val total: Long)
@@ -163,6 +168,8 @@ data class OrderEventView(
     val staffName: String?,
     val comment: String?,
     val createdAt: Instant,
+    /** The way of a contact record. */
+    val channel: ContactChannel? = null,
 )
 
 data class OrderMaster(val id: UUID, val name: String)
@@ -201,4 +208,25 @@ data class OrderView(
     val createdByName: String,
     val history: List<OrderEventView>,
     val version: Long,
+    /** The way the customer prefers to be contacted. */
+    val contactChannel: ContactChannel? = null,
+    val lastContactAt: Instant? = null,
 )
+
+/** A press of a contact button at the customer of an order. */
+data class OrderContactForm(
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val channel: ContactChannel?,
+)
+
+/** The way the customer prefers; null clears it. */
+data class OrderChannelForm(
+    val channel: ContactChannel? = null,
+    @field:NotNull(message = CommonMetadata.Validation.REQUIRED)
+    val version: Long?,
+)
+
+/** Groups of "time to remind" about orders: ready and not collected, waiting for approval. */
+enum class OrderReminderKind { READY, APPROVAL }
+
+data class OrderReminderGroup(val kind: OrderReminderKind, val items: List<OrderRow>)

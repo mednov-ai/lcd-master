@@ -16,7 +16,9 @@ import jakarta.persistence.Table
 import jakarta.persistence.Version
 import java.time.Instant
 import java.util.UUID
+import org.hibernate.annotations.OptimisticLock
 import org.hibernate.annotations.UuidGenerator
+import ru.lcdmaster.dto.ContactChannel
 
 /** Shop where devices are accepted and issued. Filled by the migration from AGENTS.md. */
 @Entity
@@ -85,6 +87,12 @@ class RepairOrder(
 
     @Column(name = "request_id") var requestId: UUID? = null
 
+    /** The way the customer prefers to be contacted (specs/client-contact). */
+    @Enumerated(EnumType.STRING) @Column(name = "contact_channel") var contactChannel: ContactChannel? = null
+
+    /** The last press of a contact button; a contact is not an edit, so it does not touch the version. */
+    @OptimisticLock(excluded = true) @Column(name = "last_contact_at") var lastContactAt: Instant? = null
+
     @OneToMany(mappedBy = "order", cascade = [CascadeType.ALL], orphanRemoval = true)
     @OrderBy("position")
     var items: MutableList<RepairOrderItem> = mutableListOf()
@@ -124,4 +132,7 @@ class OrderEvent(
     @Enumerated(EnumType.STRING) @Column(name = "status_from") var statusFrom: OrderStatus? = null
     @Enumerated(EnumType.STRING) @Column(name = "status_to") var statusTo: OrderStatus? = null
     @Column var comment: String? = null
+
+    /** The way of a CONTACT record. */
+    @Enumerated(EnumType.STRING) @Column var channel: ContactChannel? = null
 }

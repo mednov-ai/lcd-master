@@ -42,15 +42,15 @@ interface RepairRequests {
 
     /**
      * Links the order [orderNumber] to an open request, marks the request done and writes it into the request
-     * history in the name of [staffName]; a closed request is an error.
+     * history in the name of [staffName]; a closed request is an error. [staffId] answers the request if nobody has.
      */
-    fun linkOrder(requestId: UUID, orderId: UUID, orderNumber: String, staffName: String)
+    fun linkOrder(requestId: UUID, orderId: UUID, orderNumber: String, staffId: UUID?, staffName: String)
 
     /**
-     * Takes a new request into work from a staff channel on behalf of [staffName] (the account name).
+     * Takes a new request into work from a staff channel on behalf of the account [staffId] named [staffName].
      * False when it is no longer new; a concurrent take of the same request fails on its version.
      */
-    fun take(requestId: UUID, staffName: String): Boolean
+    fun take(requestId: UUID, staffId: UUID, staffName: String): Boolean
 
     /** Account name of whoever took the request, or null. */
     fun takenBy(requestId: UUID): String?

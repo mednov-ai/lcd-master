@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 022-message-templates
+      author: lcd-master
+      context: schema
+      comment: >-
+        Default texts of the messages to customers (request-contact-sla). The administrator edits them in the admin;
+        placeholders are {name}, {model}, {problem}, {price}, {address}, {number}, {total}.
+      changes:
+        - insert:
+            tableName: message_template
+            columns:
+              - column: { name: id, value: 85019f59-2b3e-4027-81ae-e6bb7538dd7e }
+              - column: { name: kind, value: REQUEST }
+              - column: { name: body, value: "Здравствуйте, {name}! Это LCD Master. Вы оставили заявку на ремонт {model}: {problem}, {price}. Когда вам удобно принести устройство? Мы на {address}." }
+        - insert:
+            tableName: message_template
+            columns:
+              - column: { name: id, value: db03181b-a290-4d93-a05a-9c34311bd106 }
+              - column: { name: kind, value: ORDER_READY }
+              - column: { name: body, value: "Здравствуйте, {name}! Это LCD Master. {model} готов, можно забирать: {address}. Заказ {number}, к оплате {total}." }
+        - insert:
+            tableName: message_template
+            columns:
+              - column: { name: id, value: f680246b-0122-4095-8d49-bf5d7a22ce6b }
+              - column: { name: kind, value: ORDER_APPROVAL }
+              - column: { name: body, value: "Здравствуйте, {name}! Это LCD Master, заказ {number} ({model}). После диагностики ремонт стоит {total}. Подтвердите, пожалуйста, можно ли делать ремонт." }
+        - insert:
+            tableName: message_template
+            columns:
+              - column: { name: id, value: 8f787328-16bf-41ed-abd2-c527d6715331 }
+              - column: { name: kind, value: ORDER_PART }
+              - column: { name: body, value: "Здравствуйте, {name}! Это LCD Master, заказ {number} ({model}). Ждём запчасть для ремонта, напишем, как только она придёт." }

@@ -66,7 +66,7 @@ class StaffRequests(
     @Transactional
     fun take(requestId: UUID, telegramUserId: Long): TakeResult {
         val member = links.employee(telegramUserId) ?: return TakeResult.NO_RIGHTS
-        return if (requests.take(requestId, member.name)) TakeResult.TAKEN else TakeResult.LATE
+        return if (requests.take(requestId, member.id, member.name)) TakeResult.TAKEN else TakeResult.LATE
     }
 
     fun takenBy(requestId: UUID): String? = requests.takenBy(requestId)

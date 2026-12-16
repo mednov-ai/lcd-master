@@ -17,6 +17,9 @@ import ru.lcdmaster.orders.Metadata
 import ru.lcdmaster.orders.dto.OrderCreate
 import ru.lcdmaster.orders.dto.PhoneQuery
 import ru.lcdmaster.orders.entity.OrderStatus
+import ru.lcdmaster.orders.dto.OrderChannelForm
+import ru.lcdmaster.orders.dto.OrderContactForm
+import ru.lcdmaster.orders.service.OrderContacts
 import ru.lcdmaster.orders.service.OrderFilter
 import ru.lcdmaster.orders.service.OrderListService
 import ru.lcdmaster.orders.service.OrderService
@@ -25,7 +28,11 @@ import ru.lcdmaster.common.Metadata as CommonMetadata
 /** Accepting orders and reading them. */
 @RestController
 @RequestMapping("/api/v1/admin")
-class AdminOrderController(private val orders: OrderService, private val lists: OrderListService) {
+class AdminOrderController(
+    private val orders: OrderService,
+    private val lists: OrderListService,
+    private val contacts: OrderContacts,
+) {
     /** "Mine" is masterId of the signed-in master; [free] shows orders without a master. */
     @GetMapping("/orders")
     @PreAuthorize(CommonMetadata.Access.STAFF)
@@ -57,6 +64,22 @@ class AdminOrderController(private val orders: OrderService, private val lists: 
     @GetMapping("/orders/{id}")
     @PreAuthorize(CommonMetadata.Access.STAFF)
     fun get(@PathVariable id: UUID, auth: Authentication) = orders.get(id, auth.name)
+
+    /** A contact button at the customer was pressed: a history record, the order itself does not change. */
+    @PostMapping("/orders/{id}/contact")
+    @PreAuthorize(CommonMetadata.Access.STAFF)
+    fun contact(@PathVariable id: UUID, @Valid @RequestBody body: OrderContactForm, auth: Authentication) =
+        contacts.contact(id, body.channel!!, auth.name)
+
+    @PostMapping("/orders/{id}/contact-channel")
+    @PreAuthorize(CommonMetadata.Access.STAFF)
+    fun channel(@PathVariable id: UUID, @Valid @RequestBody body: OrderChannelForm, auth: Authentication) =
+        contacts.channel(id, body.channel, body.version!!, auth.name)
+
+    /** Ready and not collected, waiting for approval: customers it is time to remind. */
+    @GetMapping("/orders/reminders")
+    @PreAuthorize(CommonMetadata.Access.SELLER)
+    fun reminders() = contacts.reminders()
 
     /** Old tracking link stops working at once. */
     @PostMapping("/orders/{id}/tracking-code")

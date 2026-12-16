@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter
 import java.util.UUID
 import org.springframework.stereotype.Component
 import ru.lcdmaster.common.service.Messages
+import ru.lcdmaster.dto.ContactChannel
 import ru.lcdmaster.requests.Metadata
 import ru.lcdmaster.requests.dto.RequestEventView
 import ru.lcdmaster.requests.entity.CancelReason
@@ -40,13 +41,31 @@ class RequestHistory(
         save(event)
     }
 
+    /** A press of a contact button: who and which way. */
+    fun contact(request: RepairRequest, author: String, channel: ContactChannel) {
+        val text = messages.get(Metadata.Events.CONTACT_PREFIX + channel.name)
+        val via = RequestEventVia.ADMIN
+        val event = RequestEvent(request.id!!, RequestEventKind.CONTACT, text, author, via, clock.instant())
+        event.channel = channel
+        save(event)
+    }
+
+    /** A request made by an employee for a call, a message or a visit. */
+    fun created(request: RepairRequest, author: String) {
+        val text = messages.get(Metadata.Events.CREATED_PREFIX + request.source.name)
+        val via = RequestEventVia.ADMIN
+        val event = RequestEvent(request.id!!, RequestEventKind.CREATED, text, author, via, clock.instant())
+        event.status = request.status
+        save(event)
+    }
+
     /** "12.12 15:00" in Moscow. */
     fun visitTime(request: RepairRequest): String = time.format(request.visitAt!!)
 
     fun reason(reason: CancelReason): String = messages.get(Metadata.Events.REASON_PREFIX + reason.name)
 
     fun list(requestId: UUID): List<RequestEventView> = events.findAllByRequestIdOrderByCreatedAtDesc(requestId).map {
-        RequestEventView(it.id!!, it.kind, it.status, it.text, it.authorName, it.via, it.createdAt)
+        RequestEventView(it.id!!, it.kind, it.status, it.text, it.authorName, it.via, it.createdAt, it.channel)
     }
 
     private fun save(event: RequestEvent) {

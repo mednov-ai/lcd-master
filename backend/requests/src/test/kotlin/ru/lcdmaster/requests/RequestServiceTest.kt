@@ -35,6 +35,7 @@ import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.repo.RepairRequestRepository
 import ru.lcdmaster.requests.service.RequestHistory
 import ru.lcdmaster.requests.service.RequestOrders
+import ru.lcdmaster.requests.service.RequestResponses
 import ru.lcdmaster.requests.entity.RequestEventVia
 import ru.lcdmaster.requests.service.RequestService
 import ru.lcdmaster.common.util.normalizeRussianPhone
@@ -105,7 +106,7 @@ class RequestOrdersTest {
     private val clock = Clock.fixed(Instant.parse("2026-12-04T10:00:00Z"), ZoneOffset.UTC)
     private val events = mockk<ApplicationEventPublisher>(relaxed = true)
     private val history = mockk<RequestHistory>(relaxed = true)
-    private val orders = RequestOrders(repo, clock, events, history)
+    private val orders = RequestOrders(repo, clock, events, history, RequestResponses())
 
     private fun request(status: RequestStatus): RepairRequest {
         val request = RepairRequest("+79161234567", "Ann", null, null, null, clock.instant())
@@ -119,10 +120,14 @@ class RequestOrdersTest {
     @Test
     fun `take moves a new request into work and announces it`() {
         val request = request(RequestStatus.NEW)
-        assertTrue(orders.take(uid(1), "Olga"))
+        assertTrue(orders.take(uid(1), uid(50), "Olga"))
         assertEquals(RequestStatus.IN_PROGRESS, request.status)
         assertEquals("Olga", request.takenByName)
         assertEquals("Olga", orders.takenBy(uid(1)))
+        assertEquals(uid(50), request.takenById)
+        assertEquals(clock.instant(), request.firstResponseAt)
+        assertEquals(uid(50), request.firstResponseById)
+        assertNull(request.firstResponseChannel)
         verify {
             events.publishEvent(
                 match<RepairRequestStatusChanged> {
@@ -136,7 +141,7 @@ class RequestOrdersTest {
     fun `a request that is no longer new is not taken again`() {
         val request = request(RequestStatus.IN_PROGRESS)
         request.takenByName = "Olga"
-        assertFalse(orders.take(uid(1), "Ivan"))
+        assertFalse(orders.take(uid(1), uid(51), "Ivan"))
         assertEquals("Olga", request.takenByName)
         verify(exactly = 0) { repo.saveAndFlush(any()) }
         verify(exactly = 0) { events.publishEvent(any<Any>()) }
@@ -145,14 +150,15 @@ class RequestOrdersTest {
     @Test
     fun `an unknown request is not taken`() {
         every { repo.findById(uid(9)) } returns Optional.empty()
-        assertFalse(orders.take(uid(9), "Olga"))
+        assertFalse(orders.take(uid(9), uid(50), "Olga"))
     }
 
     @Test
     fun `an order made from a request announces the request as done with the number in the history`() {
         val request = request(RequestStatus.WAITING)
-        orders.linkOrder(uid(1), uid(5), "Z-FOX-07", "Olga")
+        orders.linkOrder(uid(1), uid(5), "Z-FOX-07", uid(50), "Olga")
         assertEquals("Z-FOX-07", request.orderNumber)
+        assertEquals(uid(50), request.firstResponseById)
         verify { history.status(request, "Olga", RequestEventVia.ADMIN, Metadata.Events.ORDER, "Z-FOX-07") }
         verify {
             events.publishEvent(
@@ -166,7 +172,7 @@ class RequestOrdersTest {
     @Test
     fun `no order from a refused request`() {
         request(RequestStatus.CANCELLED)
-        val e = assertThrows<ApiException> { orders.linkOrder(uid(1), uid(5), "Z-FOX-07", "Olga") }
+        val e = assertThrows<ApiException> { orders.linkOrder(uid(1), uid(5), "Z-FOX-07", uid(50), "Olga") }
         assertEquals("requestId", e.fields.keys.single())
         assertThrows<ApiException> { orders.draft(uid(1)) }
     }
@@ -174,7 +180,7 @@ class RequestOrdersTest {
     @Test
     fun `taken in Telegram goes into the history`() {
         val request = request(RequestStatus.NEW)
-        orders.take(uid(1), "Olga")
+        orders.take(uid(1), uid(50), "Olga")
         verify { history.status(request, "Olga", RequestEventVia.TELEGRAM, Metadata.Events.TAKE_TELEGRAM) }
     }
 }

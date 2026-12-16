@@ -65,7 +65,8 @@ class OrderService(
         val point = points.findById(form.pointId!!).orElse(null)
             ?: fieldError("pointId", Metadata.Errors.POINT_NOT_FOUND)
         val requestId = form.requestId
-        val promised = if (requestId == null) emptyMap() else prices(requests.draft(requestId))
+        val draft = if (requestId == null) null else requests.draft(requestId)
+        val promised = if (draft == null) emptyMap() else prices(draft)
         val device = device(form)
         val author = staff.byUsername(username)
         val authorName = author?.name ?: username
@@ -80,13 +81,14 @@ class OrderService(
         order.comment = clean(form.comment)
         order.dueAt = form.dueAt
         order.requestId = requestId
+        order.contactChannel = form.contactChannel ?: draft?.contactChannel
         val snapshot = device.snapshot
         if (snapshot != null) addWorks(order, snapshot, promised)
         val saved = orders.save(order)
         val created = journal.record(saved, OrderEventType.CREATED, author, authorName, now)
         created.statusTo = OrderStatus.ACCEPTED
         cards.announce(saved)
-        if (requestId != null) requests.linkOrder(requestId, saved.id!!, saved.number, authorName)
+        if (requestId != null) requests.linkOrder(requestId, saved.id!!, saved.number, author?.id, authorName)
         return journal.view(saved)
     }
 

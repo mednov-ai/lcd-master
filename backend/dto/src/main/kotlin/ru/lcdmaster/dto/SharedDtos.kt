@@ -23,4 +23,9 @@ data class RequestDraft(
     val modelId: UUID?,
     val comment: String?,
     val items: List<SnapshotItem>,
+    /** The way the customer prefers to be contacted; the order takes it over. */
+    val contactChannel: ContactChannel? = null,
 )
+
+/** How staff contact a customer (specs/client-contact): a call or a chat in a messenger. */
+enum class ContactChannel { PHONE, WHATSAPP, TELEGRAM }

@@ -12,6 +12,7 @@ import ru.lcdmaster.common.contract.StaffDirectory
 import ru.lcdmaster.common.error.conflict
 import ru.lcdmaster.common.error.fieldError
 import ru.lcdmaster.common.error.notFound
+import ru.lcdmaster.dto.ContactChannel
 import ru.lcdmaster.dto.RepairRequestStatusChanged
 import ru.lcdmaster.requests.Metadata
 import ru.lcdmaster.requests.dto.CancelForm
@@ -37,16 +38,25 @@ class RequestActions(
     private val points: ServicePoints,
     private val clock: Clock,
     private val events: ApplicationEventPublisher,
+    private val responses: RequestResponses,
 ) {
     @Transactional
     fun take(id: UUID, version: Long, username: String): RepairRequest {
         val request = found(id, version)
+        takeFor(request, author(username), null)
+        return announce(request)
+    }
+
+    /**
+     * NEW -> IN_PROGRESS for [author]: he leads the request and, if nobody has, answered it ([channel] when
+     * a contact button took it). The caller has checked the version and announces the change.
+     */
+    fun takeFor(request: RepairRequest, author: Author, channel: ContactChannel?) {
         if (request.status != RequestStatus.NEW) conflict(Metadata.Errors.TRANSITION)
         move(request, RequestStatus.IN_PROGRESS)
-        val author = author(username)
-        request.takenByName = author.take(Metadata.Limits.STAFF_NAME_MAX)
-        history.status(request, author, RequestEventVia.ADMIN, Metadata.Events.TAKE)
-        return announce(request)
+        responses.taken(request, author)
+        responses.mark(request, author, channel, request.statusChangedAt)
+        history.status(request, author.name, RequestEventVia.ADMIN, Metadata.Events.TAKE)
     }
 
     @Transactional
@@ -64,12 +74,12 @@ class RequestActions(
         val pointName = points.name(form.pointId!!) ?: fieldError("pointId", Metadata.Errors.POINT_NOT_FOUND)
         move(request, RequestStatus.WAITING)
         val author = author(username)
-        if (request.takenByName == null) request.takenByName = author.take(Metadata.Limits.STAFF_NAME_MAX)
+        responses.answered(request, author)
         request.visitAt = visitAt
         request.visitPointId = form.pointId
         request.visitPointName = pointName
         val time = history.visitTime(request)
-        history.status(request, author, RequestEventVia.ADMIN, Metadata.Events.VISIT, time, pointName)
+        history.status(request, author.name, RequestEventVia.ADMIN, Metadata.Events.VISIT, time, pointName)
         return announce(request)
     }
 
@@ -81,7 +91,7 @@ class RequestActions(
         if (reason == CancelReason.OTHER && comment == null) fieldError("comment", Metadata.Errors.COMMENT_REQUIRED)
         move(request, RequestStatus.CANCELLED)
         val author = author(username)
-        if (request.takenByName == null) request.takenByName = author.take(Metadata.Limits.STAFF_NAME_MAX)
+        responses.answered(request, author)
         request.cancelReason = reason
         request.cancelComment = comment
         request.visitAt = null
@@ -89,9 +99,10 @@ class RequestActions(
         request.visitPointName = null
         val reasonText = history.reason(reason)
         if (comment == null) {
-            history.status(request, author, RequestEventVia.ADMIN, Metadata.Events.CANCEL, reasonText)
+            history.status(request, author.name, RequestEventVia.ADMIN, Metadata.Events.CANCEL, reasonText)
         } else {
-            history.status(request, author, RequestEventVia.ADMIN, Metadata.Events.CANCEL_COMMENT, reasonText, comment)
+            val code = Metadata.Events.CANCEL_COMMENT
+            history.status(request, author.name, RequestEventVia.ADMIN, code, reasonText, comment)
         }
         return announce(request)
     }
@@ -103,14 +114,14 @@ class RequestActions(
         move(request, RequestStatus.IN_PROGRESS)
         request.cancelReason = null
         request.cancelComment = null
-        history.status(request, author(username), RequestEventVia.ADMIN, Metadata.Events.REOPEN)
+        history.status(request, author(username).name, RequestEventVia.ADMIN, Metadata.Events.REOPEN)
         return announce(request)
     }
 
     @Transactional
     fun note(id: UUID, text: String, username: String): List<RequestEventView> {
         if (!requests.existsById(id)) notFound(Metadata.Errors.NOT_FOUND)
-        history.note(id, text.trim(), author(username))
+        history.note(id, text.trim(), author(username).name)
         return history.list(id)
     }
 
@@ -118,6 +129,12 @@ class RequestActions(
     fun history(id: UUID): List<RequestEventView> {
         if (!requests.existsById(id)) notFound(Metadata.Errors.NOT_FOUND)
         return history.list(id)
+    }
+
+    /** The account by its login; a login without an account (a removed employee) is kept as the name. */
+    fun author(username: String): Author {
+        val member = staff.byUsername(username) ?: return Author(null, username)
+        return Author(member.id, member.name)
     }
 
     private fun found(id: UUID, version: Long): RepairRequest {
@@ -132,11 +149,9 @@ class RequestActions(
         request.statusChangedAt = clock.instant()
     }
 
-    private fun announce(request: RepairRequest): RepairRequest {
+    fun announce(request: RepairRequest): RepairRequest {
         val saved = requests.saveAndFlush(request)
         events.publishEvent(RepairRequestStatusChanged(saved.notice()))
         return saved
     }
-
-    private fun author(username: String): String = staff.byUsername(username)?.name ?: username
 }

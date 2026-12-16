@@ -1,12 +1,16 @@
 package ru.lcdmaster.orders.repo
 
+import java.time.Instant
 import java.util.UUID
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
+import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import ru.lcdmaster.orders.entity.Customer
 import ru.lcdmaster.orders.entity.OrderEvent
+import ru.lcdmaster.orders.entity.OrderStatus
 import ru.lcdmaster.orders.entity.OrderWord
 import ru.lcdmaster.orders.entity.RepairOrder
 import ru.lcdmaster.orders.entity.RepairOrderItem
@@ -42,6 +46,17 @@ interface RepairOrderRepository : JpaRepository<RepairOrder, UUID>, JpaSpecifica
     fun findAllByTrackingCodeIn(codes: Collection<String>): List<RepairOrder>
 
     fun existsByNumber(number: String): Boolean
+
+    /** In [status] since before [before] and not contacted since then: time to remind the customer. */
+    @Query(
+        "select o.id from RepairOrder o where o.status = :status and o.statusChangedAt < :before " +
+            "and (o.lastContactAt is null or o.lastContactAt < :before) order by o.statusChangedAt",
+    )
+    fun silentIds(
+        @Param("status") status: OrderStatus,
+        @Param("before") before: Instant,
+        pageable: Pageable,
+    ): List<UUID>
 }
 
 interface RepairOrderItemRepository : JpaRepository<RepairOrderItem, UUID> {

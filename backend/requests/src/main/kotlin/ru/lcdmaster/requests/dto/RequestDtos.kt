@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import java.time.Instant
+import ru.lcdmaster.dto.ContactChannel
 import ru.lcdmaster.requests.entity.CancelReason
 import ru.lcdmaster.requests.entity.RequestEventKind
 import ru.lcdmaster.requests.entity.RequestEventVia
@@ -61,6 +62,14 @@ data class RequestView(
     val createdAt: String,
     val statusChangedAt: String,
     val version: Long,
+    /** The way the customer prefers. */
+    val contactChannel: ContactChannel? = null,
+    /** The last press of a contact button and its way. */
+    val lastContactAt: Instant? = null,
+    val lastContactChannel: ContactChannel? = null,
+    /** The first answer to the customer. */
+    val firstResponseAt: Instant? = null,
+    val firstResponseByName: String? = null,
 )
 
 /** [visitsToday] counts requests waiting for a customer today (Moscow). */
@@ -110,4 +119,6 @@ data class RequestEventView(
     val authorName: String,
     val via: RequestEventVia,
     val createdAt: Instant,
+    /** The way of a contact record. */
+    val channel: ContactChannel? = null,
 )

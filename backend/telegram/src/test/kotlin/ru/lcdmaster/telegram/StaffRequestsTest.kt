@@ -97,11 +97,11 @@ class StaffRequestsTest {
     fun `take is in the account name and only with rights`() {
         every { links.employee(7) } returns StaffMember(olga, "olga", "Olga", setOf(StaffRole.SELLER))
         every { links.employee(8) } returns null
-        every { requests.take(notice.id, "Olga") } returnsMany listOf(true, false)
+        every { requests.take(notice.id, olga, "Olga") } returnsMany listOf(true, false)
 
         assertEquals(TakeResult.TAKEN, staff.take(notice.id, 7))
         assertEquals(TakeResult.LATE, staff.take(notice.id, 7))
         assertEquals(TakeResult.NO_RIGHTS, staff.take(notice.id, 8))
-        verify(exactly = 2) { requests.take(any(), any()) }
+        verify(exactly = 2) { requests.take(any(), any(), any()) }
     }
 }

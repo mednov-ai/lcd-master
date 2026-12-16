@@ -24,6 +24,7 @@ class RequestOrders(
     private val clock: Clock,
     private val events: ApplicationEventPublisher,
     private val history: RequestHistory,
+    private val responses: RequestResponses,
 ) : RepairRequests {
     @Transactional(readOnly = true)
     override fun draft(requestId: UUID): RequestDraft {
@@ -33,16 +34,20 @@ class RequestOrders(
             val serviceId = item.serviceId ?: continue
             items.add(SnapshotItem(serviceId, item.serviceName, item.priceRub, item.fromPrice))
         }
-        return RequestDraft(request.id!!, request.phone, request.customerName, request.modelId, request.comment, items)
+        return RequestDraft(
+            request.id!!, request.phone, request.customerName, request.modelId, request.comment, items,
+            request.contactChannel,
+        )
     }
 
     @Transactional
-    override fun linkOrder(requestId: UUID, orderId: UUID, orderNumber: String, staffName: String) {
+    override fun linkOrder(requestId: UUID, orderId: UUID, orderNumber: String, staffId: UUID?, staffName: String) {
         val request = free(requestId)
         request.orderId = orderId
         request.orderNumber = orderNumber
         request.status = RequestStatus.DONE
         request.statusChangedAt = clock.instant()
+        responses.mark(request, Author(staffId, staffName), null, request.statusChangedAt)
         requests.saveAndFlush(request)
         history.status(request, staffName, RequestEventVia.ADMIN, Metadata.Events.ORDER, orderNumber)
         events.publishEvent(RepairRequestStatusChanged(request.notice()))
@@ -50,12 +55,14 @@ class RequestOrders(
 
     /** NEW -> IN_PROGRESS from a staff channel; the version check stops a second taker (specs/telegram-bot). */
     @Transactional
-    override fun take(requestId: UUID, staffName: String): Boolean {
+    override fun take(requestId: UUID, staffId: UUID, staffName: String): Boolean {
         val request = requests.findById(requestId).orElse(null) ?: return false
         if (request.status != RequestStatus.NEW) return false
-        request.takenByName = staffName.take(Metadata.Limits.STAFF_NAME_MAX)
+        val author = Author(staffId, staffName)
+        responses.taken(request, author)
         request.status = RequestStatus.IN_PROGRESS
         request.statusChangedAt = clock.instant()
+        responses.mark(request, author, null, request.statusChangedAt)
         requests.saveAndFlush(request)
         history.status(request, staffName, RequestEventVia.TELEGRAM, Metadata.Events.TAKE_TELEGRAM)
         events.publishEvent(RepairRequestStatusChanged(request.notice()))

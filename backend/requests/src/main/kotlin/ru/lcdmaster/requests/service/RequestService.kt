@@ -109,6 +109,14 @@ class RequestService(
     /** The request with its items as the admin shows it. */
     fun view(request: RepairRequest) = request.toView()
 
+    /** Requests in their order with their items loaded in one query. */
+    fun views(found: List<RepairRequest>): List<RequestView> {
+        if (found.isEmpty()) return emptyList()
+        val withItems = requests.findAllWithItemsByIdInOrderByCreatedAtDesc(found.map { it.id!! })
+        val byId = withItems.associateBy { it.id }
+        return found.mapNotNull { byId[it.id]?.toView() }
+    }
+
     private fun RepairRequest.toView() = RequestView(
         id = id!!,
         status = status,
@@ -132,6 +140,11 @@ class RequestService(
         createdAt = createdAt.toString(),
         statusChangedAt = statusChangedAt.toString(),
         version = version,
+        contactChannel = contactChannel,
+        lastContactAt = lastContactAt,
+        lastContactChannel = lastContactChannel,
+        firstResponseAt = firstResponseAt,
+        firstResponseByName = firstResponseByName,
     )
 }
 

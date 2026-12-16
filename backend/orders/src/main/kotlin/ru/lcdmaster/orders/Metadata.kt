@@ -57,6 +57,16 @@ object Metadata {
         const val CLIENT_ORDERS_MAX = 10
     }
 
+    /** "Time to remind" about orders (specs/response-speed). */
+    object Reminders {
+        /** Ready and not collected this long without a contact. */
+        const val READY_DAYS = 3L
+        /** Waiting for approval this long without a contact. */
+        const val APPROVAL_HOURS = 4L
+        /** Rows of one group at most. */
+        const val GROUP_MAX = 50
+    }
+
     object Limits {
         const val PAGE_SIZE = 20
         const val MAX_PAGE_SIZE = 100

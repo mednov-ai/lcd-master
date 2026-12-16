@@ -44,4 +44,5 @@ enum class OrderEventType {
     ISSUED,
     COMMENT,
     CODE_REISSUED,
+    CONTACT,
 }

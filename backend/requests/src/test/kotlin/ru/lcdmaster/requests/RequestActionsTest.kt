@@ -28,6 +28,7 @@ import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.requests.repo.RepairRequestRepository
 import ru.lcdmaster.requests.service.RequestActions
 import ru.lcdmaster.requests.service.RequestHistory
+import ru.lcdmaster.requests.service.RequestResponses
 
 class RequestActionsTest {
     private val repo = mockk<RepairRequestRepository>()
@@ -37,7 +38,7 @@ class RequestActionsTest {
     /** 11.12 12:00 in Moscow. */
     private val clock = Clock.fixed(Instant.parse("2026-12-11T09:00:00Z"), ZoneOffset.UTC)
     private val events = mockk<ApplicationEventPublisher>(relaxed = true)
-    private val actions = RequestActions(repo, history, staff, points, clock, events)
+    private val actions = RequestActions(repo, history, staff, points, clock, events, RequestResponses())
 
     init {
         every { staff.byUsername("olga") } returns StaffMember(uid(50), "olga", "Olga", setOf(StaffRole.SELLER))
@@ -151,6 +152,26 @@ class RequestActionsTest {
         every { repo.existsById(uid(9)) } returns false
         val e = assertThrows<ApiException> { actions.note(uid(9), "called", "olga") }
         assertEquals(HttpStatus.NOT_FOUND, e.status)
+    }
+
+    @Test
+    fun `a take, a visit or a refusal is the first response, and only the first one counts`() {
+        val taken = request(RequestStatus.NEW)
+        actions.take(uid(1), 0, "olga")
+        assertEquals(uid(50), taken.takenById)
+        assertEquals(clock.instant(), taken.firstResponseAt)
+        assertEquals("Olga", taken.firstResponseByName)
+
+        val refused = request(RequestStatus.NEW)
+        actions.cancel(uid(1), CancelForm(0, CancelReason.SPAM), "olga")
+        assertEquals(uid(50), refused.firstResponseById)
+        assertEquals(uid(50), refused.takenById)
+
+        val visited = request(RequestStatus.IN_PROGRESS)
+        val earlier = clock.instant().minusSeconds(600)
+        visited.firstResponseAt = earlier
+        actions.visit(uid(1), VisitForm(0, Instant.parse("2026-12-12T12:00:00Z"), uid(40)), "olga")
+        assertEquals(earlier, visited.firstResponseAt)
     }
 }
 

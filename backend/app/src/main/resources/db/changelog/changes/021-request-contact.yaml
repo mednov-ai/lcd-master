@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 021-request-contact
+      author: lcd-master
+      context: schema
+      comment: >-
+        Contact with the customer and the response time (request-contact-sla): the channel the customer prefers,
+        the first response to a request and the last contact on requests and orders, contact records in
+        both histories, and editable message templates.
+      changes:
+        - addColumn:
+            tableName: repair_request
+            columns:
+              - column: { name: contact_channel, type: varchar(16) }
+              - column: { name: taken_by_id, type: uuid }
+              - column: { name: first_response_at, type: timestamp with time zone }
+              - column: { name: first_response_by_id, type: uuid }
+              - column: { name: first_response_by_name, type: varchar(200) }
+              - column: { name: first_response_channel, type: varchar(16) }
+              - column: { name: last_contact_at, type: timestamp with time zone }
+              - column: { name: last_contact_channel, type: varchar(16) }
+        - addColumn:
+            tableName: request_event
+            columns:
+              - column: { name: channel, type: varchar(16) }
+        - addColumn:
+            tableName: repair_order
+            columns:
+              - column: { name: contact_channel, type: varchar(16) }
+              - column: { name: last_contact_at, type: timestamp with time zone }
+        - addColumn:
+            tableName: order_event
+            columns:
+              - column: { name: channel, type: varchar(16) }
+        - createIndex:
+            tableName: repair_request
+            indexName: ix_request_first_response
+            columns:
+              - column: { name: first_response_at }
+        - createTable:
+            tableName: message_template
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, primaryKeyName: pk_message_template } }
+              - column: { name: kind, type: varchar(32), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_message_template_kind } }
+              - column: { name: body, type: varchar(1000), constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp with time zone }
+              - column: { name: updated_by_name, type: varchar(200) }

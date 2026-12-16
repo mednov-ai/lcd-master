@@ -15,7 +15,9 @@ import jakarta.persistence.OrderBy
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import java.time.Instant
+import org.hibernate.annotations.OptimisticLock
 import org.hibernate.annotations.UuidGenerator
+import ru.lcdmaster.dto.ContactChannel
 import java.util.UUID
 
 /**
@@ -45,14 +47,26 @@ enum class RequestStatus {
 /** Why a request was refused; OTHER needs a comment. */
 enum class CancelReason { NO_ANSWER, TOO_EXPENSIVE, CHANGED_MIND, SPAM, OTHER }
 
-/** A history record: a note of an employee or a status change. */
-enum class RequestEventKind { NOTE, STATUS }
+/**
+ * A history record: a note of an employee, a status change, a press of a contact button
+ * or the creation of a request by an employee.
+ */
+enum class RequestEventKind { NOTE, STATUS, CONTACT, CREATED }
 
 /** Where a history record came from. */
 enum class RequestEventVia { ADMIN, TELEGRAM }
 
-/** Where the request came from. */
-enum class RequestSource { SITE, TELEGRAM }
+/** Where the request came from: the site, the old Telegram form, or an employee for a call, a message or a visit. */
+enum class RequestSource {
+    SITE,
+    TELEGRAM,
+    CALL,
+    MESSAGE,
+    WALK_IN;
+
+    /** Made by an employee who has already answered the customer. */
+    val manual: Boolean get() = this == CALL || this == MESSAGE || this == WALK_IN
+}
 
 @Entity
 @Table(name = "repair_request")
@@ -75,6 +89,27 @@ class RepairRequest(
 
     /** Account name of the employee who took the request into work, in the admin or in Telegram. */
     @Column(name = "taken_by_name") var takenByName: String? = null
+
+    @Column(name = "taken_by_id") var takenById: UUID? = null
+
+    /** The way the customer prefers to be contacted. */
+    @Enumerated(EnumType.STRING) @Column(name = "contact_channel") var contactChannel: ContactChannel? = null
+
+    /** The first answer to the customer (specs/response-speed); written once, never changed. */
+    @Column(name = "first_response_at") var firstResponseAt: Instant? = null
+
+    @Column(name = "first_response_by_id") var firstResponseById: UUID? = null
+
+    @Column(name = "first_response_by_name") var firstResponseByName: String? = null
+
+    @Enumerated(EnumType.STRING) @Column(name = "first_response_channel")
+    var firstResponseChannel: ContactChannel? = null
+
+    /** The last press of a contact button; not an edit of the request, so other open cards stay current. */
+    @OptimisticLock(excluded = true) @Column(name = "last_contact_at") var lastContactAt: Instant? = null
+
+    @OptimisticLock(excluded = true) @Enumerated(EnumType.STRING) @Column(name = "last_contact_channel")
+    var lastContactChannel: ContactChannel? = null
 
     /** The visit agreed on the call: when and at which point (the name is a snapshot). */
     @Column(name = "visit_at") var visitAt: Instant? = null
@@ -127,4 +162,7 @@ class RequestEvent(
 
     /** The new status of a STATUS record. */
     @Enumerated(EnumType.STRING) @Column var status: RequestStatus? = null
+
+    /** The way of a CONTACT record. */
+    @Enumerated(EnumType.STRING) @Column var channel: ContactChannel? = null
 }
