@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import ru from '../../src/i18n/ru.json' with { type: 'json' };
-import { employee, openAs, type Account } from './helpers';
+import { employee, openAs, type Account, logout } from './helpers';
 
 /** Passkeys without typing a name, the automatic window after the password, the offer (specs/admin-auth). */
 const a = ru.admin;
@@ -63,7 +63,9 @@ test('one press adds a passkey with a name made up by the site; the name can be 
 
 test('after the password the passkey window opens by itself', async ({ page, baseURL }) => {
   const user = await withPasskey(page, baseURL!);
-  await page.getByRole('button', { name: a.menu.logout }).click();
+  await logout(page);
+  // On a phone the sign-out is under "More": come back to the page the test expects after signing in.
+  await page.goto('admin/security');
   await fillLogin(page, user);
   await expect(page.getByRole('heading', { name: a.security.title })).toBeVisible();
   await expect(page.getByRole('button', { name: a.login.passkeyButton })).toHaveCount(0);
@@ -81,8 +83,8 @@ test('when the browser refuses the automatic window, the button signs in', async
       return Promise.reject(new DOMException('Not allowed', 'NotAllowedError'));
     };
   });
-  await page.getByRole('button', { name: a.menu.logout }).click();
-  await page.reload();
+  await logout(page);
+  await page.goto('admin/security');
   await fillLogin(page, user);
   await expect(page.getByRole('heading', { name: a.login.passkeyTitle })).toBeVisible();
   await expect(page.getByText(a.login.passkeyRetry)).toBeVisible();
@@ -104,7 +106,7 @@ test('an employee without passkeys is offered one; "Later" hides it until the ne
   await expect(page.getByRole('heading', { name: a.orders.title })).toBeVisible();
   await expect(offer(page)).toHaveCount(0);
 
-  await page.getByRole('button', { name: a.menu.logout }).click();
+  await logout(page);
   await fillLogin(page, user);
   await expect(offer(page)).toBeVisible();
   await offer(page).getByRole('button', { name: a.security.offerCreate }).click();

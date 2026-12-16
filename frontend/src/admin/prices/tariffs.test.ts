@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TariffSheet } from './catalogApi';
-import { BAD_PRICE, draftsOf, hasBadInput, hasChanges, parsePrice, updateOf } from './tariffs';
+import { BAD_PRICE, changedCount, draftsOf, hasBadInput, hasChanges, parsePrice, updateOf } from './tariffs';
 
 const sheet: TariffSheet = {
   modelId: 'm1',
@@ -12,7 +12,8 @@ const sheet: TariffSheet = {
       serviceId: 's1',
       serviceName: 'Screen',
       serviceVisible: true,
-      priceRub: 3000, fromPrice: false,
+      priceRub: 3000,
+      fromPrice: false,
       durationMinutes: 20,
       version: 2,
     },
@@ -20,7 +21,8 @@ const sheet: TariffSheet = {
       serviceId: 's2',
       serviceName: 'Battery',
       serviceVisible: true,
-      priceRub: null, fromPrice: false,
+      priceRub: null,
+      fromPrice: false,
       durationMinutes: null,
       version: null,
     },
@@ -54,5 +56,13 @@ describe('prices table', () => {
       { serviceId: 's1', priceRub: 4990, fromPrice: true, durationMinutes: 20, version: 2 },
       { serviceId: 's2', priceRub: null, fromPrice: false, durationMinutes: 30, version: null },
     ]);
+  });
+
+  it('counts the changed rows for the save button', () => {
+    const drafts = draftsOf(sheet);
+    expect(changedCount(sheet, drafts)).toBe(0);
+    drafts[1] = { ...drafts[1], price: '900' };
+    drafts[0] = { ...drafts[0], duration: '0,33' };
+    expect(changedCount(sheet, drafts)).toBe(1);
   });
 });

@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from './auth/auth';
 import { LoginPage } from './auth/LoginPage';
 import { PasswordChangePage } from './auth/PasswordChangePage';
 import { sectionRoles } from './shell/access';
+import { MorePage } from './shell/MorePage';
 import { RequireRole, Shell } from './shell/Shell';
 import { OrdersPage } from './orders/OrdersPage';
 import { NewOrderPage } from './orders/NewOrderPage';
@@ -59,6 +60,7 @@ function Gate() {
         <Route path="prices/models/:id" element={<TariffsPage />} />
         <Route path="staff" element={guarded('staff', <StaffPage />)} />
         <Route path="security" element={<SecurityPage />} />
+        <Route path="more" element={<MorePage />} />
         <Route path="*" element={<OrdersPage />} />
       </Route>
     </Routes>

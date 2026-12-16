@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import ru from '../../src/i18n/ru.json' with { type: 'json' };
 import { expect, request as playwrightRequest, type APIRequestContext, type Page } from '@playwright/test';
 
 export type Role = 'ADMIN' | 'MASTER' | 'SELLER';
@@ -83,4 +84,18 @@ export async function employee(baseURL: string, roles: Role[], ready = true): Pr
 export async function openAs(page: Page, account: Account, path = 'admin'): Promise<void> {
   await signIn(page.request, account);
   await page.goto(path);
+}
+
+/** Signs out from the admin: from the header on a computer, from "More" on a phone (specs/admin-mobile). */
+export async function logout(page: Page): Promise<void> {
+  const narrow = (page.viewportSize()?.width ?? 0) <= 640;
+  if (narrow) {
+    await page
+      .getByRole('navigation', { name: ru.admin.menu.bar })
+      .getByRole('link', { name: ru.admin.menu.more })
+      .click();
+    await page.getByRole('button', { name: ru.admin.more.logout }).click();
+    return;
+  }
+  await page.getByRole('button', { name: ru.admin.menu.logout }).click();
 }

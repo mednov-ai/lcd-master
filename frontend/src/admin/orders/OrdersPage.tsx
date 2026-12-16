@@ -1,70 +1,22 @@
 import { useCallback, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { useQuery } from '../../api/hooks';
 import { t } from '../../i18n';
-import { formatDay, formatPhone, formatRub } from '../../track/format';
 import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
 import { LcdLoader } from '../../ui/LcdLogo';
-import { hasRole, useStaff } from '../auth/auth';
-import { loadPoints, orderPath, STATUSES, statusKey, type OrderRow, type OrderStatus } from './model';
-
-/** Filters live in the address, so "Back" from an order returns to the same list. */
-interface Filters {
-  status?: OrderStatus;
-  mine: boolean;
-  free: boolean;
-  pointId?: string;
-  q?: string;
-  page: number;
-}
-
-function readFilters(params: URLSearchParams): Filters {
-  return {
-    status: (params.get('status') as OrderStatus | null) ?? undefined,
-    mine: params.get('mine') === '1',
-    free: params.get('free') === '1',
-    pointId: params.get('point') ?? undefined,
-    q: params.get('q') ?? undefined,
-    page: Number(params.get('page') ?? 0),
-  };
-}
-
-function writeFilters(filters: Filters): Record<string, string> {
-  const out: Record<string, string> = {};
-  if (filters.status) out.status = filters.status;
-  if (filters.mine) out.mine = '1';
-  if (filters.free) out.free = '1';
-  if (filters.pointId) out.point = filters.pointId;
-  if (filters.q) out.q = filters.q;
-  if (filters.page > 0) out.page = String(filters.page);
-  return out;
-}
-
-function Row({ row }: { row: OrderRow }) {
-  return (
-    <li className="adm-list__row adm-order-row">
-      <Link className="adm-list__main" to={orderPath(row.id)}>
-        <b>{row.number}</b> {row.deviceName}
-      </Link>
-      <span className="adm-list__side">
-        <span className="adm-chip">{t(statusKey(row.status))}</span>
-      </span>
-      <span className="adm-list__sub">
-        {row.customerName ?? formatPhone(row.customerPhone)} · {row.pointName} ·{' '}
-        {row.masterName ?? t('admin.orders.noMaster')} · {formatRub(row.totalRub)}
-        {row.dueAt && <> · {t('admin.orders.due', { date: formatDay(row.dueAt) })}</>}
-      </span>
-    </li>
-  );
-}
+import { useStaff } from '../auth/auth';
+import { useNarrow } from '../shell/useNarrow';
+import { OrderGroups } from './OrderGroups';
+import { Row } from './OrderListRow';
+import { QuickPills, useOrderCounts } from './QuickPills';
+import { readFilters, writeFilters, type Filters } from './orderFilters';
+import { loadPoints, STATUSES, statusKey, type OrderStatus } from './model';
 
 function FilterBar({ filters, apply }: { filters: Filters; apply: (next: Partial<Filters>) => void }) {
-  const staff = useStaff();
   const points = useQuery(loadPoints);
   const [q, setQ] = useState(filters.q ?? '');
-  const isMaster = hasRole(staff, 'MASTER');
 
   function search(event: FormEvent) {
     event.preventDefault();
@@ -112,24 +64,6 @@ function FilterBar({ filters, apply }: { filters: Filters; apply: (next: Partial
             </option>
           ))}
         </select>
-        {isMaster && (
-          <label className="adm-check">
-            <input
-              type="checkbox"
-              checked={filters.mine}
-              onChange={(e) => apply({ mine: e.target.checked, free: false })}
-            />
-            {t('admin.orders.mine')}
-          </label>
-        )}
-        <label className="adm-check">
-          <input
-            type="checkbox"
-            checked={filters.free}
-            onChange={(e) => apply({ free: e.target.checked, mine: false })}
-          />
-          {t('admin.orders.free')}
-        </label>
       </div>
     </div>
   );
@@ -146,8 +80,9 @@ export function OrdersPage() {
       const f = readFilters(new URLSearchParams(key));
       const query = {
         status: f.status,
-        masterId: f.mine ? (staff.id ?? undefined) : undefined,
-        free: f.free || undefined,
+        masterId: f.quick === 'mine' ? (staff.id ?? undefined) : undefined,
+        free: f.quick === 'free' || undefined,
+        overdue: f.quick === 'overdue' || undefined,
         pointId: f.pointId,
         q: f.q,
         page: f.page,
@@ -157,6 +92,9 @@ export function OrdersPage() {
     [key, staff.id],
   );
   const orders = useQuery(load);
+  const counts = useOrderCounts(filters.pointId, filters.q);
+  const narrow = useNarrow();
+  const grouped = narrow && !filters.status;
 
   function apply(next: Partial<Filters>) {
     setParams(writeFilters({ ...filters, page: 0, ...next }));
@@ -167,13 +105,19 @@ export function OrdersPage() {
     <section className="adm-page">
       <h1 className="disp adm-title">{t('admin.orders.title')}</h1>
       <FilterBar key={filters.q ?? ''} filters={filters} apply={apply} />
+      <QuickPills filters={filters} counts={counts} apply={apply} />
       {orders.showLoader && <LcdLoader />}
       {page && page.items.length === 0 && <p className="muted">{t('admin.orders.empty')}</p>}
-      <ul className="adm-list">
-        {(page?.items ?? []).map((row) => (
-          <Row key={row.id} row={row} />
-        ))}
-      </ul>
+      {grouped && page && (
+        <OrderGroups rows={page.items} counts={counts} onAll={(status) => apply({ status })} />
+      )}
+      {!grouped && (
+        <ul className="adm-list">
+          {(page?.items ?? []).map((row) => (
+            <Row key={row.id} row={row} />
+          ))}
+        </ul>
+      )}
       {page && page.totalPages > 1 && (
         <nav className="adm-pager" aria-label={t('admin.orders.pages')}>
           <Button

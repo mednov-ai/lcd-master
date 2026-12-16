@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { useQuery, useSubmit } from '../../api/hooks';
 import { t } from '../../i18n';
+import { formatPrice } from '../../track/format';
 import { Button } from '../../ui/Button';
 import { Field, TextArea } from '../../ui/Field';
 import { CustomerBlock } from './CustomerBlock';
@@ -15,7 +16,7 @@ import {
   type PointView,
   type RequestView,
 } from './model';
-import { ServicePicker } from './ServicePicker';
+import { ServicePicker, type ModelService } from './ServicePicker';
 
 /** Due date from the date field: the end of that working day in local time. */
 const DUE_HOUR = 'T20:00';
@@ -49,7 +50,10 @@ const EMPTY: Form = {
 };
 
 /** A site request fills the form: phone, name, model, the works with promised prices and the visit point. */
-export function fromRequest(request: RequestView | undefined, catalog: CatalogView | undefined): Partial<Form> {
+export function fromRequest(
+  request: RequestView | undefined,
+  catalog: CatalogView | undefined,
+): Partial<Form> {
   if (!request) return {};
   const model = catalog?.models.find((m) => m.id === request.modelId) ?? null;
   const services: string[] = [];
@@ -171,6 +175,19 @@ function PlaceFields({
   );
 }
 
+/** "Works: 2 · from 4 500 ₽" beside the submit button, which stays at the bottom of a phone screen. */
+function Picked({ ids, prices }: { ids: string[]; prices: ModelService[] }) {
+  if (ids.length === 0) return <span />;
+  let sum = 0;
+  let from = false;
+  for (const service of prices) {
+    if (!ids.includes(service.serviceId)) continue;
+    sum += service.priceRub ?? 0;
+    if (service.fromPrice || service.priceRub == null) from = true;
+  }
+  return <span>{t('admin.order.picked', { count: ids.length, sum: formatPrice(sum, from) })}</span>;
+}
+
 function OrderForm({ catalog, request }: { catalog: CatalogView | undefined; request?: RequestView }) {
   const navigate = useNavigate();
   const submit = useSubmit();
@@ -179,6 +196,7 @@ function OrderForm({ catalog, request }: { catalog: CatalogView | undefined; req
   const set: Setter = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const pointId = form.pointId || points.data?.[0]?.id || '';
   const errors = submit.fieldErrors;
+  const [prices, setPrices] = useState<ModelService[]>([]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -209,11 +227,13 @@ function OrderForm({ catalog, request }: { catalog: CatalogView | undefined; req
           value={form.serviceIds}
           onChange={set('serviceIds')}
           error={errors.serviceIds}
+          onPrices={setPrices}
         />
       )}
       <ConditionFields form={form} set={set} errors={errors} />
       <PlaceFields form={form} set={set} errors={errors} pointId={pointId} points={points.data ?? []} />
-      <div>
+      <div className="adm-intake__foot">
+        <Picked ids={slug ? form.serviceIds : []} prices={prices} />
         <Button type="submit" busy={submit.busy} disabled={!pointId}>
           {t('admin.order.create')}
         </Button>

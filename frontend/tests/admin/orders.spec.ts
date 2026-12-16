@@ -45,7 +45,9 @@ test('the accept form fits a phone: 16 px text, 44 px targets', async ({ page, b
   const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scroll).toBeLessThanOrEqual(375);
   await accept(page);
-  await expect(page.getByRole('heading', { name: a.order.historyTitle })).toBeVisible();
+  // On a phone the history is folded under its own line (specs/admin-mobile).
+  await page.locator('summary', { hasText: a.order.historyTitle }).click();
+  await expect(page.locator('details[open]', { hasText: a.order.historyTitle })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 

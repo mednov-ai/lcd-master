@@ -7,16 +7,24 @@ import { Field } from '../../ui/Field';
 import { hasRole, useStaff } from '../auth/auth';
 import { StaleNote, useOrderAction, type PanelProps } from './actions';
 import { canIssue, isClosed, nextStatuses, statusKey, type OrderStatus } from './model';
+import { primaryNext } from './stages';
 
 const loadMasters = (signal: AbortSignal) => unwrap(api.GET('/api/v1/admin/masters', { signal }));
 
+interface StatusProps extends PanelProps {
+  /** Phone view: the usual next step first, the rest under "Another status" (specs/admin-mobile). */
+  narrow?: boolean;
+}
+
 /** Buttons of the statuses this employee may set now, with an optional comment for the customer history. */
-function StatusButtons({ order, onSaved, onRefresh }: PanelProps) {
+function StatusButtons({ order, onSaved, onRefresh, narrow }: StatusProps) {
   const staff = useStaff();
   const action = useOrderAction(onSaved);
   const [comment, setComment] = useState('');
   const next = nextStatuses(order.status, staff.roles);
   if (next.length === 0) return null;
+  const primary = narrow ? primaryNext(order.status, staff.roles) : undefined;
+  const others = next.filter((status) => status !== primary);
   const path = { params: { path: { id: order.id } } };
 
   async function move(status: OrderStatus) {
@@ -29,18 +37,17 @@ function StatusButtons({ order, onSaved, onRefresh }: PanelProps) {
 
   return (
     <div className="adm-form">
-      <div className="adm-actions" role="group" aria-label={t('admin.order.moveTo')}>
-        {next.map((status) => (
-          <Button
-            key={status}
-            variant={status === 'READY' ? 'primary' : 'ghost'}
-            busy={action.busy}
-            onClick={() => void move(status)}
-          >
-            {t(statusKey(status))}
-          </Button>
-        ))}
-      </div>
+      {primary && (
+        <Button className="adm-order__next" busy={action.busy} onClick={() => void move(primary)}>
+          {t(statusKey(primary))}
+        </Button>
+      )}
+      <MoveButtons
+        statuses={others}
+        busy={action.busy}
+        folded={Boolean(primary)}
+        onMove={(status) => void move(status)}
+      />
       <Field
         label={t('admin.order.statusComment')}
         value={comment}
@@ -49,6 +56,39 @@ function StatusButtons({ order, onSaved, onRefresh }: PanelProps) {
       />
       <StaleNote action={action} onRefresh={onRefresh} />
     </div>
+  );
+}
+
+interface MoveProps {
+  statuses: OrderStatus[];
+  busy: boolean;
+  /** Under "Another status" when the usual step is already shown as the main button. */
+  folded: boolean;
+  onMove: (status: OrderStatus) => void;
+}
+
+function MoveButtons({ statuses, busy, folded, onMove }: MoveProps) {
+  if (statuses.length === 0) return null;
+  const buttons = (
+    <div className="adm-actions" role="group" aria-label={t('admin.order.moveTo')}>
+      {statuses.map((status) => (
+        <Button
+          key={status}
+          variant={status === 'READY' ? 'primary' : 'ghost'}
+          busy={busy}
+          onClick={() => onMove(status)}
+        >
+          {t(statusKey(status))}
+        </Button>
+      ))}
+    </div>
+  );
+  if (!folded) return buttons;
+  return (
+    <details className="adm-more-status">
+      <summary>{t('admin.order.otherStatus')}</summary>
+      {buttons}
+    </details>
   );
 }
 
@@ -127,7 +167,7 @@ function IssueForm({ order, onSaved, onRefresh }: PanelProps) {
   }
 
   return (
-    <form className="adm-form adm-issue" onSubmit={onSubmit}>
+    <form id="adm-issue" className="adm-form adm-issue" onSubmit={onSubmit}>
       <h3 className="adm-h3">{repaired ? t('admin.order.issue') : t('admin.order.issueUnrepaired')}</h3>
       <div className="adm-grid2">
         <Field
@@ -168,7 +208,7 @@ function IssueForm({ order, onSaved, onRefresh }: PanelProps) {
   );
 }
 
-export function StatusPanel(props: PanelProps) {
+export function StatusPanel(props: StatusProps) {
   const staff = useStaff();
   const { order } = props;
   const issues = hasRole(staff, 'ADMIN', 'SELLER') && canIssue(order.status);

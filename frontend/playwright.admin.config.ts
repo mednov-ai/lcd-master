@@ -17,7 +17,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   timeout: 60_000,
-  use: { baseURL: `http://localhost:${PORT}${BASE_PATH}`, channel: 'chrome' },
+  use: { baseURL: `http://localhost:${PORT}${BASE_PATH}` },
   webServer: {
     command: `npx vite --port ${PORT} --strictPort --host localhost`,
     url: `http://localhost:${PORT}${BASE_PATH}`,
@@ -33,6 +33,12 @@ export default defineConfig({
         viewport: { width: 375, height: 812 },
         hasTouch: true,
       },
+    },
+    {
+      // The phone view on the engine of iPhone Safari: the bar, the fixed totals and the keyboard.
+      name: 'mobile-webkit',
+      testMatch: /mobile\.spec\.ts/,
+      use: { ...devices['iPhone 13'] },
     },
     {
       name: 'desktop',

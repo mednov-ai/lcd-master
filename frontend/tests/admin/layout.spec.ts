@@ -90,6 +90,7 @@ test('fields and buttons of a row stand on one line in every admin section', asy
     'admin/prices/search',
     'admin/staff',
     'admin/security',
+    'admin/more',
   ];
   if (orders.items[0]) paths.push(`admin/orders/${orders.items[0].id}`);
   for (const path of paths) {

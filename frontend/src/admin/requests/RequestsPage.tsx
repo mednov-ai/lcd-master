@@ -5,17 +5,13 @@ import { useQuery } from '../../api/hooks';
 import { t } from '../../i18n';
 import { Button } from '../../ui/Button';
 import { LcdLoader } from '../../ui/LcdLogo';
-import type { RequestView } from '../orders/model';
 import { hasRole, useStaff } from '../auth/auth';
 import { SpeedWidget } from '../speed/SpeedPage';
 import { useReloadOnReturn } from '../contact/useReloadOnReturn';
 import { RequestCard } from './RequestCard';
+import { RequestStatusFilter, type RequestStatus } from './RequestStatusFilter';
 import { reminderCount, useReminders } from './reminders';
 import { WaitingWidget } from './WaitingWidget';
-
-type RequestStatus = RequestView['status'];
-
-const STATUSES: RequestStatus[] = ['NEW', 'IN_PROGRESS', 'WAITING', 'DONE', 'CANCELLED'];
 
 /** What needs an answer now: new requests waiting, customers to remind, the week for the administrator. */
 function RequestsHead() {
@@ -64,19 +60,7 @@ export function RequestsPage() {
       <h1 className="disp adm-title">{t('admin.requests.title')}</h1>
       <RequestsHead />
       <div className="adm-row">
-        <select
-          className="adm-select cut"
-          aria-label={t('admin.orders.status')}
-          value={status ?? ''}
-          onChange={(e) => apply({ status: (e.target.value || undefined) as RequestStatus | undefined })}
-        >
-          <option value="">{t('admin.orders.allStatuses')}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`admin.requests.status.${s}`)}
-            </option>
-          ))}
-        </select>
+        <RequestStatusFilter status={status} version={data} onChange={(next) => apply({ status: next })} />
         {data && data.visitsToday > 0 && (
           <Button variant="ghost" onClick={() => apply({ status: 'WAITING' })}>
             {t('admin.requests.today', { count: data.visitsToday })}

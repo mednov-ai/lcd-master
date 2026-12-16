@@ -32,7 +32,7 @@ export function draftsOf(sheet: TariffSheet): Draft[] {
   }));
 }
 
-function rowChanged(row: TariffRow, draft: Draft): boolean {
+export function rowChanged(row: TariffRow, draft: Draft): boolean {
   if (parsePrice(draft.price) !== (row.priceRub ?? null)) return true;
   if (draft.from !== row.fromPrice) return true;
   // Minutes are compared, so "0,33" read back for 20 minutes is no change.
@@ -41,6 +41,11 @@ function rowChanged(row: TariffRow, draft: Draft): boolean {
 
 export function hasChanges(sheet: TariffSheet, drafts: Draft[]): boolean {
   return sheet.rows.some((row, i) => rowChanged(row, drafts[i]));
+}
+
+/** Rows that differ from the server: the number on "Save · N". */
+export function changedCount(sheet: TariffSheet, drafts: Draft[]): number {
+  return sheet.rows.filter((row, i) => rowChanged(row, drafts[i])).length;
 }
 
 /** "From" with no price: the mark means nothing alone. */

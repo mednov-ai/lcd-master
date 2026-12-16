@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import { TabBar } from '../../ui/TabBar';
 import { hasRole, useStaff } from '../auth/auth';
 import { PRICES_ROOT } from './catalogApi';
+import { useNarrow } from '../shell/useNarrow';
 import './prices.css';
 
 /** Every employee sees the catalog and the prices; only an administrator changes them (AGENTS.md, roles). */
@@ -22,11 +23,16 @@ const TABS = [
 /** Title and tabs of the prices section. */
 export function PricesFrame({ children }: { children: ReactNode }) {
   const canEdit = useCanEdit();
+  // The .xlsx sheet is for a computer (specs/admin-mobile): a phone has no tab for it.
+  const narrow = useNarrow();
+  const tabs = TABS.filter(
+    (tab) => (canEdit || !('adminOnly' in tab)) && !(narrow && tab.to.endsWith('/sheet')),
+  );
   return (
     <section className="adm-page">
       <h1 className="disp adm-title">{t('admin.prices.title')}</h1>
       <nav className="adm-tabs" aria-label={t('admin.prices.title')}>
-        {TABS.filter((tab) => canEdit || !('adminOnly' in tab)).map((tab) => (
+        {tabs.map((tab) => (
           <NavLink key={tab.to} className="adm-tabs__item" to={tab.to} end={tab.to === PRICES_ROOT}>
             {t(tab.label)}
           </NavLink>

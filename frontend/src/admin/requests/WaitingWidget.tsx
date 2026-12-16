@@ -17,9 +17,11 @@ interface Shown {
   offset: number;
 }
 
-function useWaiting(): Shown | undefined {
+/** New requests nobody took, asked again every 30 s while the tab is visible; off when not [enabled]. */
+export function useWaiting(enabled = true): Shown | undefined {
   const [shown, setShown] = useState<Shown>();
   useEffect(() => {
+    if (!enabled) return;
     let live = true;
     async function poll() {
       if (document.visibilityState !== 'visible') return;
@@ -38,7 +40,7 @@ function useWaiting(): Shown | undefined {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', poll);
     };
-  }, []);
+  }, [enabled]);
   return shown;
 }
 

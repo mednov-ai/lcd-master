@@ -277,3 +277,34 @@
 .adm-word__field {
   width: min(520px, 100%);
 }
+
+/* A changed row stays marked until it is saved (specs/admin-mobile). */
+.adm-tariff.is-changed {
+  background: var(--soft);
+  box-shadow: inset 3px 0 0 var(--accent-main);
+}
+
+.adm-tariff--read {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.adm-tariff__value {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .adm-tariff--read .adm-tariff__name {
+    grid-column: auto;
+  }
+
+  /* Above the bottom bar, so "Save · N" is never covered. */
+  .adm-savebar {
+    bottom: var(--bar-h);
+    margin-inline: -16px;
+    padding: 12px 16px calc(12px + var(--bar-lift));
+  }
+
+  .adm-savebar .btn {
+    flex: 1;
+  }
+}

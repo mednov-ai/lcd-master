@@ -1702,6 +1702,15 @@
                         }
                     },
                     {
+                        "name": "overdue",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "required": false,
@@ -2727,6 +2736,26 @@
                 }
             }
         },
+        "/api/v1/admin/requests/counts": {
+            "get": {
+                "tags": [
+                    "request-contact-controller"
+                ],
+                "operationId": "counts",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestCounts"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/push": {
             "get": {
                 "tags": [
@@ -2838,6 +2867,45 @@
                                     "items": {
                                         "$ref": "#/components/schemas/OrderReminderGroup"
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/orders/counts": {
+            "get": {
+                "tags": [
+                    "order-count-controller"
+                ],
+                "operationId": "counts_1",
+                "parameters": [
+                    {
+                        "name": "pointId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderCounts"
                                 }
                             }
                         }
@@ -6929,6 +6997,21 @@
                     "kind"
                 ]
             },
+            "RequestCounts": {
+                "type": "object",
+                "properties": {
+                    "byStatus": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                },
+                "required": [
+                    "byStatus"
+                ]
+            },
             "PushStatus": {
                 "type": "object",
                 "properties": {
@@ -7104,6 +7187,41 @@
                 "required": [
                     "items",
                     "kind"
+                ]
+            },
+            "OrderCounts": {
+                "type": "object",
+                "properties": {
+                    "all": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "mine": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "free": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "overdue": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "byStatus": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                },
+                "required": [
+                    "all",
+                    "byStatus",
+                    "free",
+                    "mine",
+                    "overdue"
                 ]
             },
             "PasskeyDelete": {

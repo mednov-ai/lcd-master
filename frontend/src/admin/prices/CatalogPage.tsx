@@ -6,6 +6,8 @@ import { t } from '../../i18n';
 import { LcdLoader } from '../../ui/LcdLogo';
 import { loadBrands, loadModels, PRICES_ROOT, type BrandView } from './catalogApi';
 import { PricesFrame } from './common';
+import { PhoneModelFinder } from './PhoneModelFinder';
+import { useNarrow } from '../shell/useNarrow';
 import { BrandGrid } from './grid/BrandGrid';
 import { ModelList } from './ModelList';
 import { NamedList, type NamedApi, type NamedItem } from './NamedList';
@@ -105,6 +107,17 @@ export function CatalogPage() {
   const view: View = params.get('view') === 'models' ? 'models' : 'grid';
   const list = useMemo(() => brands.data ?? [], [brands.data]);
   const chosen = list.find((b) => b.id === chosenId) ?? list[0];
+  const narrow = useNarrow();
+  if (narrow && view === 'grid') {
+    return (
+      <PricesFrame>
+        <PhoneModelFinder />
+        <Link className="adm-more__row" to={pageLink(chosen?.id, 'models')}>
+          {t('admin.prices.tabs.catalog')}
+        </Link>
+      </PricesFrame>
+    );
+  }
   return (
     <PricesFrame>
       {brands.showLoader && <LcdLoader />}

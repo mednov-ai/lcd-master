@@ -210,7 +210,12 @@ test.describe('brand price grid', () => {
 test('the service names stay under the admin header while the page scrolls down the grid', async ({
   page,
   baseURL,
+  viewport,
 }) => {
+  test.skip(
+    (viewport?.width ?? 0) <= 640,
+    'on a phone the brand grid gives way to the model search (specs/admin-mobile)',
+  );
   const boss = await employee(baseURL!, ['ADMIN']);
   const api = await signedApi(baseURL!, boss);
   const names = Array.from({ length: 30 }, (_, i) => `Phone-${i}`);
@@ -243,7 +248,12 @@ test('the service names stay under the admin header while the page scrolls down 
 test('the service names stand still under the header in every frame of a wheel scroll', async ({
   page,
   baseURL,
+  viewport,
 }) => {
+  test.skip(
+    (viewport?.width ?? 0) <= 640,
+    'on a phone the brand grid gives way to the model search (specs/admin-mobile)',
+  );
   const boss = await employee(baseURL!, ['ADMIN']);
   const api = await signedApi(baseURL!, boss);
   const brand = await brandWithModels(
@@ -288,7 +298,8 @@ test('the service names stand still under the header in every frame of a wheel s
   await api.dispose();
 });
 
-test('the admin header links to the site, and the site links back', async ({ page, baseURL }) => {
+test('the admin header links to the site, and the site links back', async ({ page, baseURL, viewport }) => {
+  test.skip((viewport?.width ?? 0) <= 640, 'on a phone the site link is under "More" (mobile.spec.ts)');
   const seller = await employee(baseURL!, ['SELLER']);
   await openAs(page, seller);
   await page.getByRole('banner').getByRole('link', { name: ru.admin.menu.site }).click();
@@ -303,32 +314,12 @@ test('the admin header links to the site, and the site links back', async ({ pag
   await expect(page.getByRole('banner').getByRole('link', { name: ru.site.header.admin })).toHaveCount(0);
 });
 
-test('on a phone the search is in view and the other filters open under "Filters"', async ({
+test('a seller sees the brand grid without inputs, and it fits the screen', async ({
   page,
   baseURL,
   viewport,
 }) => {
-  test.skip((viewport?.width ?? 0) > 640, 'the button is for a phone only');
-  const boss = await employee(baseURL!, ['ADMIN']);
-  const api = await signedApi(baseURL!, boss);
-  const brand = await brandWithModels(api);
-  const [, second] = await services(api, brand.id);
-  await openAs(page, boss, `admin/prices?brand=${brand.id}`);
-  await expect(page.getByRole('searchbox', { name: f.search })).toBeVisible();
-  const service = page.getByLabel(f.service, { exact: true });
-  await expect(service).toBeHidden();
-  await page.getByRole('button', { name: f.more, exact: true }).click();
-  await service.selectOption(second);
-  await page.getByRole('checkbox', { name: f.noPrice }).check();
-  await expect(page.getByRole('button', { name: f.moreCount.replace('{n}', '2') })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  );
-  await expect(page.getByLabel(`${brand.models[0].name}, ${second}`)).toBeVisible();
-  await api.dispose();
-});
-
-test('a seller sees the brand grid without inputs, and it fits the screen', async ({ page, baseURL }) => {
+  test.skip((viewport?.width ?? 0) <= 640, 'on a phone a seller reads prices by model (mobile.spec.ts)');
   const seller = await employee(baseURL!, ['SELLER']);
   await openAs(page, seller, 'admin/prices');
   await expect(page.locator('.adm-grid__rows').first()).toBeVisible();

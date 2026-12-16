@@ -703,7 +703,9 @@ a.adm-list__row:hover {
 
 .adm-tabs {
   display: flex;
-  flex-wrap: wrap;
+  /* One line that scrolls sideways: the sliding bar (TabBar) measures only across, not down. */
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: 8px;
   margin-bottom: var(--gap-3);
 }
@@ -749,4 +751,367 @@ a.adm-list__row:hover {
 .adm-token:focus-visible {
   background: var(--accent-2);
   color: #fff;
+}
+
+/*
+ * Phone view (specs/admin-mobile): up to 640 px the header keeps only the emblem, the sections move to the
+ * bottom bar. --bar-h is the height of the bar; pages leave room for it, fixed totals stand right above it.
+ */
+.adm {
+  --bar-h: 0px;
+  /* How far the round centre button rises above the bar: fixed footers keep their buttons clear of it. */
+  --bar-lift: 0px;
+}
+
+.adm-bar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .adm {
+    --bar-h: calc(64px + env(safe-area-inset-bottom));
+    --bar-lift: 18px;
+  }
+
+  .adm-nav,
+  .adm-hd__me {
+    display: none;
+  }
+
+  .adm-main {
+    padding-bottom: calc(var(--bar-h) + 24px);
+  }
+
+  .adm-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: end;
+    height: var(--bar-h);
+    padding: 0 4px env(safe-area-inset-bottom);
+    background: var(--w);
+    border-top: 1px solid var(--line);
+  }
+
+  /* An open keyboard hides the bar: the form and its fixed total keep the screen. */
+  .adm--typing .adm-bar {
+    display: none;
+  }
+
+  .adm--typing {
+    --bar-h: 0px;
+    --bar-lift: 0px;
+  }
+}
+
+.adm-bar__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--muted);
+}
+
+.adm-bar__item[aria-current='page'] {
+  color: var(--ink);
+  box-shadow: inset 0 3px 0 var(--accent-main);
+}
+
+/* The main action of the employee: a big round button that rises above the bar. */
+.adm-bar__center {
+  align-self: start;
+  justify-self: center;
+  width: 72px;
+  height: 72px;
+  margin-top: calc(-1 * var(--bar-lift));
+  border-radius: 50%;
+  color: var(--w);
+  background: var(--accent-main);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+
+.adm-bar__center[aria-current='page'] {
+  color: var(--w);
+  background: var(--accent-2);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+
+.adm-bar__count {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 30px);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--w);
+  background: var(--accent-main);
+}
+
+.adm-more {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.adm-more__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+
+.adm-more__row::after {
+  content: '\203A';
+  font-size: 22px;
+  color: var(--muted);
+}
+
+.adm-more__card {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  background: var(--soft);
+}
+
+.adm-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.adm-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--w);
+  cursor: pointer;
+}
+
+.adm-pill[aria-pressed='true'] {
+  border-color: var(--accent-2);
+  color: var(--w);
+  background: var(--accent-2);
+}
+
+.adm-pill__count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  font-size: 13px;
+  text-align: center;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.adm-groups {
+  display: grid;
+  gap: var(--gap-3);
+}
+
+.adm-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+
+.adm-group__head::after {
+  content: '\2212';
+  color: var(--muted);
+}
+
+.adm-group__head[aria-expanded='false']::after {
+  content: '+';
+}
+
+.adm-group__all {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-main);
+  background: none;
+  cursor: pointer;
+}
+
+/* The order on a phone: status block, folding rows, a total that stays above the bottom bar. */
+.adm-order--phone .adm-order__head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.adm-order__receipt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--accent-main);
+}
+
+.adm-order__status {
+  display: grid;
+  gap: var(--gap-2);
+  padding: 16px;
+  background: var(--soft);
+}
+
+.adm-order__status .adm-chip {
+  justify-self: start;
+}
+
+.adm-order__next {
+  width: 100%;
+}
+
+.adm-stages {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+}
+
+.adm-stages li {
+  padding-top: 8px;
+  border-top: 4px solid var(--line);
+}
+
+.adm-stages li[data-state='done'] {
+  border-top-color: var(--accent-2);
+}
+
+.adm-stages li[data-state='now'] {
+  border-top-color: var(--accent-main);
+  color: var(--ink);
+}
+
+.adm-more-status > summary,
+.adm-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.adm-more-status > summary::-webkit-details-marker,
+.adm-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.adm-fold {
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-fold > summary::after,
+.adm-more-status > summary::after {
+  content: '\203A';
+  font-size: 22px;
+  color: var(--muted);
+  transition: rotate 0.2s;
+}
+
+.adm-fold[open] > summary::after,
+.adm-more-status[open] > summary::after {
+  rotate: 90deg;
+}
+
+.adm-fold .adm-h2 {
+  display: none;
+}
+
+.adm-order__foot {
+  position: sticky;
+  bottom: var(--bar-h);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  min-height: 64px;
+  margin-inline: -16px;
+  padding: 8px 16px calc(8px + var(--bar-lift));
+  background: var(--w);
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-fold > summary::after,
+  .adm-more-status > summary::after {
+    transition: none;
+  }
+}
+
+/* The submit of the intake with the total of the picked works stays in sight (specs/admin-mobile). */
+.adm-intake__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+}
+
+@media (max-width: 640px) {
+  .adm-intake__foot {
+    position: sticky;
+    bottom: var(--bar-h);
+    z-index: 5;
+    margin-inline: -16px;
+    padding: 8px 16px calc(8px + var(--bar-lift));
+    background: var(--w);
+    border-top: 1px solid var(--line);
+  }
 }

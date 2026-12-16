@@ -50,7 +50,7 @@ test('the eye shows the typed password and the sign-in works with it shown', asy
   await expect(password).toHaveAttribute('type', 'password');
   await page.getByRole('button', { name: ru.ui.password.show }).click();
   await page.getByRole('button', { name: a.login.submit }).click();
-  await expect(menu(page)).toBeVisible();
+  await expect(page.getByRole('heading', { name: a.orders.title })).toBeVisible();
 });
 
 test('a new employee changes the temporary password before anything else', async ({ page, baseURL }) => {
@@ -70,7 +70,8 @@ test('a new employee changes the temporary password before anything else', async
 test('menus of master, seller and administrator differ, other sections say "No access"', async ({
   page,
   baseURL,
-}) => {
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'the bottom bar of a phone is checked in mobile.spec.ts');
   const master = await employee(baseURL!, ['MASTER']);
   await openAs(page, master);
   await expect(menu(page).getByRole('link', { name: a.menu.orders })).toBeVisible();

@@ -6,6 +6,8 @@ import { LcdLogo } from '../../ui/LcdLogo';
 import { hasRole, useAuth, useStaff, type Role } from '../auth/auth';
 import { allowed, SECTIONS } from './access';
 import { PasskeyOffer } from '../security/PasskeyOffer';
+import { BottomBar } from './BottomBar';
+import { useTyping } from './useTyping';
 
 const ADMIN_ROOT = '/admin';
 
@@ -38,12 +40,13 @@ function useHeaderHeight() {
 
 /** Frame of every admin page: the menu shows only sections the employee's roles open. */
 export function Shell() {
+  const typing = useTyping();
   const staff = useStaff();
   const { logout } = useAuth();
   const sections = SECTIONS.filter((section) => allowed(staff.roles, section));
   const headerRef = useHeaderHeight();
   return (
-    <div className="adm">
+    <div className={typing ? 'adm adm--typing' : 'adm'}>
       <header className="adm-hd" ref={headerRef}>
         <div className="adm-hd__row">
           <NavLink className="adm-hd__brand" to={ADMIN_ROOT} end>
@@ -78,6 +81,7 @@ export function Shell() {
         <PasskeyOffer />
         <Outlet />
       </main>
+      <BottomBar />
     </div>
   );
 }

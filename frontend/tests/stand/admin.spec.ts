@@ -111,11 +111,11 @@ test('a price saved in the admin shows on the site; a second tab gets the confli
     await second.goto(`admin/prices/models/${model.id}`);
 
     await field(page).fill(String(changed));
-    await page.getByRole('button', { name: p.saveAll }).click();
+    await page.locator('.adm-savebar').getByRole('button').click();
     await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
 
     await field(second).fill(String(changed + 10));
-    await second.getByRole('button', { name: p.saveAll }).click();
+    await second.locator('.adm-savebar').getByRole('button').click();
     await expect(second.getByText(p.staleText)).toBeVisible();
     await second.close();
 

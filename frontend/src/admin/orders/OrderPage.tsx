@@ -10,6 +10,8 @@ import { hasRole, useStaff } from '../auth/auth';
 import { HistoryPanel } from './HistoryPanel';
 import { isClosed, orderPath, statusKey, type OrderView } from './model';
 import { OrderContact } from './OrderContact';
+import { OrderMobile } from './OrderMobile';
+import { useNarrow } from '../shell/useNarrow';
 import { StatusPanel } from './StatusPanel';
 import { WorksPanel } from './WorksPanel';
 
@@ -106,6 +108,7 @@ function Receipt({ order, onSaved }: { order: OrderView; onSaved: (order: OrderV
 }
 
 function OrderCard({ initial, onRefresh }: { initial: OrderView; onRefresh: () => void }) {
+  const narrow = useNarrow();
   const [order, setOrder] = useState(initial);
   const [seen, setSeen] = useState(initial);
   // A fresh load from the server replaces what the panels saved before it.
@@ -114,6 +117,11 @@ function OrderCard({ initial, onRefresh }: { initial: OrderView; onRefresh: () =
     setOrder(initial);
   }
   const props = { order, onSaved: setOrder, onRefresh };
+  if (narrow) {
+    const facts = <Facts order={order} />;
+    const receipt = <Receipt order={order} onSaved={setOrder} />;
+    return <OrderMobile {...props} facts={facts} receipt={receipt} />;
+  }
   return (
     <section className="adm-page adm-order">
       <header className="adm-order__head">

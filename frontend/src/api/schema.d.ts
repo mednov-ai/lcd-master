@@ -1076,6 +1076,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/requests/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["counts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/push": {
         parameters: {
             query?: never;
@@ -1148,6 +1164,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["reminders_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["counts_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2209,6 +2241,11 @@ export interface components {
             kind: "NO_SHOW" | "SILENT" | "EXPENSIVE";
             items: components["schemas"]["RequestView"][];
         };
+        RequestCounts: {
+            byStatus: {
+                [key: string]: number;
+            };
+        };
         PushStatus: {
             available: boolean;
             publicKey?: string | null;
@@ -2253,6 +2290,19 @@ export interface components {
             /** @enum {string} */
             kind: "READY" | "APPROVAL";
             items: components["schemas"]["OrderRow"][];
+        };
+        OrderCounts: {
+            /** Format: int64 */
+            all: number;
+            /** Format: int64 */
+            mine: number;
+            /** Format: int64 */
+            free: number;
+            /** Format: int64 */
+            overdue: number;
+            byStatus: {
+                [key: string]: number;
+            };
         };
         PasskeyDelete: {
             password?: string | null;
@@ -3423,6 +3473,7 @@ export interface operations {
                 free?: boolean;
                 pointId?: string;
                 q?: string;
+                overdue?: boolean;
                 page?: number;
             };
             header?: never;
@@ -4210,6 +4261,26 @@ export interface operations {
             };
         };
     };
+    counts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestCounts"];
+                };
+            };
+        };
+    };
     status_1: {
         parameters: {
             query?: never;
@@ -4308,6 +4379,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OrderReminderGroup"][];
+                };
+            };
+        };
+    };
+    counts_1: {
+        parameters: {
+            query?: {
+                pointId?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderCounts"];
                 };
             };
         };

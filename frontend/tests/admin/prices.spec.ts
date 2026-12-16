@@ -128,22 +128,22 @@ test.describe('prices section', () => {
 
     await priceField(page, service).fill('abc');
     await expect(page.getByText(p.priceBad)).toBeVisible();
-    await expect(page.getByRole('button', { name: p.saveAll })).toBeDisabled();
+    await expect(page.locator('.adm-savebar').getByRole('button')).toBeDisabled();
 
     // "From" alone is refused at the price: it needs a price.
     const from = page.getByLabel(`${service}: ${p.fromLabel}`);
     await priceField(page, service).fill('');
     await from.check();
     await expect(page.getByText(p.fromWithoutPrice)).toBeVisible();
-    await expect(page.getByRole('button', { name: p.saveAll })).toBeDisabled();
+    await expect(page.locator('.adm-savebar').getByRole('button')).toBeDisabled();
 
     await priceField(page, service).fill('4 990');
     const time = page.getByLabel(`${service}: ${p.duration}`);
     await time.fill('0');
     await expect(page.getByText(p.durationBad)).toBeVisible();
-    await expect(page.getByRole('button', { name: p.saveAll })).toBeDisabled();
+    await expect(page.locator('.adm-savebar').getByRole('button')).toBeDisabled();
     await time.fill('0,5');
-    await page.getByRole('button', { name: p.saveAll }).click();
+    await page.locator('.adm-savebar').getByRole('button').click();
     await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
     await expect(priceField(page, service)).toHaveValue('4990');
     await expect(time).toHaveValue('0,5');
@@ -170,11 +170,11 @@ test.describe('prices section', () => {
     const service = (await page.locator('.adm-tariff__name').first().textContent()) ?? '';
 
     await priceField(page, service).fill('1000');
-    await page.getByRole('button', { name: p.saveAll }).click();
+    await page.locator('.adm-savebar').getByRole('button').click();
     await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
 
     await priceField(second, service).fill('2000');
-    await second.getByRole('button', { name: p.saveAll }).click();
+    await second.locator('.adm-savebar').getByRole('button').click();
     await expect(second.getByText(p.staleText)).toBeVisible();
     await second.getByRole('button', { name: p.refresh }).click();
     await expect(priceField(second, service)).toHaveValue('1000');
@@ -265,8 +265,11 @@ test('a seller sees the prices but cannot change them; the table fits a phone', 
   await expect(page.locator('details', { hasText: p.addBrand })).toHaveCount(0);
 
   await page.goto(`admin/prices/models/${catalog.models[0].id}`);
-  await expect(page.locator('.adm-tariff__price').first()).toBeDisabled();
-  await expect(page.getByRole('button', { name: p.saveAll })).toHaveCount(0);
+  // On a phone a seller reads plain rows (specs/admin-mobile), on a computer the inputs are disabled.
+  const narrow = (page.viewportSize()?.width ?? 0) <= 640;
+  if (narrow) await expect(page.locator('.adm-tariff--read').first()).toBeVisible();
+  else await expect(page.locator('.adm-tariff__price').first()).toBeDisabled();
+  await expect(page.locator('.adm-savebar').getByRole('button')).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });

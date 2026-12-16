@@ -1,0 +1,203 @@
+import {
+  expect,
+  request as playwrightRequest,
+  test,
+  type APIRequestContext,
+  type Page,
+} from '@playwright/test';
+import ru from '../../src/i18n/ru.json' with { type: 'json' };
+import { call, employee, openAs, signIn, unique, type Account } from './helpers';
+
+/** The admin on a phone (specs/admin-mobile): bottom bar by roles, orders, the order, prices by model. */
+const a = ru.admin;
+const DAY_MS = 86_400_000;
+
+test.beforeEach(({ viewport }) => {
+  test.skip((viewport?.width ?? 0) > 640, 'the phone view only');
+});
+
+function bar(page: Page) {
+  return page.getByRole('navigation', { name: a.menu.bar });
+}
+
+async function signedApi(baseURL: string, account: Account): Promise<APIRequestContext> {
+  const api = await playwrightRequest.newContext({ baseURL });
+  await signIn(api, account);
+  return api;
+}
+
+interface Named {
+  id: string;
+  name: string;
+  sort: number;
+  version: number;
+}
+
+/** Hides the test brand and its model after the run: models cannot be deleted. */
+async function hideBrand(api: APIRequestContext, brandId: string): Promise<void> {
+  const models = await call<Named[]>(api, 'GET', `api/v1/admin/models?brandId=${brandId}`);
+  for (const m of models) await call(api, 'PUT', `api/v1/admin/models/${m.id}`, { ...m, visible: false });
+  const brands = await call<Named[]>(api, 'GET', 'api/v1/admin/brands');
+  const brand = brands.find((b) => b.id === brandId)!;
+  await call(api, 'PUT', `api/v1/admin/brands/${brandId}`, { ...brand, visible: false });
+}
+
+interface Created {
+  id: string;
+  number: string;
+  version: number;
+}
+
+async function order(api: APIRequestContext, device: string, due?: Date): Promise<Created> {
+  const points = await call<{ id: string }[]>(api, 'GET', 'api/v1/admin/points');
+  return call<Created>(api, 'POST', 'api/v1/admin/orders', {
+    phone: `+7916${String(Date.now()).slice(-7)}`,
+    pointId: points[0].id,
+    deviceName: device,
+    problem: 'Glass',
+    dueAt: due?.toISOString(),
+  });
+}
+
+test('the bottom bar follows the roles: Accept for a seller, My orders for a master', async ({
+  page,
+  baseURL,
+}) => {
+  const seller = await employee(baseURL!, ['SELLER']);
+  await openAs(page, seller, 'admin');
+  await expect(page.getByRole('navigation', { name: a.title })).toBeHidden();
+  for (const label of [a.menu.orders, a.menu.requests, a.menu.newOrder, a.menu.prices, a.menu.more]) {
+    await expect(bar(page).getByRole('link', { name: new RegExp(`^${label}`) })).toBeVisible();
+  }
+  await bar(page).getByRole('link', { name: a.menu.newOrder }).click();
+  await expect(page.getByRole('heading', { name: a.order.newTitle })).toBeVisible();
+  await expect(
+    page.locator('.adm-intake__foot').getByRole('button', { name: a.order.create }),
+  ).toBeInViewport();
+
+  const master = await employee(baseURL!, ['MASTER']);
+  await page.context().clearCookies();
+  await openAs(page, master, 'admin');
+  await expect(bar(page).getByRole('link', { name: new RegExp(`^${a.menu.requests}`) })).toHaveCount(0);
+  await bar(page).getByRole('link', { name: a.menu.myOrders }).click();
+  await expect(page).toHaveURL(/mine=1/);
+  await expect(page.getByRole('button', { name: new RegExp(`^${a.orders.mine}`) })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('More holds security, the site and sign-out; administrator sections only for the administrator', async ({
+  page,
+  baseURL,
+}) => {
+  const seller = await employee(baseURL!, ['SELLER']);
+  await openAs(page, seller, 'admin');
+  await bar(page).getByRole('link', { name: a.menu.more }).click();
+  await expect(page.locator('.adm-more__card').getByText(seller.name)).toBeVisible();
+  await expect(page.getByRole('link', { name: a.menu.security })).toBeVisible();
+  await expect(page.getByRole('link', { name: a.menu.staff })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: a.more.site })).toBeVisible();
+  await page.getByRole('button', { name: a.more.logout }).click();
+  await expect(page.getByRole('heading', { name: a.login.title })).toBeVisible();
+
+  const boss = await employee(baseURL!, ['ADMIN']);
+  await openAs(page, boss, 'admin/more');
+  await expect(page.getByRole('link', { name: a.menu.staff })).toBeVisible();
+  await expect(page.getByRole('link', { name: a.menu.speed })).toBeVisible();
+});
+
+test('overdue keeps orders past due, a folded group stays folded after a reload', async ({
+  page,
+  baseURL,
+}) => {
+  const seller = await employee(baseURL!, ['SELLER']);
+  const api = await signedApi(baseURL!, seller);
+  const device = unique('Late');
+  const late = await order(api, device, new Date(Date.now() - DAY_MS));
+  await openAs(page, seller, `admin?q=${device}`);
+  await page.getByRole('button', { name: new RegExp(`^${a.orders.overdue}`) }).click();
+  await expect(page).toHaveURL(/overdue=1/);
+  await expect(page.getByRole('link', { name: new RegExp(late.number) })).toBeVisible();
+
+  await page.goto(`admin?q=${device}`);
+  const accepted = ru.admin.status.ACCEPTED;
+  const head = page.getByRole('button', { name: new RegExp(`^${accepted} · `) });
+  await expect(head).toHaveAttribute('aria-expanded', 'true');
+  await head.click();
+  await expect(page.getByRole('link', { name: new RegExp(late.number) })).toBeHidden();
+  await page.reload();
+  await expect(head).toHaveAttribute('aria-expanded', 'false');
+  await head.click();
+  await api.dispose();
+});
+
+test('a master sees Ready first on an order in repair, the rest under Another status', async ({
+  page,
+  baseURL,
+}) => {
+  const seller = await employee(baseURL!, ['SELLER']);
+  const api = await signedApi(baseURL!, seller);
+  const created = await order(api, unique('Repair'));
+  await call(api, 'POST', `api/v1/admin/orders/${created.id}/status`, {
+    status: 'IN_REPAIR',
+    version: created.version,
+  });
+  const master = await employee(baseURL!, ['MASTER']);
+  await openAs(page, master, `admin/orders/${created.id}`);
+  await expect(page.locator('.adm-order__next')).toHaveText(ru.admin.status.READY);
+  await expect(page.getByText(a.order.otherStatus)).toBeVisible();
+  await expect(page.locator('.adm-stages [aria-current="step"]')).toHaveText(a.order.stage.IN_REPAIR);
+  await page.locator('.adm-order__next').click();
+  await expect(page.locator('.adm-order__status .adm-chip')).toHaveText(ru.admin.status.READY);
+  await api.dispose();
+});
+
+test('on a phone the prices open with the model search instead of the brand grid', async ({
+  page,
+  baseURL,
+}) => {
+  const boss = await employee(baseURL!, ['ADMIN']);
+  await openAs(page, boss, 'admin/prices');
+  await expect(page.getByRole('searchbox', { name: a.prices.findModel })).toBeVisible();
+  await expect(page.locator('.adm-grid__rows')).toHaveCount(0);
+  await expect(page.getByText(a.prices.onDesktop)).toBeVisible();
+  await expect(page.getByRole('link', { name: a.prices.tabs.sheet })).toHaveCount(0);
+  // "Most repaired" models stand under the search before anything is typed.
+  const catalog = (await (await page.request.get('api/v1/catalog')).json()) as {
+    favorites: string[];
+    models: { slug: string; name: string }[];
+  };
+  const first = catalog.models.find((model) => model.slug === catalog.favorites[0]);
+  if (first)
+    await expect(page.locator('.adm-finder a', { hasText: new RegExp(`^${first.name}$`) })).toBeVisible();
+});
+
+test('the administrator changes a price from a phone, a seller only reads it', async ({ page, baseURL }) => {
+  const boss = await employee(baseURL!, ['ADMIN']);
+  const api = await signedApi(baseURL!, boss);
+  const brand = await call<{ id: string }>(api, 'POST', 'api/v1/admin/brands', { name: unique('Brand') });
+  const name = unique('Phone');
+  const model = await call<{ id: string }>(api, 'POST', 'api/v1/admin/models', { brandId: brand.id, name });
+  try {
+    await openAs(page, boss, `admin/prices/models/${model.id}`);
+    const service = (await page.locator('.adm-tariff__name').first().textContent()) ?? '';
+    await page.getByLabel(`${service}: ${a.prices.price}`).fill('3900');
+    await expect(page.locator('.adm-tariff.is-changed')).toHaveCount(1);
+    const save = page.locator('.adm-savebar').getByRole('button');
+    await expect(save).toHaveText(a.prices.saveCount.replace('{count}', '1'));
+    await expect(save).toBeInViewport();
+    await save.click();
+    await expect(page.getByRole('status').filter({ hasText: a.prices.saved })).toBeVisible();
+
+    const seller = await employee(baseURL!, ['SELLER']);
+    await page.context().clearCookies();
+    await openAs(page, seller, `admin/prices/models/${model.id}`);
+    await expect(page.locator('.adm-tariff--read').first()).toBeVisible();
+    await expect(page.locator('.adm-tariff input')).toHaveCount(0);
+    await expect(page.locator('.adm-savebar')).toHaveCount(0);
+  } finally {
+    await hideBrand(api, brand.id);
+    await api.dispose();
+  }
+});

@@ -117,6 +117,9 @@ test('an order offers the template by its status, a contact goes into its histor
   await page.getByRole('button', { name: a.contact.channels.TELEGRAM }).click();
   await expect(page.getByLabel(a.contact.template)).toHaveValue('ORDER_READY');
   await expect(page.getByLabel(a.contact.text)).toHaveValue(/Petr/);
+  // On a phone the history is folded (specs/admin-mobile).
+  const history = page.locator('details:not([open]) > summary', { hasText: a.order.historyTitle });
+  if (await history.count()) await history.click();
   await expect(page.getByText(`${a.event.CONTACT} · ${a.contact.channels.TELEGRAM}`)).toBeVisible();
 });
 
