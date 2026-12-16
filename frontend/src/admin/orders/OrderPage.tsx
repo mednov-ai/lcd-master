@@ -9,6 +9,7 @@ import { LcdLoader } from '../../ui/LcdLogo';
 import { hasRole, useStaff } from '../auth/auth';
 import { HistoryPanel } from './HistoryPanel';
 import { isClosed, orderPath, statusKey, type OrderView } from './model';
+import { OrderContact } from './OrderContact';
 import { StatusPanel } from './StatusPanel';
 import { WorksPanel } from './WorksPanel';
 
@@ -19,7 +20,7 @@ function Facts({ order }: { order: OrderView }) {
       <dt>{t('admin.order.customer')}</dt>
       <dd>
         {customer.name && <>{customer.name}, </>}
-        <a href={`tel:${customer.phone}`}>{formatPhone(customer.phone)}</a>
+        {formatPhone(customer.phone)}
       </dd>
       <dt>{t('admin.order.problem')}</dt>
       <dd>{order.problem}</dd>
@@ -126,6 +127,7 @@ function OrderCard({ initial, onRefresh }: { initial: OrderView; onRefresh: () =
       <div className="adm-order__cols">
         <div>
           <Facts order={order} />
+          <OrderContact {...props} />
           <StatusPanel {...props} />
           <WorksPanel {...props} />
         </div>

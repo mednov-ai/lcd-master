@@ -1,4 +1,10 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+  type Ref,
+} from 'react';
 import './controls.css';
 
 interface FieldShellProps {
@@ -60,6 +66,7 @@ export function Field({ label, error, hint, id, className, ...rest }: FieldProps
 }
 
 interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  ref?: Ref<HTMLTextAreaElement>;
   label: string;
   error?: string;
   hint?: string;

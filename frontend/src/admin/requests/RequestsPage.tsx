@@ -1,16 +1,42 @@
 import { useCallback } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { useQuery } from '../../api/hooks';
 import { t } from '../../i18n';
 import { Button } from '../../ui/Button';
 import { LcdLoader } from '../../ui/LcdLogo';
 import type { RequestView } from '../orders/model';
+import { hasRole, useStaff } from '../auth/auth';
+import { SpeedWidget } from '../speed/SpeedPage';
+import { useReloadOnReturn } from '../contact/useReloadOnReturn';
 import { RequestCard } from './RequestCard';
+import { reminderCount, useReminders } from './reminders';
+import { WaitingWidget } from './WaitingWidget';
 
 type RequestStatus = RequestView['status'];
 
 const STATUSES: RequestStatus[] = ['NEW', 'IN_PROGRESS', 'WAITING', 'DONE', 'CANCELLED'];
+
+/** What needs an answer now: new requests waiting, customers to remind, the week for the administrator. */
+function RequestsHead() {
+  const staff = useStaff();
+  const reminders = useReminders().data;
+  const count = reminderCount(reminders);
+  return (
+    <div className="adm-row adm-requests__head">
+      <WaitingWidget />
+      {count > 0 && (
+        <Link className="adm-waiting cut" to="/admin/requests/reminders">
+          {t('admin.requests.remindersCount', { count })}
+        </Link>
+      )}
+      {hasRole(staff, 'ADMIN') && <SpeedWidget />}
+      <Link className="btn cut" to="/admin/requests/new">
+        {t('admin.requests.add')}
+      </Link>
+    </div>
+  );
+}
 
 /** Requests from the site and Telegram: the call, the visit or the refusal, then the order (specs/repair-requests). */
 export function RequestsPage() {
@@ -23,6 +49,7 @@ export function RequestsPage() {
     [status, page],
   );
   const query = useQuery(load);
+  useReloadOnReturn(query.reload);
   const data = query.data;
 
   function apply(next: { status?: RequestStatus; page?: number }) {
@@ -35,6 +62,7 @@ export function RequestsPage() {
   return (
     <section className="adm-page">
       <h1 className="disp adm-title">{t('admin.requests.title')}</h1>
+      <RequestsHead />
       <div className="adm-row">
         <select
           className="adm-select cut"

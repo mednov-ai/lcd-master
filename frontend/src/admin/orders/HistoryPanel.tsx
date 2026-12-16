@@ -15,6 +15,7 @@ function eventText(event: OrderEvent): string {
   if (event.statusTo && event.statusFrom) {
     return t('admin.event.move', { from: t(statusKey(event.statusFrom)), to: t(statusKey(event.statusTo)) });
   }
+  if (event.channel) return `${t(key)} · ${t(`admin.contact.channels.${event.channel}`)}`;
   return t(key);
 }
 

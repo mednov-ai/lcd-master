@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/message-templates/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/favorites": {
         parameters: {
             query?: never;
@@ -189,7 +205,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["submit_1"];
+        post: operations["submit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -254,6 +270,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/telegram/me/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["link"];
         delete?: never;
         options?: never;
         head?: never;
@@ -372,6 +404,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{id}/visit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["visit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{id}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["take"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{id}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{id}/contact-channel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["channel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/push/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/push/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/prices/sheet/check": {
         parameters: {
             query?: never;
@@ -411,9 +603,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -445,7 +637,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["take"];
+        post: operations["take_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -494,6 +686,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contact_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/contact-channel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["channel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -699,7 +923,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["me_1"];
+        get: operations["me"];
         put?: never;
         post?: never;
         delete?: never;
@@ -719,6 +943,38 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/telegram/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["linked"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/telegram/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_1"];
+        put?: never;
+        post?: never;
+        delete: operations["unlinkMe"];
         options?: never;
         head?: never;
         patch?: never;
@@ -756,14 +1012,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/requests": {
+    "/api/v1/admin/requests/{id}/events": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["waiting"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/response-speed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reminders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -820,6 +1140,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reminders_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_7"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/masters": {
         parameters: {
             query?: never;
@@ -828,54 +1180,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["masters"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/telegram/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["telegramStatus"];
-        put?: never;
-        post?: never;
-        delete: operations["telegramUnlinkMe"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/telegram/me/link": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["telegramLink"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/telegram/staff": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["telegramLinked"];
         put?: never;
         post?: never;
         delete?: never;
@@ -894,135 +1198,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["telegramUnlink"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/requests/{id}/take": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["takeRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/requests/{id}/visit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["visitRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/requests/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["cancelRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/requests/{id}/reopen": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["reopenRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/requests/{id}/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["requestEvents"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/requests/{id}/notes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["requestNote"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/push": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["pushStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/push/devices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["pushEnable"];
-        delete?: never;
+        delete: operations["unlink"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1038,23 +1214,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["pushRemove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/push/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["pushTest"];
-        delete?: never;
+        delete: operations["remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1132,7 +1292,7 @@ export interface components {
         };
         OrderEventView: {
             /** @enum {string} */
-            type: "CREATED" | "STATUS" | "MASTER" | "ITEMS" | "DIAGNOSIS" | "AGREED" | "ISSUED" | "COMMENT" | "CODE_REISSUED";
+            type: "CREATED" | "STATUS" | "MASTER" | "ITEMS" | "DIAGNOSIS" | "AGREED" | "ISSUED" | "COMMENT" | "CODE_REISSUED" | "CONTACT";
             /** @enum {string|null} */
             statusFrom?: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED" | null;
             /** @enum {string|null} */
@@ -1141,6 +1301,8 @@ export interface components {
             comment?: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** @enum {string|null} */
+            channel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
         };
         OrderItemView: {
             /** Format: uuid */
@@ -1209,6 +1371,10 @@ export interface components {
             history: components["schemas"]["OrderEventView"][];
             /** Format: int64 */
             version: number;
+            /** @enum {string|null} */
+            contactChannel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+            /** Format: date-time */
+            lastContactAt?: string | null;
         };
         PointView: {
             /** Format: uuid */
@@ -1289,6 +1455,21 @@ export interface components {
             brandName: string;
             slug: string;
             rows: components["schemas"]["TariffRow"][];
+        };
+        TemplateForm: {
+            body: string;
+            /** Format: int64 */
+            version: number | null;
+        };
+        TemplateView: {
+            /** @enum {string} */
+            kind: "REQUEST" | "ORDER_READY" | "ORDER_APPROVAL" | "ORDER_PART";
+            body: string;
+            /** Format: int64 */
+            version: number;
+            /** Format: date-time */
+            updatedAt?: string | null;
+            updatedByName?: string | null;
         };
         FavoritesInput: {
             modelIds: string[] | null;
@@ -1457,6 +1638,11 @@ export interface components {
         UserVerificationRequirement: {
             value?: string;
         };
+        StaffTelegramLink: {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
         StaffCreate: {
             username: string;
             name: string;
@@ -1531,6 +1717,138 @@ export interface components {
             /** Format: int64 */
             version: number | null;
         };
+        ManualRequestForm: {
+            /** @enum {string|null} */
+            source: "CALL" | "MESSAGE" | "WALK_IN" | null;
+            phone: string;
+            name?: string | null;
+            /** Format: uuid */
+            modelId?: string | null;
+            modelName?: string | null;
+            /** @enum {string|null} */
+            contactChannel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+            comment?: string | null;
+        };
+        RequestItemView: {
+            /** Format: uuid */
+            serviceId?: string | null;
+            serviceName: string;
+            /** Format: int32 */
+            priceRub?: number | null;
+            fromPrice: boolean;
+        };
+        RequestView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "NEW" | "IN_PROGRESS" | "WAITING" | "DONE" | "CANCELLED";
+            name?: string | null;
+            phone: string;
+            comment?: string | null;
+            /** Format: uuid */
+            modelId?: string | null;
+            modelName?: string | null;
+            /** @enum {string} */
+            source: "SITE" | "TELEGRAM" | "CALL" | "MESSAGE" | "WALK_IN";
+            /** Format: uuid */
+            orderId?: string | null;
+            takenByName?: string | null;
+            /** Format: date-time */
+            visitAt?: string | null;
+            /** Format: uuid */
+            visitPointId?: string | null;
+            visitPointName?: string | null;
+            /** @enum {string|null} */
+            cancelReason?: "NO_ANSWER" | "TOO_EXPENSIVE" | "CHANGED_MIND" | "SPAM" | "OTHER" | null;
+            cancelComment?: string | null;
+            orderNumber?: string | null;
+            items: components["schemas"]["RequestItemView"][];
+            /** Format: int32 */
+            totalRub: number;
+            totalFrom: boolean;
+            createdAt: string;
+            statusChangedAt: string;
+            /** Format: int64 */
+            version: number;
+            /** @enum {string|null} */
+            contactChannel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+            /** Format: date-time */
+            lastContactAt?: string | null;
+            /** @enum {string|null} */
+            lastContactChannel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+            /** Format: date-time */
+            firstResponseAt?: string | null;
+            firstResponseByName?: string | null;
+        };
+        VisitForm: {
+            /** Format: int64 */
+            version: number | null;
+            /** Format: date-time */
+            visitAt: string | null;
+            /** Format: uuid */
+            pointId: string | null;
+        };
+        VersionForm: {
+            /** Format: int64 */
+            version: number | null;
+        };
+        NoteForm: {
+            text: string;
+        };
+        RequestEventView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NOTE" | "STATUS" | "CONTACT" | "CREATED";
+            /** @enum {string|null} */
+            status?: "NEW" | "IN_PROGRESS" | "WAITING" | "DONE" | "CANCELLED" | null;
+            text: string;
+            authorName: string;
+            /** @enum {string} */
+            via: "ADMIN" | "TELEGRAM";
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string|null} */
+            channel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+        };
+        ContactForm: {
+            /** @enum {string|null} */
+            channel: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+        };
+        ChannelForm: {
+            /** @enum {string|null} */
+            channel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+            /** Format: int64 */
+            version: number | null;
+        };
+        CancelForm: {
+            /** Format: int64 */
+            version: number | null;
+            /** @enum {string|null} */
+            reason: "NO_ANSWER" | "TOO_EXPENSIVE" | "CHANGED_MIND" | "SPAM" | "OTHER" | null;
+            comment?: string | null;
+        };
+        PushTestResult: {
+            /** Format: int32 */
+            sent: number;
+        };
+        PushKeys: {
+            p256dh: string | null;
+            auth: string | null;
+        };
+        PushSubscriptionForm: {
+            endpoint: string | null;
+            keys: components["schemas"]["PushKeys"] | null;
+        };
+        PushDevice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastSentAt?: string | null;
+        };
         SheetChange: {
             brand: string;
             model: string;
@@ -1594,6 +1912,8 @@ export interface components {
             dueAt?: string | null;
             /** Format: uuid */
             requestId?: string | null;
+            /** @enum {string|null} */
+            contactChannel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
         };
         OrderVersion: {
             /** Format: int64 */
@@ -1623,6 +1943,16 @@ export interface components {
             comment?: string | null;
             /** Format: int64 */
             version?: number | null;
+        };
+        OrderContactForm: {
+            /** @enum {string|null} */
+            channel: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+        };
+        OrderChannelForm: {
+            /** @enum {string|null} */
+            channel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+            /** Format: int64 */
+            version: number | null;
         };
         CommentAdd: {
             text: string;
@@ -1665,48 +1995,6 @@ export interface components {
             stars: number;
             hidden: boolean;
             shownOnSite: boolean;
-            /** Format: int64 */
-            version: number;
-        };
-        RequestItemView: {
-            /** Format: uuid */
-            serviceId?: string | null;
-            serviceName: string;
-            /** Format: int32 */
-            priceRub?: number | null;
-            fromPrice: boolean;
-        };
-        RequestView: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            status: "NEW" | "IN_PROGRESS" | "WAITING" | "DONE" | "CANCELLED";
-            name?: string | null;
-            phone: string;
-            comment?: string | null;
-            /** Format: uuid */
-            modelId?: string | null;
-            modelName?: string | null;
-            /** @enum {string} */
-            source: "SITE" | "TELEGRAM";
-            /** Format: uuid */
-            orderId?: string | null;
-            takenByName?: string | null;
-            /** Format: date-time */
-            visitAt?: string | null;
-            /** Format: uuid */
-            visitPointId?: string | null;
-            visitPointName?: string | null;
-            /** @enum {string|null} */
-            cancelReason?: "NO_ANSWER" | "TOO_EXPENSIVE" | "CHANGED_MIND" | "SPAM" | "OTHER" | null;
-            cancelComment?: string | null;
-            orderNumber?: string | null;
-            items: components["schemas"]["RequestItemView"][];
-            /** Format: int32 */
-            totalRub: number;
-            totalFrom: boolean;
-            createdAt: string;
-            statusChangedAt: string;
             /** Format: int64 */
             version: number;
         };
@@ -1818,6 +2106,15 @@ export interface components {
             headerName: string;
             token: string;
         };
+        StaffTelegramLinked: {
+            accountIds: string[];
+        };
+        StaffTelegramStatus: {
+            available: boolean;
+            linked: boolean;
+            /** Format: date-time */
+            linkedAt?: string | null;
+        };
         PasskeyView: {
             id: string;
             label: string;
@@ -1854,6 +2151,69 @@ export interface components {
             /** Format: int64 */
             visitsToday: number;
         };
+        WaitingView: {
+            /** Format: int64 */
+            count: number;
+            /** Format: date-time */
+            oldestCreatedAt?: string | null;
+            /** Format: int64 */
+            normMinutes: number;
+            /** Format: date-time */
+            now: string;
+        };
+        ResponseSpeedView: {
+            /** @enum {string} */
+            period: "DAY" | "WEEK" | "MONTH";
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            /** Format: int64 */
+            normMinutes: number;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            answered: number;
+            /** Format: int32 */
+            unanswered: number;
+            /** Format: int64 */
+            medianSeconds?: number | null;
+            /** Format: double */
+            inNormShare?: number | null;
+            staff: components["schemas"]["StaffSpeed"][];
+            slow: components["schemas"]["SlowRequest"][];
+        };
+        SlowRequest: {
+            /** Format: uuid */
+            id: string;
+            modelName?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            waitedSeconds: number;
+            byName?: string | null;
+            /** @enum {string|null} */
+            channel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+        };
+        StaffSpeed: {
+            /** Format: uuid */
+            id?: string | null;
+            name: string;
+            /** Format: int32 */
+            requests: number;
+            /** Format: int64 */
+            medianSeconds?: number | null;
+        };
+        RequestReminderGroup: {
+            /** @enum {string} */
+            kind: "NO_SHOW" | "SILENT" | "EXPENSIVE";
+            items: components["schemas"]["RequestView"][];
+        };
+        PushStatus: {
+            available: boolean;
+            publicKey?: string | null;
+            devices: components["schemas"]["PushDevice"][];
+        };
         OrderPage: {
             items: components["schemas"]["OrderRow"][];
             /** Format: int32 */
@@ -1884,85 +2244,18 @@ export interface components {
             dueAt?: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** @enum {string|null} */
+            contactChannel?: "PHONE" | "WHATSAPP" | "TELEGRAM" | null;
+            /** Format: date-time */
+            lastContactAt?: string | null;
+        };
+        OrderReminderGroup: {
+            /** @enum {string} */
+            kind: "READY" | "APPROVAL";
+            items: components["schemas"]["OrderRow"][];
         };
         PasskeyDelete: {
             password?: string | null;
-        };
-        StaffTelegramStatus: {
-            available: boolean;
-            linked: boolean;
-            /** Format: date-time */
-            linkedAt?: string | null;
-        };
-        StaffTelegramLink: {
-            url: string;
-            /** Format: date-time */
-            expiresAt: string;
-        };
-        StaffTelegramLinked: {
-            accountIds: string[];
-        };
-        VersionForm: {
-            /** Format: int64 */
-            version: number;
-        };
-        VisitForm: {
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            visitAt: string;
-            /** Format: uuid */
-            pointId: string;
-        };
-        CancelForm: {
-            /** Format: int64 */
-            version: number;
-            /** @enum {string} */
-            reason: "NO_ANSWER" | "TOO_EXPENSIVE" | "CHANGED_MIND" | "SPAM" | "OTHER";
-            comment?: string | null;
-        };
-        NoteForm: {
-            text: string;
-        };
-        RequestEventView: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            kind: "NOTE" | "STATUS";
-            /** @enum {string|null} */
-            status?: "NEW" | "IN_PROGRESS" | "WAITING" | "DONE" | "CANCELLED" | null;
-            text: string;
-            authorName: string;
-            /** @enum {string} */
-            via: "ADMIN" | "TELEGRAM";
-            /** Format: date-time */
-            createdAt: string;
-        };
-        PushDevice: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            lastSentAt?: string | null;
-        };
-        PushStatus: {
-            available: boolean;
-            publicKey?: string | null;
-            devices: components["schemas"]["PushDevice"][];
-        };
-        PushKeys: {
-            p256dh: string;
-            auth: string;
-        };
-        PushSubscriptionForm: {
-            endpoint: string;
-            keys: components["schemas"]["PushKeys"];
-        };
-        PushTestResult: {
-            /** Format: int32 */
-            sent: number;
         };
     };
     responses: never;
@@ -2271,6 +2564,32 @@ export interface operations {
             };
         };
     };
+    save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "REQUEST" | "ORDER_READY" | "ORDER_APPROVAL" | "ORDER_PART";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemplateView"];
+                };
+            };
+        };
+    };
     favorites: {
         parameters: {
             query?: never;
@@ -2409,7 +2728,7 @@ export interface operations {
             };
         };
     };
-    submit_1: {
+    submit: {
         parameters: {
             query?: never;
             header?: never;
@@ -2516,6 +2835,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffTelegramLink"];
+                };
             };
         };
     };
@@ -2745,6 +3084,281 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: {
+                status?: "NEW" | "IN_PROGRESS" | "WAITING" | "DONE" | "CANCELLED";
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestPage"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualRequestForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestView"];
+                };
+            };
+        };
+    };
+    visit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestView"];
+                };
+            };
+        };
+    };
+    take: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestView"];
+                };
+            };
+        };
+    };
+    reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestView"];
+                };
+            };
+        };
+    };
+    note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestEventView"][];
+                };
+            };
+        };
+    };
+    contact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestView"];
+                };
+            };
+        };
+    };
+    channel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestView"];
+                };
+            };
+        };
+    };
+    test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PushTestResult"];
+                };
+            };
+        };
+    };
+    enable: {
+        parameters: {
+            query?: never;
+            header?: {
+                "User-Agent"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSubscriptionForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PushDevice"];
+                };
+            };
+        };
+    };
     check: {
         parameters: {
             query?: never;
@@ -2801,7 +3415,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 status?: "ACCEPTED" | "DIAGNOSTICS" | "AWAITING_APPROVAL" | "AWAITING_PART" | "IN_REPAIR" | "READY" | "ISSUED" | "REFUSED" | "ISSUED_UNREPAIRED";
@@ -2828,7 +3442,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2874,7 +3488,7 @@ export interface operations {
             };
         };
     };
-    take: {
+    take_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2964,6 +3578,58 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["IssueForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    contact_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderContactForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    channel_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderChannelForm"];
             };
         };
         responses: {
@@ -3322,7 +3988,7 @@ export interface operations {
             };
         };
     };
-    me_1: {
+    me: {
         parameters: {
             query?: never;
             header?: never;
@@ -3359,6 +4025,64 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["CsrfView"];
                 };
+            };
+        };
+    };
+    linked: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffTelegramLinked"];
+                };
+            };
+        };
+    };
+    me_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffTelegramStatus"];
+                };
+            };
+        };
+    };
+    unlinkMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3402,11 +4126,52 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestEventView"][];
+                };
+            };
+        };
+    };
+    waiting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WaitingView"];
+                };
+            };
+        };
+    };
+    report: {
         parameters: {
             query?: {
-                status?: "NEW" | "IN_PROGRESS" | "WAITING" | "DONE" | "CANCELLED";
-                page?: number;
+                period?: "DAY" | "WEEK" | "MONTH";
             };
             header?: never;
             path?: never;
@@ -3420,7 +4185,47 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RequestPage"];
+                    "*/*": components["schemas"]["ResponseSpeedView"];
+                };
+            };
+        };
+    };
+    reminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestReminderGroup"][];
+                };
+            };
+        };
+    };
+    status_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PushStatus"];
                 };
             };
         };
@@ -3487,6 +4292,46 @@ export interface operations {
             };
         };
     };
+    reminders_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderReminderGroup"][];
+                };
+            };
+        };
+    };
+    list_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemplateView"][];
+                };
+            };
+        };
+    };
     masters: {
         parameters: {
             query?: never;
@@ -3507,85 +4352,7 @@ export interface operations {
             };
         };
     };
-    telegramStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StaffTelegramStatus"];
-                };
-            };
-        };
-    };
-    telegramUnlinkMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    telegramLink: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StaffTelegramLink"];
-                };
-            };
-        };
-    };
-    telegramLinked: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StaffTelegramLinked"];
-                };
-            };
-        };
-    };
-    telegramUnlink: {
+    unlink: {
         parameters: {
             query?: never;
             header?: never;
@@ -3605,203 +4372,7 @@ export interface operations {
             };
         };
     };
-    takeRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VersionForm"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RequestView"];
-                };
-            };
-        };
-    };
-    visitRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VisitForm"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RequestView"];
-                };
-            };
-        };
-    };
-    cancelRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CancelForm"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RequestView"];
-                };
-            };
-        };
-    };
-    reopenRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VersionForm"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RequestView"];
-                };
-            };
-        };
-    };
-    requestEvents: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RequestEventView"][];
-                };
-            };
-        };
-    };
-    requestNote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NoteForm"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RequestEventView"][];
-                };
-            };
-        };
-    };
-    pushStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PushStatus"];
-                };
-            };
-        };
-    };
-    pushEnable: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PushSubscriptionForm"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PushDevice"];
-                };
-            };
-        };
-    };
-    pushRemove: {
+    remove: {
         parameters: {
             query?: never;
             header?: never;
@@ -3818,26 +4389,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    pushTest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PushTestResult"];
-                };
             };
         };
     };

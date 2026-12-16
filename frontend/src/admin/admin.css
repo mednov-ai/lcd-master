@@ -624,3 +624,129 @@ a.adm-list__row:hover {
   padding: 0;
   list-style: none;
 }
+
+/* Contact with the customer (specs/client-contact): call, WhatsApp, Telegram; the preferred one is filled. */
+.adm-contact,
+.adm-request__contact,
+.adm-order__contact {
+  display: grid;
+  gap: var(--gap-2);
+}
+
+.adm-request__contact {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+
+.adm-order__contact {
+  margin: var(--gap-3) 0;
+}
+
+/* Three buttons in one line, on a phone too: each takes a third, on a wide screen the line stops at 480 px. */
+.adm-contact__row {
+  display: flex;
+  gap: 8px;
+  max-width: 480px;
+}
+
+.adm-contact__row .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 8px;
+}
+
+.adm-channel {
+  max-width: 320px;
+}
+
+.adm-sheet {
+  --cut: 10px;
+  display: grid;
+  gap: var(--gap-2);
+  padding: 14px;
+  background: var(--soft);
+  border-left: 4px solid var(--accent-2);
+}
+
+.adm-sheet .adm-actions {
+  margin-top: 0;
+}
+
+/* "Waiting for an answer": the timer turns the brand colour past the norm. */
+.adm-waiting {
+  --cut: 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding: 0 14px;
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.adm-waiting--late {
+  background: var(--accent-main);
+  color: #fff;
+}
+
+.adm-requests__head {
+  flex-wrap: wrap;
+  margin-bottom: var(--gap-3);
+}
+
+.adm-group {
+  display: grid;
+  gap: var(--gap-2);
+  margin-bottom: var(--gap-4);
+}
+
+.adm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--gap-3);
+}
+
+.adm-table {
+  width: 100%;
+  max-width: 640px;
+  border-collapse: collapse;
+  margin-bottom: var(--gap-4);
+}
+
+.adm-table th,
+.adm-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.adm-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.adm-token {
+  --cut: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  background: var(--soft);
+  border: 0;
+  cursor: pointer;
+}
+
+.adm-token:hover,
+.adm-token:focus-visible {
+  background: var(--accent-2);
+  color: #fff;
+}

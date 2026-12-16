@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { api, unwrap } from '../../api/client';
+import type { components } from '../../api/schema';
+import { t } from '../../i18n';
+import { formatWait } from '../speed/duration';
+
+type Waiting = components['schemas']['WaitingView'];
+
+/** How often the widget asks the server while the tab is visible. */
+export const WAITING_POLL_MS = 30_000;
+const TICK_MS = 1000;
+
+interface Shown {
+  waiting: Waiting;
+  /** Server clock minus this device's clock: the timer counts by the server. */
+  offset: number;
+}
+
+function useWaiting(): Shown | undefined {
+  const [shown, setShown] = useState<Shown>();
+  useEffect(() => {
+    let live = true;
+    async function poll() {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const waiting = await unwrap(api.GET('/api/v1/admin/requests/waiting'));
+        if (live) setShown({ waiting, offset: Date.parse(waiting.now) - Date.now() });
+      } catch {
+        // The list itself shows errors; the widget just keeps the last answer.
+      }
+    }
+    void poll();
+    const timer = window.setInterval(() => void poll(), WAITING_POLL_MS);
+    document.addEventListener('visibilitychange', poll);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', poll);
+    };
+  }, []);
+  return shown;
+}
+
+function useNow(running: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => setNow(Date.now()), TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [running]);
+  return now;
+}
+
+/** "Waiting for an answer: 3 · 7 min": red when the oldest new request waits longer than the norm (5 minutes). */
+export function WaitingWidget() {
+  const shown = useWaiting();
+  const oldest = shown?.waiting.oldestCreatedAt;
+  const now = useNow(Boolean(oldest));
+  if (!shown) return null;
+  const { waiting, offset } = shown;
+  if (waiting.count === 0 || !oldest) {
+    return <p className="adm-waiting">{t('admin.requests.waitingNone')}</p>;
+  }
+  const seconds = (now + offset - Date.parse(oldest)) / 1000;
+  const late = seconds > waiting.normMinutes * 60;
+  return (
+    <Link
+      className={late ? 'adm-waiting adm-waiting--late cut' : 'adm-waiting cut'}
+      to="/admin/requests?status=NEW"
+    >
+      {t('admin.requests.waiting', { count: waiting.count, time: formatWait(seconds) })}
+    </Link>
+  );
+}

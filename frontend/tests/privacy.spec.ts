@@ -42,7 +42,7 @@ test.describe('privacy policy', () => {
     await form(page).getByRole('link', { name: site.form.consentLink }).click();
     const policy = await opened;
     await expect(policy).toHaveURL(/\/privacy$/);
-    await expect(phone).toHaveValue('+7 916 123-45-67');
+    await expect(phone).toHaveValue('(916) 123-45-67');
     await expect(consentBox(page)).not.toBeChecked();
   });
 

@@ -7,11 +7,19 @@ import { formatDayTime, formatPhone, formatPrice } from '../../track/format';
 import { Button } from '../../ui/Button';
 import { orderPath, type RequestView } from '../orders/model';
 import { CancelForm } from './CancelForm';
+import { RequestContact } from './RequestContact';
 import { RequestHistory } from './RequestHistory';
 import { isLate } from './requestTime';
 import { VisitForm } from './VisitForm';
 
 type Open = 'visit' | 'cancel' | undefined;
+
+/** "Taken: Marat · WhatsApp" — who leads the request and how the customer was last contacted. */
+function takenLine(request: RequestView, name: string): string {
+  const channel = request.lastContactChannel;
+  if (!channel) return t('admin.requests.takenBy', { name });
+  return t('admin.requests.takenByVia', { name, channel: t(`admin.contact.channels.${channel}`) });
+}
 
 /** The outcome of the call in one line: the visit, the refusal or the order. */
 function Outcome({ request }: { request: RequestView }) {
@@ -28,7 +36,7 @@ function Outcome({ request }: { request: RequestView }) {
     const reason = t(`admin.requests.reasons.${request.cancelReason}`);
     parts.push(request.cancelComment ? `${reason}: ${request.cancelComment}` : reason);
   }
-  if (request.takenByName) parts.push(t('admin.requests.takenBy', { name: request.takenByName }));
+  if (request.takenByName) parts.push(takenLine(request, request.takenByName));
   if (parts.length === 0) return null;
   return <span className="adm-list__sub">{parts.join(' · ')}</span>;
 }
@@ -109,7 +117,20 @@ function Actions({ request, onOpen, onChanged }: ActionsProps) {
 }
 
 /** A request with its outcome, the steps after the call and the history (specs/repair-requests). */
-export function RequestCard({ request, onChanged }: { request: RequestView; onChanged: () => void }) {
+export function RequestCard({
+  request: initial,
+  onChanged,
+}: {
+  request: RequestView;
+  onChanged: () => void;
+}) {
+  // A contact answers with the changed request; it is shown here until the list loads again.
+  const [request, setRequest] = useState(initial);
+  const [seen, setSeen] = useState(initial);
+  if (initial !== seen) {
+    setSeen(initial);
+    setRequest(initial);
+  }
   const [open, setOpen] = useState<Open>();
   const [history, setHistory] = useState(false);
   const late = request.status === 'WAITING' && isLate(request.visitAt);
@@ -123,20 +144,21 @@ export function RequestCard({ request, onChanged }: { request: RequestView; onCh
         <b>{request.name ?? formatPhone(request.phone)}</b> {request.modelName}
       </span>
       <span className="adm-list__side">
-        {request.source === 'TELEGRAM' && (
-          <span className="adm-chip adm-chip--dark">{t('admin.requests.telegram')}</span>
+        {request.source !== 'SITE' && (
+          <span className="adm-chip adm-chip--dark">{t(`admin.requests.source.${request.source}`)}</span>
         )}
         {late && <span className="adm-chip adm-chip--red">{t('admin.requests.noShow')}</span>}
         <span className="adm-chip">{t(`admin.requests.status.${request.status}`)}</span>
       </span>
       <span className="adm-list__sub">
-        <a href={`tel:${request.phone}`}>{formatPhone(request.phone)}</a> · {formatDayTime(request.createdAt)}
+        {formatPhone(request.phone)} · {formatDayTime(request.createdAt)}
         {request.items.length > 0 && <> · {formatPrice(request.totalRub, request.totalFrom)}</>}
         {request.orderNumber && <> · {t('admin.requests.order', { number: request.orderNumber })}</>}
       </span>
       <Outcome request={request} />
       <Items request={request} />
       {request.comment && <p className="adm-request__comment">{request.comment}</p>}
+      <RequestContact request={request} onChanged={onChanged} onContacted={setRequest} />
       <Actions request={request} onOpen={setOpen} onChanged={onChanged} />
       {open === 'visit' && <VisitForm request={request} onDone={done} onCancel={() => setOpen(undefined)} />}
       {open === 'cancel' && (

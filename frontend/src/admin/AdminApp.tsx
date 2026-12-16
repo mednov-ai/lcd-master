@@ -11,7 +11,11 @@ import { RequireRole, Shell } from './shell/Shell';
 import { OrdersPage } from './orders/OrdersPage';
 import { NewOrderPage } from './orders/NewOrderPage';
 import { OrderPage } from './orders/OrderPage';
+import { NewRequestPage } from './requests/NewRequestPage';
+import { RemindersPage } from './requests/RemindersPage';
 import { RequestsPage } from './requests/RequestsPage';
+import { SpeedPage } from './speed/SpeedPage';
+import { TemplatesPage } from './templates/TemplatesPage';
 import { StaffPage } from './staff/StaffPage';
 import { installAdminManifest } from './security/push';
 import { SecurityPage } from './security/SecurityPage';
@@ -43,6 +47,10 @@ function Gate() {
         <Route path="orders/new" element={guarded('orders/new', <NewOrderPage />)} />
         <Route path="orders/:id" element={<OrderPage />} />
         <Route path="requests" element={guarded('requests', <RequestsPage />)} />
+        <Route path="requests/new" element={guarded('requests/new', <NewRequestPage />)} />
+        <Route path="requests/reminders" element={guarded('requests/reminders', <RemindersPage />)} />
+        <Route path="speed" element={guarded('speed', <SpeedPage />)} />
+        <Route path="templates" element={guarded('templates', <TemplatesPage />)} />
         <Route path="prices" element={<CatalogPage />} />
         <Route path="prices/services" element={<ServicesPage />} />
         <Route path="prices/favorites" element={<FavoritesPage />} />

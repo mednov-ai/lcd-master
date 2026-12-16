@@ -12,7 +12,7 @@ databaseChangeLog:
             columns:
               - column: { name: id, value: 85019f59-2b3e-4027-81ae-e6bb7538dd7e }
               - column: { name: kind, value: REQUEST }
-              - column: { name: body, value: "Здравствуйте, {name}! Это LCD Master. Вы оставили заявку на ремонт {model}: {problem}, {price}. Когда вам удобно принести устройство? Мы на {address}." }
+              - column: { name: body, value: "Здравствуйте, {name}! Это LCD Master. Вы оставили заявку на ремонт {model}: {problem}, {price}. Когда вам удобно принести устройство? Адрес: {address}." }
         - insert:
             tableName: message_template
             columns:
