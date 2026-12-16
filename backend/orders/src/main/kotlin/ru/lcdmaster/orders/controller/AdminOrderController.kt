@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import ru.lcdmaster.orders.Metadata
 import ru.lcdmaster.orders.dto.OrderCreate
+import ru.lcdmaster.orders.dto.OrderPage
 import ru.lcdmaster.orders.dto.PhoneQuery
 import ru.lcdmaster.orders.entity.OrderStatus
 import ru.lcdmaster.orders.dto.OrderChannelForm
@@ -43,9 +44,13 @@ class AdminOrderController(
         @RequestParam(defaultValue = "false") free: Boolean,
         @RequestParam(required = false) pointId: UUID?,
         @RequestParam(required = false) q: String?,
+        @RequestParam(defaultValue = "false") overdue: Boolean,
         @RequestParam(defaultValue = "0") page: Int,
         auth: Authentication,
-    ) = lists.list(OrderFilter(status, masterId, free, pointId, q), page, Metadata.Limits.PAGE_SIZE, auth.name)
+    ): OrderPage {
+        val filter = OrderFilter(status, masterId, free, pointId, q)
+        return lists.list(filter, overdue, page, Metadata.Limits.PAGE_SIZE, auth.name)
+    }
 
     @GetMapping("/points")
     @PreAuthorize(CommonMetadata.Access.STAFF)

@@ -94,6 +94,9 @@ class RequestContactController(private val contacts: RequestContacts, private va
 
     @GetMapping("/reminders")
     fun reminders() = watch.reminders()
+
+    @GetMapping("/counts")
+    fun counts() = watch.counts()
 }
 
 /** How fast staff answer requests: for the administrator only (specs/response-speed). */

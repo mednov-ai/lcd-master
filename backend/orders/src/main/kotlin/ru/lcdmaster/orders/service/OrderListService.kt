@@ -1,5 +1,6 @@
 package ru.lcdmaster.orders.service
 
+import java.time.Clock
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
@@ -10,16 +11,16 @@ import ru.lcdmaster.orders.repo.RepairOrderRepository
 
 /** Order list for the admin: newest first, page by page; a master sees his orders and free ones. */
 @Service
-class OrderListService(private val orders: RepairOrderRepository, private val access: OrderAccess) {
+class OrderListService(
+    private val orders: RepairOrderRepository,
+    private val access: OrderAccess,
+    private val clock: Clock,
+) {
+    /** [overdue] keeps orders still in repair whose due time has passed (specs/repair-orders). */
     @Transactional(readOnly = true)
-    fun list(filter: OrderFilter, page: Int, size: Int, username: String): OrderPage {
-        val actor = access.actor(username)
-        var scoped = filter
-        if (OrderAccess.onlyMaster(actor)) {
-            scoped = OrderFilter(
-                filter.status, filter.masterId, filter.withoutMaster, filter.pointId, filter.query, actor.id,
-            )
-        }
+    fun list(filter: OrderFilter, overdue: Boolean, page: Int, size: Int, username: String): OrderPage {
+        var scoped = access.scoped(filter, access.actor(username))
+        if (overdue) scoped = scoped.copy(overdueAt = clock.instant())
         val newest = Sort.by(Sort.Direction.DESC, "createdAt")
         val pageable = PageRequest.of(page.coerceAtLeast(0), size.coerceIn(1, Metadata.Limits.MAX_PAGE_SIZE), newest)
         val found = orders.findAll(OrderListSpec(scoped), pageable)

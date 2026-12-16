@@ -8,6 +8,7 @@ import java.util.UUID
 import ru.lcdmaster.dto.ContactChannel
 import ru.lcdmaster.requests.Metadata
 import ru.lcdmaster.requests.entity.RequestSource
+import ru.lcdmaster.requests.entity.RequestStatus
 import ru.lcdmaster.common.Metadata as CommonMetadata
 
 /** A press of a contact button. */
@@ -50,6 +51,9 @@ data class ManualRequestForm(
 )
 
 /** New requests nobody has taken: how many and since when the oldest waits; [now] is the server clock. */
+/** Number of requests in each status, for the status pills; a status without requests has 0. */
+data class RequestCounts(val byStatus: Map<RequestStatus, Long>)
+
 data class WaitingView(val count: Long, val oldestCreatedAt: Instant?, val normMinutes: Long, val now: Instant)
 
 /** Groups of "time to remind" about requests. */

@@ -62,6 +62,8 @@ class RoleMatrixTest : IntegrationTest() {
         "POST /api/v1/admin/orders/{id}/contact" to Access.STAFF,
         "POST /api/v1/admin/orders/{id}/contact-channel" to Access.STAFF,
         "GET /api/v1/admin/orders/reminders" to Access.SELLER,
+        "GET /api/v1/admin/orders/counts" to Access.STAFF,
+        "GET /api/v1/admin/requests/counts" to Access.SELLER,
         "GET /api/v1/admin/telegram/me" to Access.SELLER,
         "POST /api/v1/admin/telegram/me/link" to Access.SELLER,
         "DELETE /api/v1/admin/telegram/me" to Access.SELLER,

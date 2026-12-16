@@ -41,11 +41,19 @@ class OrderListIntegrationTest : IntegrationTest() {
         return c
     }
 
-    private fun create(seller: ApiClient, phone: String, device: String, point: String, imei: String? = null):
-        JsonNode {
+    @Suppress("LongParameterList")
+    private fun create(
+        seller: ApiClient,
+        phone: String,
+        device: String,
+        point: String,
+        imei: String? = null,
+        dueAt: Instant? = null,
+    ): JsonNode {
         val form = mutableMapOf<String, Any>("phone" to phone, "pointId" to point, "deviceName" to device)
         form["problem"] = "x"
         if (imei != null) form["imei"] = imei
+        if (dueAt != null) form["dueAt"] = dueAt.toString()
         val created = seller.post("/api/v1/admin/orders", form)
         assertEquals(201, created.status, created.body)
         return created.json!!
@@ -119,9 +127,43 @@ class OrderListIntegrationTest : IntegrationTest() {
         assertEquals(4, seller.get("/api/v1/admin/orders?q=ylist").json!!["items"].size())
 
         val count = statements {
-            val page = lists.list(OrderFilter(query = "list"), 0, 20, "list-seller2")
+            val page = lists.list(OrderFilter(query = "list"), false, 0, 20, "list-seller2")
             assertTrue(page.items.size >= 4)
         }
         assertTrue(count <= 4, "statements: $count")
+    }
+
+    @Test
+    fun `overdue keeps orders in repair past their due time, counts follow the search and the role`() {
+        val seller = signedIn("list-seller4", "10.40.0.6", StaffRole.SELLER)
+        val point = seller.get("/api/v1/admin/points").json!![0]["id"].asString()
+        val yesterday = Instant.now().minusSeconds(DAY)
+        val late = create(seller, "89167770201", "Vivo Wlist late", point, dueAt = yesterday)
+        val ready = create(seller, "89167770202", "Vivo Wlist ready", point, dueAt = yesterday)
+        create(seller, "89167770203", "Vivo Wlist later", point, dueAt = Instant.now().plusSeconds(DAY))
+        val taken = create(seller, "89167770204", "Vivo Wlist taken", point)
+        seller.post("/api/v1/admin/orders/${ready["id"].asString()}/status", mapOf("status" to "READY"))
+        val master = signedIn("list-master4", "10.40.0.7", StaffRole.MASTER)
+        master.post("/api/v1/admin/orders/${taken["id"].asString()}/take", mapOf<String, Any>())
+
+        val overdue = seller.get("/api/v1/admin/orders?q=wlist&overdue=true").json!!
+        assertEquals(listOf(late["number"].asString()), numbers(overdue))
+
+        val counts = seller.get("/api/v1/admin/orders/counts?q=wlist").json!!
+        assertEquals(4, counts["all"].asInt())
+        assertEquals(0, counts["mine"].asInt(), "a seller has no orders of his own")
+        assertEquals(3, counts["free"].asInt())
+        assertEquals(1, counts["overdue"].asInt())
+        assertEquals(3, counts["byStatus"]["ACCEPTED"].asInt())
+        assertEquals(1, counts["byStatus"]["READY"].asInt())
+        assertEquals(0, counts["byStatus"]["ISSUED"].asInt())
+
+        val own = master.get("/api/v1/admin/orders/counts?q=wlist").json!!
+        assertEquals(4, own["all"].asInt(), "free orders and his own")
+        assertEquals(1, own["mine"].asInt())
+    }
+
+    private companion object {
+        const val DAY = 86_400L
     }
 }

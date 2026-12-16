@@ -6,6 +6,7 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.lcdmaster.requests.Metadata
+import ru.lcdmaster.requests.dto.RequestCounts
 import ru.lcdmaster.requests.dto.RequestReminderGroup
 import ru.lcdmaster.requests.dto.RequestReminderKind
 import ru.lcdmaster.requests.dto.WaitingView
@@ -29,6 +30,13 @@ class RequestWatch(
         val count = requests.countByStatus(RequestStatus.NEW)
         val oldest = requests.findFirstByStatusOrderByCreatedAtAsc(RequestStatus.NEW)
         return WaitingView(count, oldest?.createdAt, Metadata.Response.NORM_MINUTES, clock.instant())
+    }
+
+    @Transactional(readOnly = true)
+    fun counts(): RequestCounts {
+        val byStatus = LinkedHashMap<RequestStatus, Long>()
+        for (status in RequestStatus.entries) byStatus[status] = requests.countByStatus(status)
+        return RequestCounts(byStatus)
     }
 
     @Transactional(readOnly = true)

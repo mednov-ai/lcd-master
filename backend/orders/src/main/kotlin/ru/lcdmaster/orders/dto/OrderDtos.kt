@@ -126,6 +126,15 @@ data class OrderRow(
     val lastContactAt: Instant? = null,
 )
 
+/** Numbers for the quick filters and for every status (specs/repair-orders). */
+data class OrderCounts(
+    val all: Long,
+    val mine: Long,
+    val free: Long,
+    val overdue: Long,
+    val byStatus: Map<OrderStatus, Long>,
+)
+
 data class OrderPage(val items: List<OrderRow>, val page: Int, val totalPages: Int, val total: Long)
 
 data class PhoneQuery(

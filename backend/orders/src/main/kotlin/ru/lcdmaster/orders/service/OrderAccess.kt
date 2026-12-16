@@ -20,6 +20,12 @@ class OrderAccess(private val orders: RepairOrderRepository, private val staff: 
     fun actor(username: String): StaffMember =
         staff.byUsername(username) ?: forbidden(CommonMetadata.Errors.ACCESS_DENIED)
 
+    /** The filter as this employee may use it: a master without other roles sees his orders and free ones. */
+    fun scoped(filter: OrderFilter, actor: StaffMember): OrderFilter {
+        if (onlyMaster(actor)) return filter.copy(onlyFor = actor.id)
+        return filter
+    }
+
     /** Order the employee may see: a master without other roles sees his own orders and orders without a master. */
     fun visible(id: UUID, actor: StaffMember): RepairOrder {
         val order = orders.findWithDetailsById(id) ?: notFound(Metadata.Errors.NOT_FOUND)
@@ -40,5 +46,7 @@ class OrderAccess(private val orders: RepairOrderRepository, private val staff: 
         /** A master without the seller or admin role: sees only his work and sets only repair statuses. */
         fun onlyMaster(actor: StaffMember): Boolean =
             StaffRole.ADMIN !in actor.roles && StaffRole.SELLER !in actor.roles
+
+        fun isMaster(actor: StaffMember): Boolean = StaffRole.MASTER in actor.roles
     }
 }

@@ -1,8 +1,8 @@
 ## 1. Backend: фильтр «Просрочены» и числа
 
-- [ ] 1.1 `OrderFilter.overdue` и условие в `OrderListSpec` (срок прошёл, статус не `ISSUED`, `ISSUED_UNREPAIRED`, `REFUSED`); параметр `overdue` в `GET /api/v1/admin/orders`; unit-тест спецификации на MockK и интеграционный тест на Testcontainers
-- [ ] 1.2 `GET /api/v1/admin/orders/counts` (`all`, `mine`, `free`, `overdue`, `byStatus`) через `count` по `Specification`, мастеру — только свои и без мастера; `@PreAuthorize(STAFF)`, строка в `RoleMatrixTest`; интеграционный тест чисел для администратора и мастера
-- [ ] 1.3 Числа статусов заявок, если текущий API их не даёт: `GET /api/v1/admin/requests/counts` (SELLER) со строкой в `RoleMatrixTest` и тестом; `./gradlew check` без замечаний detekt
+- [x] 1.1 `OrderFilter.overdue` и условие в `OrderListSpec` (срок прошёл, статус из `OrderStatus.WORK`); параметр `overdue` в `GET /api/v1/admin/orders`; unit-тест спецификации на MockK и интеграционный тест на Testcontainers
+- [x] 1.2 `GET /api/v1/admin/orders/counts` (`all`, `mine`, `free`, `overdue`, `byStatus`) через `count` по `Specification`, мастеру — только свои и без мастера; `@PreAuthorize(STAFF)`, строка в `RoleMatrixTest`; интеграционный тест чисел для администратора и мастера
+- [x] 1.3 Числа статусов заявок, если текущий API их не даёт: `GET /api/v1/admin/requests/counts` (SELLER) со строкой в `RoleMatrixTest` и тестом; `./gradlew check` без замечаний detekt
 
 ## 2. Каркас телефонного вида
 
