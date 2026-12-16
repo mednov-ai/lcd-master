@@ -120,7 +120,6 @@ function BookingForm({ choice }: { choice: Choice | undefined }) {
   return (
     <form className="book__form" noValidate onSubmit={send}>
       <h2 className="book__title">{t('site.form.title')}</h2>
-      <p>{t('site.form.lead')}</p>
       <RepairPoint />
       {choice && (
         <p className="book__picked">
@@ -193,6 +192,7 @@ export function BookingSection({ choice }: { choice: Choice | undefined }) {
             <br />
             {t('site.end.titleB')}
           </h2>
+          <p className="end__address">{pointText(REPAIR_POINT.org, 'address')}</p>
           <p className="end__offer">{pointText(REPAIR_POINT.org, 'offer')}</p>
           <span className="stub stub--light">{t('site.contacts.hoursStub')}</span>
           <div className="end__phones">

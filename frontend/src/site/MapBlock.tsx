@@ -160,7 +160,8 @@ export function MapBlock({ apiKey }: { apiKey: string | null | undefined }) {
                 <span className="tri" aria-hidden="true" />
                 <span>
                   <h3>{pointText(point.org, 'title')}</h3>
-                  <p>{pointText(point.org, 'note')}</p>
+                  <p>{pointText(point.org, 'address')}</p>
+                  {pointText(point.org, 'note') && <p>{pointText(point.org, 'note')}</p>}
                   <p className="map__offer">{pointText(point.org, 'offer')}</p>
                 </span>
               </button>

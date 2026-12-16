@@ -27,7 +27,7 @@ export function SiteFooter({ telegramBot }: { telegramBot: string | null | undef
         <ul className="site-ft__points">
           {POINTS.map((point) => (
             <li key={point.org}>
-              <b>{pointText(point.org, 'title')}</b> — {pointText(point.org, 'offer')}
+              <b>{pointText(point.org, 'address')}</b> — {pointText(point.org, 'offer')}
             </li>
           ))}
         </ul>

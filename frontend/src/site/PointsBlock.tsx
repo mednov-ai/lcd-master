@@ -7,6 +7,9 @@ import workshop from './img/shop18-900.webp';
 import { pointText } from './RepairPoint';
 import { revealRef } from './reveal';
 
+/** "Repairs and diagnostics · by the Pyaterochka": the note only where the point has one. */
+const withNote = (offer: string, note: string) => (note ? `${offer} · ${note}` : offer);
+
 /** Both points on steel: devices are taken in at both, repaired at 18; the workshop, the master and the kiosk shown whole. */
 export function PointsBlock() {
   return (
@@ -23,9 +26,8 @@ export function PointsBlock() {
             {POINTS.map((point) => (
               <div key={point.org}>
                 <dt>{pointText(point.org, 'title')}</dt>
-                <dd>
-                  {pointText(point.org, 'offer')} · {pointText(point.org, 'note')}
-                </dd>
+                <dd>{pointText(point.org, 'address')}</dd>
+                <dd>{withNote(pointText(point.org, 'offer'), pointText(point.org, 'note'))}</dd>
               </div>
             ))}
           </dl>

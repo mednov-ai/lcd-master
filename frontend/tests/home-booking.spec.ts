@@ -172,6 +172,8 @@ test.describe('points and reviews', () => {
     const points = page.locator('.map__pt');
     await expect(points).toHaveCount(2);
     await expect(points.nth(1)).toContainText(site.points['160362000865'].note);
+    await expect(points.nth(0)).toContainText(site.points['7858604854'].address);
+    await expect(points.nth(1)).toContainText(site.points['160362000865'].address);
     await expect(points.nth(1).getByRole('link', { name: site.map.route })).toHaveAttribute(
       'href',
       /yandex\.ru\/maps/,
@@ -203,6 +205,12 @@ test.describe('points and reviews', () => {
     await expect(points.nth(0)).toContainText(site.points['7858604854'].offer);
     await expect(points.nth(1)).toContainText(site.points['160362000865'].offer);
     await expect(page.locator('.site-ft__points li')).toHaveCount(2);
+    await expect(page.locator('.site-ft__points li').first()).toContainText(
+      site.points['7858604854'].address,
+    );
+    await expect(page.locator('#contacts')).toContainText(site.points['7858604854'].address);
+    await page.locator('#visit').scrollIntoViewIfNeeded();
+    await expect(page.locator('#visit')).toContainText(site.points['7858604854'].address);
     await expect(page.locator('.site-ft').getByRole('link', { name: site.footer.staff })).toHaveAttribute(
       'href',
       /\/admin$/,

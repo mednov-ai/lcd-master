@@ -159,7 +159,7 @@ test.describe('price reminder', () => {
     await expect(nudge(page)).toHaveClass(/is-shown/);
     await page.waitForTimeout(450);
     const reminder = (await nudge(page).boundingBox())!;
-    const dock = (await page.getByRole('group', { name: site.dock.label }).boundingBox())!;
+    const dock = (await page.getByRole('group', { name: site.dock.label, exact: true }).boundingBox())!;
     expect(reminder.y + reminder.height).toBeLessThanOrEqual(dock.y);
   });
 });

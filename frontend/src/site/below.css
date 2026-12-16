@@ -479,8 +479,14 @@
   letter-spacing: -0.03em;
 }
 
-.end__offer {
+.end__address {
   margin-top: 28px;
+  font-size: 15px;
+  color: #f0d6d7;
+}
+
+.end__offer {
+  margin-top: 6px;
   font-size: 18px;
   font-weight: 600;
 }
@@ -761,7 +767,16 @@
   }
 
   .book {
-    padding: 26px 20px;
+    padding: 20px 20px 26px;
+  }
+
+  .book__form {
+    gap: 10px;
+  }
+
+  /* The form fits above the bottom bar after "Book": the toggles keep only the 44 px minimum. */
+  .book__channels button {
+    min-height: 44px;
   }
 
   body {
