@@ -80,6 +80,21 @@ export async function employee(baseURL: string, roles: Role[], ready = true): Pr
   return { username, password, name };
 }
 
+/** Turns off the account of [username], as an administrator does in "Staff". */
+export async function disable(baseURL: string, username: string): Promise<void> {
+  const api = await adminApi(baseURL);
+  type Row = { id: string; username: string; name: string; roles: Role[]; version: number };
+  const rows = await call<Row[]>(api, 'GET', 'api/v1/admin/staff');
+  const row = rows.find((r) => r.username === username)!;
+  await call(api, 'PUT', `api/v1/admin/staff/${row.id}`, {
+    name: row.name,
+    roles: row.roles,
+    enabled: false,
+    version: row.version,
+  });
+  await api.dispose();
+}
+
 /** Opens [path] of the admin already signed in as [account]. */
 export async function openAs(page: Page, account: Account, path = 'admin'): Promise<void> {
   await signIn(page.request, account);

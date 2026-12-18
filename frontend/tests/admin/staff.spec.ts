@@ -27,7 +27,7 @@ test('an administrator adds an employee who then must change the password', asyn
   await other.goto('admin');
   await other.getByLabel(a.login.username).fill(username);
   await other.getByLabel(a.login.password, { exact: true }).fill(temporary);
-  await other.getByRole('button', { name: a.login.submit }).click();
+  await other.getByRole('button', { name: a.login.submit, exact: true }).click();
   await expect(other.getByRole('heading', { name: a.password.title })).toBeVisible();
   await other.close();
 });

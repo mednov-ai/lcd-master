@@ -1,6 +1,7 @@
 package ru.lcdmaster
 
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.assertThrows
 import ru.lcdmaster.common.entity.StaffRole
 import io.mockk.every
@@ -127,7 +128,7 @@ class AuthIntegrationTest : IntegrationTest() {
     }
 
     @Test
-    fun `account with passkey stays in passkey stage without admin access`() {
+    fun `password alone signs in an account with a passkey`() {
         admin("gleb")
         val userId = "dXNlci1nbGVi"
         users.save(WebAuthnUserRow(userId, "gleb", "gleb"))
@@ -139,17 +140,34 @@ class AuthIntegrationTest : IntegrationTest() {
         )
         val c = client("10.1.0.3")
         val login = c.post("/api/v1/auth/password", mapOf("username" to "gleb", "password" to password))
-        assertEquals("PASSKEY_REQUIRED", login.json!!["stage"].asString())
-        assertEquals(401, c.get("/api/v1/admin/brands").status)
-        assertEquals("PASSKEY_REQUIRED", c.get("/api/v1/auth/me").json!!["stage"].asString())
+        assertEquals("FULL", login.json!!["stage"].asString())
+        assertEquals(1, login.json!!["passkeys"].asInt())
+        assertEquals("FULL", c.get("/api/v1/auth/me").json!!["stage"].asString())
+        assertEquals(200, c.get("/api/v1/admin/brands").status)
+    }
+
+    @Test
+    fun `passkey sign-in needs no password and rejects a forged signature`() {
+        admin("ilya2")
+        val userId = "dXNlci1pbHlhMg"
+        users.save(WebAuthnUserRow(userId, "ilya2", "ilya2"))
+        credentials.save(
+            WebAuthnCredentialRow(
+                "Y3JlZC1pbHlhMg", userId, "public-key", byteArrayOf(1, 2, 3), 0, true, false, false, null, null, null,
+                "Phone", Instant.now(), Instant.now(),
+            )
+        )
+        val c = client("10.1.0.9")
         val options = c.post("/api/v1/auth/passkey/options")
         assertEquals(200, options.status)
         assertEquals("localhost", options.json!!["rpId"].asString())
-        // A forged signature does not log in.
-        val bogus = """{"credential":{"id":"Y3JlZC1nbGVi","rawId":"Y3JlZC1nbGVi","type":"public-key",
-            "response":{"authenticatorData":"AAAA","clientDataJSON":"e30","signature":"AAAA","userHandle":"dXNlci1nbGVi"},
+        val allowed = options.json!!["allowCredentials"]
+        assertTrue(allowed == null || allowed.isNull || allowed.size() == 0)
+        val bogus = """{"credential":{"id":"Y3JlZC1pbHlhMg","rawId":"Y3JlZC1pbHlhMg","type":"public-key",
+            "response":{"authenticatorData":"AAAA","clientDataJSON":"e30","signature":"AAAA","userHandle":"dXNlci1pbHlhMg"},
             "clientExtensionResults":{},"authenticatorAttachment":"platform"}}"""
         assertEquals(401, c.post("/api/v1/auth/passkey", bogus).status)
+        assertEquals("ANONYMOUS", c.get("/api/v1/auth/me").json!!["stage"].asString())
         assertEquals(401, c.get("/api/v1/admin/brands").status)
     }
 

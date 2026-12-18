@@ -4422,7 +4422,6 @@
                         "type": "string",
                         "enum": [
                             "ANONYMOUS",
-                            "PASSKEY_REQUIRED",
                             "FULL"
                         ]
                     },

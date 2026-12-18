@@ -12,14 +12,16 @@
   font-size: clamp(26px, 7vw, 36px);
 }
 
-.adm-login__step {
-  font-size: 20px;
-}
-
 .adm-login__form {
   display: grid;
   gap: 14px;
   width: 100%;
+}
+
+/* "or without a password" between the password form and the passkey button. */
+.adm-login__or {
+  margin: 0;
+  text-align: center;
 }
 
 .adm-hd {

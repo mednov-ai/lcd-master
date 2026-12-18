@@ -34,7 +34,7 @@ class AuthController(private val auth: AuthService) {
         return CsrfView(token.headerName, token.token)
     }
 
-    @GetMapping("/me") fun me(req: HttpServletRequest, a: Authentication?) = auth.state(req, a)
+    @GetMapping("/me") fun me(a: Authentication?) = auth.state(a)
 
     @PostMapping("/password")
     fun password(@Valid @RequestBody body: PasswordLogin, req: HttpServletRequest, res: HttpServletResponse) =

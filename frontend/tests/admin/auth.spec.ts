@@ -7,7 +7,7 @@ const a = ru.admin;
 async function fillLogin(page: Page, account: Account) {
   await page.getByLabel(a.login.username).fill(account.username);
   await page.getByLabel(a.login.password, { exact: true }).fill(account.password);
-  await page.getByRole('button', { name: a.login.submit }).click();
+  await page.getByRole('button', { name: a.login.submit, exact: true }).click();
 }
 
 function menu(page: Page) {
@@ -49,7 +49,7 @@ test('the eye shows the typed password and the sign-in works with it shown', asy
   await page.getByRole('button', { name: ru.ui.password.hide }).click();
   await expect(password).toHaveAttribute('type', 'password');
   await page.getByRole('button', { name: ru.ui.password.show }).click();
-  await page.getByRole('button', { name: a.login.submit }).click();
+  await page.getByRole('button', { name: a.login.submit, exact: true }).click();
   await expect(page.getByRole('heading', { name: a.orders.title })).toBeVisible();
 });
 

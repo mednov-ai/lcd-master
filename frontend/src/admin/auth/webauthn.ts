@@ -36,14 +36,36 @@ export function passkeysSupported(): boolean {
   return typeof window !== 'undefined' && typeof window.PublicKeyCredential === 'function';
 }
 
+/** The browser offers passkeys in the autofill of the username field (`autocomplete="username webauthn"`). */
+export async function conditionalAvailable(): Promise<boolean> {
+  if (!passkeysSupported()) return false;
+  const check = window.PublicKeyCredential.isConditionalMediationAvailable;
+  if (typeof check !== 'function') return false;
+  try {
+    return await check.call(window.PublicKeyCredential);
+  } catch {
+    return false;
+  }
+}
+
+interface AssertionRequest {
+  /** "conditional": wait quietly for a passkey picked in the username autofill. */
+  mediation?: CredentialMediationRequirement;
+  signal?: AbortSignal;
+}
+
 /** Sign-in: asks the authenticator to sign the server challenge. */
-export async function getAssertion(options: Json): Promise<Json> {
+export async function getAssertion(options: Json, request: AssertionRequest = {}): Promise<Json> {
   const publicKey: PublicKeyCredentialRequestOptions = {
     ...(options as object),
     challenge: fromBase64Url(options.challenge as string),
     allowCredentials: descriptors(options.allowCredentials as CredentialJson[] | undefined),
   };
-  const credential = (await navigator.credentials.get({ publicKey })) as PublicKeyCredential;
+  const credential = (await navigator.credentials.get({
+    publicKey,
+    mediation: request.mediation,
+    signal: request.signal,
+  })) as PublicKeyCredential;
   const response = credential.response as AuthenticatorAssertionResponse;
   return {
     id: credential.id,

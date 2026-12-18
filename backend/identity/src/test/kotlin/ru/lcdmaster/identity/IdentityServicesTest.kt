@@ -3,18 +3,30 @@ package ru.lcdmaster.identity
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Optional
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.http.HttpStatus
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository
+import org.springframework.security.web.webauthn.api.AuthenticatorAssertionResponse
+import org.springframework.security.web.webauthn.api.PublicKeyCredential
+import org.springframework.security.web.webauthn.api.PublicKeyCredentialRequestOptions
+import org.springframework.security.web.webauthn.api.PublicKeyCredentialUserEntity
+import org.springframework.security.web.webauthn.management.PublicKeyCredentialRequestOptionsRequest
 import org.springframework.security.web.webauthn.management.WebAuthnRelyingPartyOperations
 import ru.lcdmaster.common.error.ApiException
 import ru.lcdmaster.identity.entity.Account
@@ -29,6 +41,7 @@ import ru.lcdmaster.identity.service.PasskeyService
 import ru.lcdmaster.identity.service.StaffSessions
 import ru.lcdmaster.identity.dto.AuthStage
 import ru.lcdmaster.identity.Metadata
+import ru.lcdmaster.common.Metadata as CommonMetadata
 
 class IdentityServicesTest {
     private val clock = Clock.fixed(Instant.parse("2026-12-04T10:00:00Z"), ZoneOffset.UTC)
@@ -45,12 +58,17 @@ class IdentityServicesTest {
     init {
         justRun { attempts.check(any(), any()) }
         justRun { attempts.failed(any(), any()) }
+        justRun { attempts.checkAddress(any()) }
+        justRun { attempts.failedAddress(any()) }
         every { encoder.encode(any()) } returns "DUMMY"
         every { encoder.matches(any(), any()) } returns false
         every { encoder.matches("right", "HASH") } returns true
         every { accounts.findByUsernameIgnoreCase(any()) } returns null
         every { accounts.findByUsernameIgnoreCase("anna") } returns account
     }
+
+    @AfterEach
+    fun clearContext() = SecurityContextHolder.clearContext()
 
     private fun req() = MockHttpServletRequest().apply { remoteAddr = "10.0.0.1" }
 
@@ -65,13 +83,15 @@ class IdentityServicesTest {
     }
 
     @Test
-    fun `password with registered passkey leads to passkey stage`() {
+    fun `password with registered passkey signs in at once`() {
         every { passkeys.count("anna") } returns 1
         val r = req()
         val state = auth.passwordLogin("anna", "right", r, MockHttpServletResponse())
-        assertEquals(AuthStage.PASSKEY_REQUIRED, state.stage)
-        assertEquals("anna", r.getSession(false)!!.getAttribute(Metadata.Session.PENDING_USER))
-        assertEquals(AuthStage.PASSKEY_REQUIRED, auth.state(r, null).stage)
+        assertEquals(AuthStage.FULL, state.stage)
+        assertEquals(1, state.passkeys)
+        val session = r.getSession(false)!!
+        assertEquals(null, session.getAttribute("lcd.pendingUser"))
+        assertNotNull(session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY))
     }
 
     @Test
@@ -86,6 +106,88 @@ class IdentityServicesTest {
         account.enabled = false
         assertThrows<ApiException> { auth.passwordLogin("anna", "right", req(), MockHttpServletResponse()) }
     }
+
+    @Test
+    fun `passkey options need no password and list no credentials`() {
+        val options = mockk<PublicKeyCredentialRequestOptions>()
+        val asked = slot<PublicKeyCredentialRequestOptionsRequest>()
+        every { relying.createCredentialRequestOptions(capture(asked)) } returns options
+        val r = req()
+        assertSame(options, auth.passkeyOptions(r))
+        assertNull(asked.captured.authentication)
+        assertSame(options, r.getSession(false)!!.getAttribute(Metadata.Session.REQUEST_OPTIONS))
+    }
+
+    @Test
+    fun `passkey alone signs in its owner`() {
+        every { passkeys.count("anna") } returns 1
+        val r = withOptions()
+        every { relying.authenticate(any()) } returns owner("anna")
+        val state = auth.passkeyLogin(credential(), r, MockHttpServletResponse())
+        assertEquals(AuthStage.FULL, state.stage)
+        assertEquals("anna", state.username)
+        val session = r.getSession(false)!!
+        assertNull(session.getAttribute(Metadata.Session.REQUEST_OPTIONS))
+        assertNotNull(session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY))
+    }
+
+    @Test
+    fun `passkey of a temporary password allows only the password change`() {
+        every { passkeys.count("anna") } returns 1
+        account.mustChangePassword = true
+        val r = withOptions()
+        every { relying.authenticate(any()) } returns owner("anna")
+        auth.passkeyLogin(credential(), r, MockHttpServletResponse())
+        val names = SecurityContextHolder.getContext().authentication!!.authorities.map { it.authority }
+        assertEquals(listOf(CommonMetadata.Access.PASSWORD_CHANGE_REQUIRED), names)
+    }
+
+    @Test
+    fun `passkey of a disabled or missing account fails like a bad signature`() {
+        account.enabled = false
+        every { relying.authenticate(any()) } returns owner("anna")
+        val disabled = assertThrows<ApiException> { passkeyLogin(withOptions()) }
+        every { relying.authenticate(any()) } returns owner("ghost")
+        val missing = assertThrows<ApiException> { passkeyLogin(withOptions()) }
+        every { relying.authenticate(any()) } throws IllegalStateException("bad signature")
+        val bad = assertThrows<ApiException> { passkeyLogin(withOptions()) }
+        for (e in listOf(disabled, missing, bad)) {
+            assertEquals(HttpStatus.UNAUTHORIZED, e.status)
+            assertEquals(Metadata.Errors.PASSKEY_FAILED, e.code)
+        }
+        verify(exactly = 3) { attempts.failedAddress("10.0.0.1") }
+    }
+
+    @Test
+    fun `passkey sign-in is refused while the address is locked`() {
+        val locked = ApiException(HttpStatus.TOO_MANY_REQUESTS, Metadata.Errors.TOO_MANY_ATTEMPTS)
+        every { attempts.checkAddress("10.0.0.1") } throws locked
+        val e = assertThrows<ApiException> { passkeyLogin(withOptions()) }
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, e.status)
+        verify(exactly = 0) { relying.authenticate(any()) }
+    }
+
+    @Test
+    fun `passkey without requested options fails`() {
+        val e = assertThrows<ApiException> { passkeyLogin(req()) }
+        assertEquals(Metadata.Errors.PASSKEY_FAILED, e.code)
+    }
+
+    private fun passkeyLogin(r: MockHttpServletRequest) = auth.passkeyLogin(credential(), r, MockHttpServletResponse())
+
+    private fun withOptions(): MockHttpServletRequest {
+        val r = req()
+        r.getSession(true)!!.setAttribute(Metadata.Session.REQUEST_OPTIONS, mockk<PublicKeyCredentialRequestOptions>())
+        return r
+    }
+
+    private fun owner(name: String): PublicKeyCredentialUserEntity {
+        val user = mockk<PublicKeyCredentialUserEntity>()
+        every { user.name } returns name
+        return user
+    }
+
+    private fun credential() = mockk<PublicKeyCredential<AuthenticatorAssertionResponse>>()
 
     @Test
     fun `last passkey requires password, others do not`() {

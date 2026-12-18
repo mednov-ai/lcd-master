@@ -32,10 +32,12 @@ async function headers(api: APIRequestContext): Promise<Record<string, string>> 
 async function fillLogin(page: Page) {
   await page.getByLabel(a.login.username).fill(account().username);
   await page.getByLabel(a.login.password, { exact: true }).fill(account().password);
-  await page.getByRole('button', { name: a.login.submit }).click();
+  await page.getByRole('button', { name: a.login.submit, exact: true }).click();
 }
 
-test('sign-in with a password, then with a virtual key added in Security', async ({ page }) => {
+test('sign-in with a password, then with a virtual key alone, then with the password again', async ({
+  page,
+}) => {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('WebAuthn.enable');
   await cdp.send('WebAuthn.addVirtualAuthenticator', {
@@ -51,14 +53,17 @@ test('sign-in with a password, then with a virtual key added in Security', async
   await fillLogin(page);
   await expect(page.getByRole('heading', { name: a.security.title })).toBeVisible();
   try {
-    await page.getByLabel(a.security.label).fill('Stand e2e');
     await page.getByRole('button', { name: a.security.add }).click();
-    await expect(page.getByText('Stand e2e')).toBeVisible();
+    await expect(page.locator('.adm-list__main')).toHaveCount(1);
 
+    // The key alone: no username, no password.
+    await page.getByRole('button', { name: a.menu.logout }).click();
+    await page.getByRole('button', { name: a.login.passkeyButton }).click();
+    await expect(page.getByRole('heading', { name: a.security.title })).toBeVisible();
+
+    // The password alone still works with the key saved.
     await page.getByRole('button', { name: a.menu.logout }).click();
     await fillLogin(page);
-    await expect(page.getByRole('heading', { name: a.login.passkeyTitle })).toBeVisible();
-    await page.getByRole('button', { name: a.login.passkeyButton }).click();
     await expect(page.getByRole('heading', { name: a.security.title })).toBeVisible();
   } finally {
     // The session is full here (or the key was never added): remove every key of the test account.

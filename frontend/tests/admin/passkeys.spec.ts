@@ -1,13 +1,22 @@
 import { expect, test, type Page } from '@playwright/test';
 import ru from '../../src/i18n/ru.json' with { type: 'json' };
-import { employee, openAs, type Account, logout } from './helpers';
+import { call, disable, employee, logout, openAs, type Account } from './helpers';
 
-/** Passkeys without typing a name, the automatic window after the password, the offer (specs/admin-auth). */
+/** Passkeys without typing a name, password or passkey sign-in, the offer (specs/admin-auth). */
 const a = ru.admin;
 const DATE = /\d{2}\.\d{2}\.\d{4}/;
 
-/** Chrome's virtual authenticator confirms every request at once, as a finger on the sensor would. */
-async function authenticator(page: Page) {
+/**
+ * Chrome's virtual authenticator confirms every request at once, as a finger on the sensor would. It also
+ * answers the quiet autofill request by itself, as if the employee picked the key in the username field:
+ * so the autofill is off unless a test asks for it.
+ */
+async function authenticator(page: Page, autofill = false) {
+  if (!autofill) {
+    await page.addInitScript(() => {
+      PublicKeyCredential.isConditionalMediationAvailable = () => Promise.resolve(false);
+    });
+  }
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('WebAuthn.enable');
   await cdp.send('WebAuthn.addVirtualAuthenticator', {
@@ -24,7 +33,7 @@ async function authenticator(page: Page) {
 async function fillLogin(page: Page, account: Account) {
   await page.getByLabel(a.login.username).fill(account.username);
   await page.getByLabel(a.login.password, { exact: true }).fill(account.password);
-  await page.getByRole('button', { name: a.login.submit }).click();
+  await page.getByRole('button', { name: a.login.submit, exact: true }).click();
 }
 
 function keys(page: Page) {
@@ -61,35 +70,104 @@ test('one press adds a passkey with a name made up by the site; the name can be 
   await expect(keys(page).first()).toHaveText('Work laptop');
 });
 
-test('after the password the passkey window opens by itself', async ({ page, baseURL }) => {
+/** Counts passkey windows: a request without "conditional" opens one, the autofill request does not. */
+async function countWindows(page: Page) {
+  await page.addInitScript(() => {
+    const get = navigator.credentials.get.bind(navigator.credentials);
+    const w = window as unknown as { passkeyWindows: number };
+    w.passkeyWindows = 0;
+    navigator.credentials.get = (options) => {
+      if (options?.mediation !== 'conditional') w.passkeyWindows += 1;
+      return get(options);
+    };
+  });
+}
+
+const windows = (page: Page) =>
+  page.evaluate(() => (window as unknown as { passkeyWindows: number }).passkeyWindows);
+
+test('with a saved passkey the password alone signs in, no passkey window opens', async ({
+  page,
+  baseURL,
+}) => {
   const user = await withPasskey(page, baseURL!);
+  await countWindows(page);
   await logout(page);
   // On a phone the sign-out is under "More": come back to the page the test expects after signing in.
   await page.goto('admin/security');
   await fillLogin(page, user);
   await expect(page.getByRole('heading', { name: a.security.title })).toBeVisible();
-  await expect(page.getByRole('button', { name: a.login.passkeyButton })).toHaveCount(0);
+  expect(await windows(page)).toBe(0);
 });
 
-test('when the browser refuses the automatic window, the button signs in', async ({ page, baseURL }) => {
+test('the passkey alone signs in: no username, no password', async ({ page, baseURL }) => {
+  await withPasskey(page, baseURL!);
+  await logout(page);
+  await page.goto('admin/security');
+  await expect(page.getByLabel(a.login.username)).toHaveValue('');
+  await page.getByRole('button', { name: a.login.passkeyButton }).click();
+  await expect(page.getByRole('heading', { name: a.security.title })).toBeVisible();
+});
+
+test('a passkey picked in the username autofill signs in', async ({ page, baseURL }) => {
+  await authenticator(page, true);
+  const user = await employee(baseURL!, ['SELLER']);
+  await openAs(page, user, 'admin/security');
+  await page.getByRole('button', { name: a.security.add }).click();
+  await expect(keys(page)).toHaveCount(1);
+  await logout(page);
+  // The virtual key answers the autofill request at once, as a pick in the username field would.
+  await page.goto('admin/security');
+  await expect(page.getByRole('heading', { name: a.security.title })).toBeVisible();
+});
+
+test('an order link without a session opens that order after the passkey sign-in', async ({
+  page,
+  baseURL,
+}) => {
+  await withPasskey(page, baseURL!);
+  const point = (await call<{ id: string }[]>(page.request, 'GET', 'api/v1/admin/points'))[0];
+  const order = await call<{ id: string; number: string }>(page.request, 'POST', 'api/v1/admin/orders', {
+    phone: '+7 916 000-11-23',
+    pointId: point.id,
+    deviceName: 'Nokia 3310',
+    serviceIds: [],
+    problem: 'no sound',
+  });
+  await logout(page);
+  await page.goto(`admin/orders/${order.id}`);
+  await page.getByRole('button', { name: a.login.passkeyButton }).click();
+  await expect(page.getByRole('heading', { name: order.number })).toBeVisible();
+  expect(page.url()).toContain(`admin/orders/${order.id}`);
+});
+
+test('a closed passkey window is not an error: the password still works', async ({ page, baseURL }) => {
   const user = await withPasskey(page, baseURL!);
-  // Safari refuses a passkey window that is not opened by a press: the first request fails the same way.
   await page.addInitScript(() => {
     const get = navigator.credentials.get.bind(navigator.credentials);
-    let first = true;
     navigator.credentials.get = (options) => {
-      if (!first) return get(options);
-      first = false;
-      return Promise.reject(new DOMException('Not allowed', 'NotAllowedError'));
+      if (options?.mediation === 'conditional') return get(options);
+      return Promise.reject(new DOMException('Closed', 'NotAllowedError'));
     };
   });
   await logout(page);
   await page.goto('admin/security');
-  await fillLogin(page, user);
-  await expect(page.getByRole('heading', { name: a.login.passkeyTitle })).toBeVisible();
-  await expect(page.getByText(a.login.passkeyRetry)).toBeVisible();
   await page.getByRole('button', { name: a.login.passkeyButton }).click();
+  await expect(page.getByRole('button', { name: a.login.passkeyButton })).toBeEnabled();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await fillLogin(page, user);
   await expect(page.getByRole('heading', { name: a.security.title })).toBeVisible();
+});
+
+test('the passkey of a disabled employee does not sign in', async ({ page, baseURL }) => {
+  const user = await withPasskey(page, baseURL!);
+  await logout(page);
+  await disable(baseURL!, user.username);
+  await page.goto('admin/security');
+  await page.getByRole('button', { name: a.login.passkeyButton }).click();
+  // The server text (messages.properties): the same as for a bad signature, the account is not revealed.
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('heading', { name: a.login.title })).toBeVisible();
 });
 
 test('an employee without passkeys is offered one; "Later" hides it until the next sign-in', async ({

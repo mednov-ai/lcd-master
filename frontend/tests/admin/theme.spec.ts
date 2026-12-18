@@ -92,7 +92,7 @@ test('the site and the receipt stay light', async ({ page, baseURL }) => {
 test('the sign-in screen follows the system too', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('admin');
-  await expect(page.getByRole('button', { name: a.login.submit })).toBeVisible();
+  await expect(page.getByRole('button', { name: a.login.submit, exact: true })).toBeVisible();
   expect(await theme(page)).toBe('dark');
   expect(await ground(page)).toBe(DARK_GROUND);
 });

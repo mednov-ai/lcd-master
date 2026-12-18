@@ -3,15 +3,14 @@ package ru.lcdmaster.identity.service
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import java.time.format.DateTimeParseException
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
+import org.springframework.security.web.webauthn.api.AuthenticatorAssertionResponse
+import org.springframework.security.web.webauthn.api.PublicKeyCredential
 import org.springframework.security.web.webauthn.api.PublicKeyCredentialRequestOptions
 import org.springframework.security.web.webauthn.management.ImmutablePublicKeyCredentialRequestOptionsRequest
 import org.springframework.security.web.webauthn.management.RelyingPartyAuthenticationRequest
@@ -26,13 +25,11 @@ import ru.lcdmaster.identity.dto.AuthStage
 import ru.lcdmaster.identity.dto.AuthState
 import ru.lcdmaster.identity.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
-import ru.lcdmaster.identity.Metadata.Session.PENDING_AT
-import ru.lcdmaster.identity.Metadata.Session.PENDING_USER
 import ru.lcdmaster.identity.Metadata.Session.REQUEST_OPTIONS
 
 /**
- * Two-step sign-in: password, then a passkey (when the employee has passkeys).
- * Until the passkey is confirmed the session holds only the pending username, without authorities.
+ * Sign-in by either of two ways, each enough on its own: username and password, or a passkey
+ * (the owner is found by the passkey itself, no username is typed).
  */
 @Service
 class AuthService(
@@ -49,19 +46,17 @@ class AuthService(
     private val dummyHash by lazy { encoder.encode("lcd-dummy-password")!! }
 
     @Transactional(readOnly = true)
-    fun state(req: HttpServletRequest, auth: Authentication?): AuthState {
-        val username = fullUsername(auth)
-        if (username != null) {
-            val account = accounts.findByUsernameIgnoreCase(username)
-            if (account != null && account.enabled) return fullState(account)
-        }
-        if (pendingUsername(req) != null) return AuthState(AuthStage.PASSKEY_REQUIRED)
-        return AuthState(AuthStage.ANONYMOUS)
+    fun state(auth: Authentication?): AuthState {
+        val username = fullUsername(auth) ?: return AuthState(AuthStage.ANONYMOUS)
+        val account = accounts.findByUsernameIgnoreCase(username)
+        if (account == null || !account.enabled) return AuthState(AuthStage.ANONYMOUS)
+        return fullState(account)
     }
 
+    /** The password alone signs in, whether the employee has passkeys or not. */
     @Transactional
     fun passwordLogin(username: String, password: String, req: HttpServletRequest, res: HttpServletResponse): AuthState {
-        val address = req.remoteAddr ?: "unknown"
+        val address = address(req)
         attempts.check(username, address)
         val account = accounts.findByUsernameIgnoreCase(username.trim())
         val ok = if (account == null) {
@@ -72,50 +67,52 @@ class AuthService(
             attempts.failed(username, address)
             unauthorized(Metadata.Errors.BAD_CREDENTIALS)
         }
-        if (passkeys.count(account.username) == 0) {
-            establish(account, req, res)
-            return fullState(account)
-        }
-        SecurityContextHolder.clearContext()
-        val session = req.getSession(true)
-        req.changeSessionId()
-        session.removeAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY)
-        session.setAttribute(PENDING_USER, account.username)
-        session.setAttribute(PENDING_AT, clock.instant().toString())
-        return AuthState(AuthStage.PASSKEY_REQUIRED)
+        establish(account, req, res)
+        return fullState(account)
     }
 
+    /** Options for a passkey of anyone: no username, the browser offers the site's passkeys on the device. */
     fun passkeyOptions(req: HttpServletRequest): PublicKeyCredentialRequestOptions {
-        val username = pendingUsername(req) ?: unauthorized(Metadata.Errors.PASSKEY_NOT_PENDING)
-        val request = ImmutablePublicKeyCredentialRequestOptionsRequest(userToken(username))
-        val options = relying.createCredentialRequestOptions(request)
-        req.getSession(false)!!.setAttribute(REQUEST_OPTIONS, options)
+        val options = relying.createCredentialRequestOptions(ImmutablePublicKeyCredentialRequestOptionsRequest(null))
+        req.getSession(true).setAttribute(REQUEST_OPTIONS, options)
         return options
     }
 
+    /** The passkey alone signs in; the employee is the owner of the passkey. */
     @Transactional
     fun passkeyLogin(
-        credential: org.springframework.security.web.webauthn.api.PublicKeyCredential<
-            org.springframework.security.web.webauthn.api.AuthenticatorAssertionResponse>,
+        credential: PublicKeyCredential<AuthenticatorAssertionResponse>,
         req: HttpServletRequest,
         res: HttpServletResponse,
     ): AuthState {
-        val username = pendingUsername(req) ?: unauthorized(Metadata.Errors.PASSKEY_NOT_PENDING)
-        val session = req.getSession(false)!!
+        val address = address(req)
+        attempts.checkAddress(address)
+        val session = req.getSession(false) ?: unauthorized(Metadata.Errors.PASSKEY_FAILED)
         val options = session.getAttribute(REQUEST_OPTIONS) as? PublicKeyCredentialRequestOptions
             ?: unauthorized(Metadata.Errors.PASSKEY_FAILED)
         session.removeAttribute(REQUEST_OPTIONS)
+        val account = passkeyOwner(options, credential)
+        if (account == null) {
+            attempts.failedAddress(address)
+            unauthorized(Metadata.Errors.PASSKEY_FAILED)
+        }
+        establish(account, req, res)
+        return fullState(account)
+    }
+
+    /** Enabled account of a valid passkey, or null: a bad signature and a missing account look the same. */
+    private fun passkeyOwner(
+        options: PublicKeyCredentialRequestOptions,
+        credential: PublicKeyCredential<AuthenticatorAssertionResponse>,
+    ): Account? {
         val user = try {
             relying.authenticate(RelyingPartyAuthenticationRequest(options, credential))
         } catch (_: RuntimeException) {
-            unauthorized(Metadata.Errors.PASSKEY_FAILED)
+            return null
         }
-        if (!user.name.equals(username, ignoreCase = true))
-            unauthorized(Metadata.Errors.PASSKEY_FOREIGN)
-        val account = accounts.findByUsernameIgnoreCase(username)
-        if (account == null || !account.enabled) unauthorized()
-        establish(account, req, res)
-        return fullState(account)
+        val account = accounts.findByUsernameIgnoreCase(user.name) ?: return null
+        if (!account.enabled) return null
+        return account
     }
 
     fun logout(req: HttpServletRequest) {
@@ -158,8 +155,6 @@ class AuthService(
 
     private fun establish(account: Account, req: HttpServletRequest, res: HttpServletResponse) {
         val session = req.getSession(true)
-        session.removeAttribute(PENDING_USER)
-        session.removeAttribute(PENDING_AT)
         session.removeAttribute(REQUEST_OPTIONS)
         req.changeSessionId()
         val ctx = SecurityContextHolder.createEmptyContext()
@@ -167,19 +162,6 @@ class AuthService(
         ctx.authentication = UsernamePasswordAuthenticationToken.authenticated(account.username, null, authorities)
         SecurityContextHolder.setContext(ctx)
         contexts.saveContext(ctx, req, res)
-    }
-
-    private fun pendingUsername(req: HttpServletRequest): String? {
-        val session = req.getSession(false) ?: return null
-        val user = session.getAttribute(PENDING_USER) as? String ?: return null
-        val at = session.getAttribute(PENDING_AT) as? String ?: return null
-        val started = try {
-            Instant.parse(at)
-        } catch (_: DateTimeParseException) {
-            return null
-        }
-        if (started.plus(PENDING_TTL).isBefore(clock.instant())) return null
-        return user
     }
 
     private fun fullState(account: Account): AuthState = AuthState(
@@ -198,11 +180,10 @@ class AuthService(
         if (auth !is UsernamePasswordAuthenticationToken) return null
         return auth.name
     }
-
-    private companion object {
-        val PENDING_TTL: Duration = Duration.ofMinutes(Metadata.Session.PENDING_TTL_MINUTES)
-    }
 }
+
+/** Address of the client for the sign-in attempt limits. */
+private fun address(req: HttpServletRequest): String = req.remoteAddr ?: Metadata.Login.UNKNOWN_ADDRESS
 
 /** Roles of the employee, or only the "change password" mark while the password is temporary. */
 internal fun staffAuthorities(account: Account): List<SimpleGrantedAuthority> {
@@ -215,6 +196,3 @@ internal fun staffAuthorities(account: Account): List<SimpleGrantedAuthority> {
     }
     return result
 }
-
-/** Authentication of [username] without authorities: only to ask WebAuthn for request options. */
-private fun userToken(username: String) = UsernamePasswordAuthenticationToken.authenticated(username, null, emptyList())

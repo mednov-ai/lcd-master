@@ -1600,7 +1600,7 @@ export interface components {
         };
         AuthState: {
             /** @enum {string} */
-            stage: "ANONYMOUS" | "PASSKEY_REQUIRED" | "FULL";
+            stage: "ANONYMOUS" | "FULL";
             /** Format: uuid */
             id?: string | null;
             username?: string | null;

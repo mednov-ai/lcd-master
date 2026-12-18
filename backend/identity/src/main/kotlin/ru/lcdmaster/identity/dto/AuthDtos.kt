@@ -13,7 +13,7 @@ import ru.lcdmaster.identity.Metadata
 import ru.lcdmaster.common.Metadata as CommonMetadata
 import java.util.UUID
 
-enum class AuthStage { ANONYMOUS, PASSKEY_REQUIRED, FULL }
+enum class AuthStage { ANONYMOUS, FULL }
 
 data class AuthState(
     val stage: AuthStage,
