@@ -57,7 +57,10 @@ describe('brand tokens', () => {
     const shade = /--shade:\s*(\d+),\s*(\d+),\s*(\d+)/.exec(top)!.slice(1).map(Number);
     // The text column ends a little past the middle: the shade there, over a white spot of the photo.
     const alpha = Number(/rgba\(var\(--shade\), ([\d.]+)\) 55%/.exec(top)![1]);
-    const hex = (c: number) => Math.round(c * alpha + 255 * (1 - alpha)).toString(16).padStart(2, '0');
+    const hex = (c: number) =>
+      Math.round(c * alpha + 255 * (1 - alpha))
+        .toString(16)
+        .padStart(2, '0');
     const worst = `#${shade.map(hex).join('')}`;
     for (const text of ['#ffffff', '#c9d3df', '#aebccc']) {
       expect(contrast(text, worst), `${text} on the shaded photo`).toBeGreaterThanOrEqual(4.5);
@@ -107,5 +110,36 @@ describe('form tokens (specs/admin-workspace)', () => {
         (block) => own.test(block) && /field__input|adm-select|adm-price|adm-check\b|\.btn\b/.test(block),
       );
     expect(blocks).toEqual([]);
+  });
+});
+
+describe('dark admin tokens (specs/admin-theme)', () => {
+  const dark = readFileSync(join(ROOT, 'src/admin/theme/dark.css'), 'utf8');
+  const value = (name: string) => {
+    const found = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(dark);
+    if (!found) throw new Error(`no dark token --${name}`);
+    return found[1];
+  };
+
+  it('keep text readable: 4.5:1 or more', () => {
+    for (const ground of ['bg', 'surface', 'soft']) {
+      for (const text of ['ink', 'muted', 'accent-text', 'accent-2-text']) {
+        expect(contrast(value(text), value(ground)), `${text} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    for (const fill of ['red', 'red-l', 'red-d', 'steel', 'steel-l', 'steel-d']) {
+      expect(contrast(value('on-accent'), value(fill)), `on-accent on ${fill}`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(value('stub-ink'), value('stub-bg')), 'stub').toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keep the focus frame and the filled buttons visible on the dark ground', () => {
+    expect(contrast(token('steel-ring'), value('surface')), 'focus ring').toBeGreaterThanOrEqual(3);
+    expect(contrast(value('red'), value('bg')), 'burgundy button on the page').toBeGreaterThanOrEqual(1.5);
+  });
+
+  it('start the first paint with the same ground as the full palette', () => {
+    const first = /:root\[data-theme='dark'\][^{]*\{[^}]*--bg:\s*(#[0-9a-f]{6})/i.exec(base);
+    expect(first?.[1]).toBe(value('bg'));
   });
 });

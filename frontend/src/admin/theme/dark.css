@@ -1,0 +1,41 @@
+/*
+ * Dark theme of the admin (specs/admin-theme): the same roles as src/ui/base.css with dark values.
+ * theme.ts (and the small script in index.html) set data-theme on <html>; the site never does.
+ * Screen only: paper is always light. The receipt page stays light on screen too.
+ */
+@media screen {
+  :root[data-theme='dark']:not(:has(.rc-page)) {
+    color-scheme: dark;
+    /* Steel-dark grounds, not pure black: the brand is still there at night. */
+    --bg: #11161d;
+    --surface: #18202a;
+    --soft: #222c38;
+    --line: #313d4c;
+    --page: var(--bg);
+    --ink: #e8ecf1;
+    --ink-l: #f4f6f9;
+    --ink-d: #c9d1db;
+    --muted: #9da9b7;
+    /* Burgundy lighter than on paper, so light text on a filled button and the button itself both read. */
+    --red: #a3343a;
+    --red-l: #b13f45;
+    --red-d: #7f242a;
+    --steel: #3e5674;
+    --steel-l: #4b6587;
+    --steel-d: #2f4259;
+    --accent-text: #ef8a8f;
+    --accent-2-text: #a9bdd6;
+    --on-accent: #ffffff;
+    --stub-bg: #4a3512;
+    --stub-ink: #ffd58a;
+  }
+
+  /* Emblem: light LCD letters and a brighter ring (FlatEmblem colours come as attributes). */
+  :root[data-theme='dark']:not(:has(.rc-page)) .gloss__ink {
+    fill: #e8ecf1;
+  }
+
+  :root[data-theme='dark']:not(:has(.rc-page)) .gloss__ring {
+    fill: #b13f45;
+  }
+}

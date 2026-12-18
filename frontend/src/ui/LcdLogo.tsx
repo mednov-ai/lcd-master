@@ -75,10 +75,10 @@ function FlatEmblem({ hover, size, label }: { hover: boolean; size: number | str
     >
       <Sheen id={id} width={EMBLEM_W} height={EMBLEM_H}>
         <g transform="translate(15 64)">
-          <g fill={FLAT.ring}>
+          <g className="gloss__ring" fill={FLAT.ring}>
             <Ring />
           </g>
-          <g fill={FLAT.ink}>
+          <g className="gloss__ink" fill={FLAT.ink}>
             <path d={LETTERS.L} />
             <path d={LETTERS.C} />
             <path d={LETTERS.D} />

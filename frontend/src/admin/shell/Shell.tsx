@@ -8,6 +8,7 @@ import { allowed, SECTIONS } from './access';
 import { PasskeyOffer } from '../security/PasskeyOffer';
 import { BottomBar } from './BottomBar';
 import { useTyping } from './useTyping';
+import { ThemeSwitch } from '../theme/ThemeSwitch';
 
 const ADMIN_ROOT = '/admin';
 
@@ -66,6 +67,7 @@ export function Shell() {
             <TabBar />
           </nav>
           <div className="adm-hd__me">
+            <ThemeSwitch compact />
             {/* A full page load: the site is another part of the app, and its prices are fetched anew. */}
             <a className="adm-hd__site" href={import.meta.env.BASE_URL}>
               {t('admin.menu.site')}

@@ -108,5 +108,5 @@
   z-index: 1000;
   display: grid;
   place-content: center;
-  background: #fff;
+  background: var(--surface, #fff);
 }

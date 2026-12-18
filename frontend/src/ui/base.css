@@ -27,6 +27,17 @@
   --accent-2-d: var(--steel-d);
   --select: var(--red);
   --ring: var(--steel-ring);
+  /*
+   * Surface roles (add-admin-dark-theme): equal to the light values above, so the site never changes;
+   * the admin redefines them in src/admin/theme/dark.css.
+   */
+  --bg: var(--w);
+  --surface: var(--w);
+  --on-accent: #fff;
+  --accent-text: var(--red);
+  --accent-2-text: var(--steel);
+  --stub-bg: #fff1d6;
+  --stub-ink: #8a5200;
   --cut: 12px;
   /* One height for fields, selects and buttons; a label line above a field (specs/admin-workspace). */
   --control-h: 48px;
@@ -40,6 +51,18 @@
   --gap-4: 20px;
   --disp: 'Russo One', 'Arial Black', system-ui, sans-serif;
   --body: 'Golos Text', system-ui, -apple-system, sans-serif;
+}
+
+/*
+ * First paint of the admin in the dark theme (index.html sets data-theme before the admin code arrives);
+ * the full dark palette comes with the admin in src/admin/theme/dark.css. The site never sets data-theme.
+ */
+@media screen {
+  :root[data-theme='dark']:not(:has(.rc-page)) {
+    color-scheme: dark;
+    --bg: #11161d;
+    --surface: #11161d;
+  }
 }
 
 *,
@@ -57,7 +80,7 @@ html {
 body {
   font-family: var(--body);
   color: var(--ink);
-  background: var(--w);
+  background: var(--bg);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -136,8 +159,8 @@ button {
 .stub {
   display: inline-block;
   padding: 2px 8px;
-  background: #fff1d6;
-  color: #8a5200;
+  background: var(--stub-bg);
+  color: var(--stub-ink);
   font-size: 13px;
   font-weight: 600;
 }

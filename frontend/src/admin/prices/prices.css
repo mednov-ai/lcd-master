@@ -88,11 +88,11 @@
 }
 
 .adm-brands__item:hover {
-  color: var(--accent-2);
+  color: var(--accent-2-text);
 }
 
 .adm-brands__item.is-on {
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent-2);
 }
 
@@ -130,7 +130,7 @@
 }
 
 .adm-list__main a:hover {
-  color: var(--red);
+  color: var(--accent-text);
 }
 
 .adm-adder {
@@ -153,7 +153,7 @@
 }
 
 .adm-adder .field__input {
-  background: var(--w);
+  background: var(--surface);
 }
 
 .adm-named {
@@ -244,7 +244,7 @@
   align-items: center;
   gap: 8px 14px;
   padding: 12px 0;
-  background: var(--w);
+  background: var(--surface);
   border-top: 1px solid var(--line);
 }
 

@@ -35,9 +35,9 @@ export default defineConfig({
       },
     },
     {
-      // The phone view on the engine of iPhone Safari: the bar, the fixed totals and the keyboard.
+      // The phone view on the engine of iPhone Safari: the bar, the fixed totals, the keyboard and the theme.
       name: 'mobile-webkit',
-      testMatch: /mobile\.spec\.ts/,
+      testMatch: /(mobile|theme)\.spec\.ts/,
       use: { ...devices['iPhone 13'] },
     },
     {

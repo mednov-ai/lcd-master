@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { t, type MessageKey } from '../../i18n';
 import { hasRole, useAuth, useStaff } from '../auth/auth';
 import { allowed, SECTIONS } from './access';
+import { ThemeSwitch } from '../theme/ThemeSwitch';
 
 interface Line {
   to: string;
@@ -54,6 +55,10 @@ export function MorePage() {
         </>
       )}
       <ul className="adm-more">
+        <li className="adm-more__theme">
+          <span>{t('admin.theme.title')}</span>
+          <ThemeSwitch />
+        </li>
         <li>
           {/* A full page load: the site is another part of the app. */}
           <a className="adm-more__row" href={import.meta.env.BASE_URL}>

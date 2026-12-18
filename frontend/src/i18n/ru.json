@@ -847,6 +847,12 @@
       "noModel": "Модель не указана",
       "via": "{name} · {channel}"
     },
+    "theme": {
+      "title": "Тема",
+      "light": "Светлая",
+      "dark": "Тёмная",
+      "auto": "Авто"
+    },
     "more": {
       "title": "Ещё",
       "roles": "Роли",

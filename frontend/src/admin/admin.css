@@ -26,7 +26,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--w);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
@@ -241,12 +241,12 @@ a.adm-list__row:hover {
 
 .adm-chip--red {
   background: var(--red);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .adm-chip--dark {
   background: var(--accent-2);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .adm-checks {
@@ -289,7 +289,7 @@ a.adm-list__row:hover {
 .adm-select:focus {
   outline: none;
   border-color: var(--ink);
-  background: var(--w);
+  background: var(--surface);
 }
 
 .adm-pager {
@@ -358,7 +358,7 @@ a.adm-list__row:hover {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--red);
   border-left-width: 4px;
 }
@@ -467,7 +467,7 @@ a.adm-list__row:hover {
 .adm-price:focus {
   outline: none;
   border-color: var(--ink);
-  background: var(--w);
+  background: var(--surface);
 }
 
 .adm-totals {
@@ -547,7 +547,7 @@ a.adm-list__row:hover {
 .adm-add .field__input,
 .adm-add .adm-select,
 .adm-add .adm-price {
-  background: var(--w);
+  background: var(--surface);
 }
 
 @media (max-width: 560px) {
@@ -687,7 +687,7 @@ a.adm-list__row:hover {
 
 .adm-waiting--late {
   background: var(--accent-main);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .adm-requests__head {
@@ -750,7 +750,7 @@ a.adm-list__row:hover {
 .adm-token:hover,
 .adm-token:focus-visible {
   background: var(--accent-2);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /*
@@ -792,7 +792,7 @@ a.adm-list__row:hover {
     align-items: end;
     height: var(--bar-h);
     padding: 0 4px env(safe-area-inset-bottom);
-    background: var(--w);
+    background: var(--surface);
     border-top: 1px solid var(--line);
   }
 
@@ -834,13 +834,13 @@ a.adm-list__row:hover {
   height: 72px;
   margin-top: calc(-1 * var(--bar-lift));
   border-radius: 50%;
-  color: var(--w);
+  color: var(--on-accent);
   background: var(--accent-main);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
 }
 
 .adm-bar__center[aria-current='page'] {
-  color: var(--w);
+  color: var(--on-accent);
   background: var(--accent-2);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
 }
@@ -855,7 +855,7 @@ a.adm-list__row:hover {
   border-radius: 10px;
   font-size: 12px;
   line-height: 20px;
-  color: var(--w);
+  color: var(--on-accent);
   background: var(--accent-main);
 }
 
@@ -916,13 +916,13 @@ a.adm-list__row:hover {
   font: inherit;
   font-weight: 600;
   color: var(--ink);
-  background: var(--w);
+  background: var(--surface);
   cursor: pointer;
 }
 
 .adm-pill[aria-pressed='true'] {
   border-color: var(--accent-2);
-  color: var(--w);
+  color: var(--on-accent);
   background: var(--accent-2);
 }
 
@@ -974,7 +974,7 @@ a.adm-list__row:hover {
   border: 0;
   font: inherit;
   font-weight: 600;
-  color: var(--accent-main);
+  color: var(--accent-text);
   background: none;
   cursor: pointer;
 }
@@ -991,7 +991,7 @@ a.adm-list__row:hover {
   align-items: center;
   min-height: 44px;
   font-weight: 600;
-  color: var(--accent-main);
+  color: var(--accent-text);
 }
 
 .adm-order__status {
@@ -1084,7 +1084,7 @@ a.adm-list__row:hover {
   min-height: 64px;
   margin-inline: -16px;
   padding: 8px 16px calc(8px + var(--bar-lift));
-  background: var(--w);
+  background: var(--surface);
   border-top: 1px solid var(--line);
 }
 
@@ -1111,7 +1111,7 @@ a.adm-list__row:hover {
     z-index: 5;
     margin-inline: -16px;
     padding: 8px 16px calc(8px + var(--bar-lift));
-    background: var(--w);
+    background: var(--surface);
     border-top: 1px solid var(--line);
   }
 }

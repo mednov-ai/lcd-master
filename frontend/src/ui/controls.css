@@ -10,7 +10,7 @@
   font-weight: 700;
   font-size: 16px;
   white-space: nowrap;
-  color: #fff;
+  color: var(--on-accent);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -212,7 +212,7 @@
 .field__input:focus {
   outline: none;
   border-color: var(--ink);
-  background: var(--w);
+  background: var(--surface);
 }
 
 /* Date and number inputs bring their own taller box in some browsers; a one-line field is exactly one height. */
@@ -231,7 +231,7 @@ textarea.field__input {
 
 .field__error {
   font-size: 14px;
-  color: var(--red);
+  color: var(--accent-text);
 }
 
 .field__hint {
@@ -297,7 +297,7 @@ textarea.field__input {
 
 .phone:focus-within {
   border-color: var(--ink);
-  background: var(--w);
+  background: var(--surface);
 }
 
 .field--error .phone {

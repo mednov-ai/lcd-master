@@ -15,6 +15,27 @@
       href="https://fonts.googleapis.com/css2?family=Russo+One&family=Golos+Text:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      /*
+       * Admin theme before the first paint (specs/admin-theme); src/admin/theme/theme.ts keeps it later.
+       * The site never gets data-theme, so it stays light.
+       */
+      (function () {
+        try {
+          if (location.pathname.indexOf('%BASE_URL%admin') !== 0) return;
+          var choice = localStorage.getItem('lcd.admin.theme');
+          var dark =
+            choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+          var theme = dark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#11161d' : '#ffffff');
+        } catch (e) {
+          /* No storage: the admin applies auto itself when it starts. */
+        }
+      })();
+    </script>
     <title>LCD-Master — ремонт телефонов в Химках</title>
   </head>
   <body>

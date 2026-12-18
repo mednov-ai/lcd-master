@@ -27,7 +27,9 @@ import { FavoritesPage } from './prices/FavoritesPage';
 import { SearchWordsPage } from './prices/SearchWordsPage';
 import { TariffsPage } from './prices/TariffsPage';
 import { SheetPage } from './prices/sheet/SheetPage';
+import { useThemeSync } from './theme/theme';
 import './admin.css';
+import './theme/dark.css';
 
 function guarded(path: string, page: ReactNode) {
   return <RequireRole roles={sectionRoles(path)}>{page}</RequireRole>;
@@ -70,6 +72,7 @@ function Gate() {
 export function AdminApp() {
   // The admin, not the site, is what an employee adds to the home screen to get notifications.
   useEffect(() => installAdminManifest(t('admin.push.appTitle')), []);
+  useThemeSync();
   return (
     <AuthProvider>
       <Gate />
