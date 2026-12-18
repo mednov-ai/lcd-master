@@ -35,5 +35,5 @@
   - отвечают 200 с картинкой: `/lcd/favicon.svg`, `/lcd/site-icon-16.png`, `/lcd/site-icon-32.png`, `/lcd/site-icon-180.png`, `/lcd/admin-icon-180.png`; страницы `/lcd/`, `/lcd/admin`, `/lcd/privacy`, `/lcd/api/v1/catalog`, `/repair_demo/` — 200;
   - `lcd` и `repairdevice` active, ошибок в журнале `lcd` нет; доступно 783 МБ, RSS `lcd` — 378 МБ;
   - Playwright стенда (Chromium и WebKit, 375 и 1440 px, с новым тестом значков) — 256 passed, 12 skipped.
-- **Не проверено:** вкладка в настоящем Safari на Mac и iPhone. Safari долго хранит значки сайта: смотреть в приватном окне.
+- **Safari:** пользователь проверил вкладку в Safari на Mac и iPhone — эмблема видна.
 - **Откат:** `deploy/publish.sh rollback` вернёт `c7aa32edb5ea`.

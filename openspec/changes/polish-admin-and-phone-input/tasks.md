@@ -29,7 +29,7 @@
 - [x] 6.1 Сделать `public/site-icon-16.png`, `site-icon-32.png` и `site-icon-180.png` (белое поле) из эмблемы `sketches/logo/lcd-master-full-flat.svg`; проверка — размеры файлов в пикселях верные, эмблема видна на 16 px. Итог: отрисованы Chrome из `favicon.svg` (в нём эмблема из `lcd-master-full-flat.svg`); у 180 px белое поле и отступ 12 %, как у `admin-icon-180.png`
 - [x] 6.2 Подключить их в `index.html` (`icon` PNG 32 и 16, `apple-touch-icon` 180) рядом с `favicon.svg`; проверка — в собранном `dist/index.html` все пути начинаются с `BASE_URL`, `/lcd` в исходниках нет
 - [x] 6.3 Тест Playwright (Chromium и WebKit): каждый `link[rel~=icon]` и `apple-touch-icon` главной отвечает 200 с типом `image/*`, запросов к `/favicon.ico` от корня домена нет; админка на «Домой» по-прежнему ставит `admin-icon-180.png`. Итог: сайт — `tests/site-icon.spec.ts` (Chrome), WebKit — `tests/stand/site.spec.ts` на стенде; админка теперь заменяет `apple-touch-icon` сайта своим, а не добавляет второй (`push.ts`, юнит-тест)
-- [ ] 6.4 После выкладки открыть стенд в Safari (Mac и iPhone, приватное окно): эмблема во вкладке видна
+- [x] 6.4 После выкладки открыть стенд в Safari (Mac и iPhone, приватное окно): эмблема во вкладке видна. Итог: пользователь проверил 15.12.2026 — эмблема во вкладке видна
 
 ## 5. Общая проверка
 
