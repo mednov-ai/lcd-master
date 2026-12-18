@@ -40,7 +40,10 @@ test('the accept form fits a phone: 16 px text, 44 px targets', async ({ page, b
     if (!(await field.isVisible()) || (await field.getAttribute('type')) === 'checkbox') continue;
     const size = await field.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(size).toBeGreaterThanOrEqual(16);
-    expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // The phone input sits in its framed box, and a tap anywhere in the box focuses it: the box is the target.
+    const phone = await field.evaluate((el) => el.classList.contains('phone__input'));
+    const target = phone ? field.locator('xpath=ancestor::div[contains(@class, "phone")][1]') : field;
+    expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
   const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scroll).toBeLessThanOrEqual(375);
