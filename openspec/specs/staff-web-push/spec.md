@@ -1,7 +1,7 @@
 # staff-web-push Specification
 
 ## Purpose
-TBD - created by archiving change add-staff-web-push. Update Purpose after archive.
+Продавцы и администраторы узнают о новой заявке с сайта уведомлением браузера на своих устройствах, без мессенджеров, которые могут заблокировать. Уведомление не раскрывает телефон и комментарий клиента и открывает заявку в админке.
 
 ## Requirements
 
