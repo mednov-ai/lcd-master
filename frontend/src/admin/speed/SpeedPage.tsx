@@ -126,10 +126,13 @@ export function SpeedPage() {
   );
 }
 
-/** One line above the requests for the administrator: the week at a glance, a link to the report. */
+/**
+ * One line above the requests for the administrator: the week at a glance, a link to the report. Hidden until
+ * there is a median: manual requests count in the total but not in the median.
+ */
 export function SpeedWidget() {
   const speed = useSpeed('WEEK').data;
-  if (!speed || speed.total === 0) return null;
+  if (!speed || speed.medianSeconds == null) return null;
   const text = t('admin.speed.widget', {
     median: median(speed.medianSeconds),
     norm: speed.normMinutes,

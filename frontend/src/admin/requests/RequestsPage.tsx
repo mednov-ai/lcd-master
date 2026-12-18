@@ -7,14 +7,35 @@ import { Button } from '../../ui/Button';
 import { LcdLoader } from '../../ui/LcdLogo';
 import { hasRole, useStaff } from '../auth/auth';
 import { SpeedWidget } from '../speed/SpeedPage';
+import { BarIcon } from '../shell/BarIcon';
+import { useNarrow } from '../shell/useNarrow';
 import { useReloadOnReturn } from '../contact/useReloadOnReturn';
 import { RequestCard } from './RequestCard';
 import { RequestStatusFilter, type RequestStatus } from './RequestStatusFilter';
 import { reminderCount, useReminders } from './reminders';
 import { WaitingWidget } from './WaitingWidget';
 
-/** What needs an answer now: new requests waiting, customers to remind, the week for the administrator. */
-function RequestsHead() {
+const NEW_REQUEST = '/admin/requests/new';
+
+/** The title; on a phone "New request" is a square plus beside it (specs/admin-mobile). */
+function RequestsTitle({ narrow }: { narrow: boolean }) {
+  const title = <h1 className="disp adm-title">{t('admin.requests.title')}</h1>;
+  if (!narrow) return title;
+  return (
+    <div className="adm-requests__title">
+      {title}
+      <Link className="btn cut adm-requests__add" to={NEW_REQUEST} aria-label={t('admin.requests.add')}>
+        <BarIcon name="accept" />
+      </Link>
+    </div>
+  );
+}
+
+/**
+ * What needs an answer now: new requests waiting, customers to remind, the week for the administrator. On a
+ * phone one compact line: the week lives in "More", the new request is the plus by the title.
+ */
+function RequestsHead({ narrow }: { narrow: boolean }) {
   const staff = useStaff();
   const reminders = useReminders().data;
   const count = reminderCount(reminders);
@@ -26,16 +47,19 @@ function RequestsHead() {
           {t('admin.requests.remindersCount', { count })}
         </Link>
       )}
-      {hasRole(staff, 'ADMIN') && <SpeedWidget />}
-      <Link className="btn cut" to="/admin/requests/new">
-        {t('admin.requests.add')}
-      </Link>
+      {!narrow && hasRole(staff, 'ADMIN') && <SpeedWidget />}
+      {!narrow && (
+        <Link className="btn cut" to={NEW_REQUEST}>
+          {t('admin.requests.add')}
+        </Link>
+      )}
     </div>
   );
 }
 
 /** Requests from the site and Telegram: the call, the visit or the refusal, then the order (specs/repair-requests). */
 export function RequestsPage() {
+  const narrow = useNarrow();
   const [params, setParams] = useSearchParams();
   const status = (params.get('status') as RequestStatus | null) ?? undefined;
   const page = Number(params.get('page') ?? 0);
@@ -57,8 +81,8 @@ export function RequestsPage() {
 
   return (
     <section className="adm-page">
-      <h1 className="disp adm-title">{t('admin.requests.title')}</h1>
-      <RequestsHead />
+      <RequestsTitle narrow={narrow} />
+      <RequestsHead narrow={narrow} />
       <div className="adm-row">
         <RequestStatusFilter status={status} version={data} onChange={(next) => apply({ status: next })} />
         {data && data.visitsToday > 0 && (

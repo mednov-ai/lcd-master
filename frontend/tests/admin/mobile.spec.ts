@@ -201,3 +201,68 @@ test('the administrator changes a price from a phone, a seller only reads it', a
     await api.dispose();
   }
 });
+
+test('the bar: an icon and a label at each item, Accept a cut square that keeps clear of its neighbours', async ({
+  page,
+  baseURL,
+}) => {
+  const digits = String(Date.now()).slice(-7);
+  const sent = await page.request.post('api/v1/requests', {
+    data: { name: 'Vera', phone: `+7 916 ${digits}`, consent: true },
+  });
+  expect(sent.ok(), await sent.text()).toBeTruthy();
+  const seller = await employee(baseURL!, ['SELLER']);
+  await openAs(page, seller, 'admin');
+  await expect(bar(page).locator('.adm-bar__item svg')).toHaveCount(5);
+
+  const accept = bar(page).getByRole('link', { name: a.menu.newOrder });
+  const square = await accept.locator('.adm-bar__icon').boundingBox();
+  const label = await accept.locator('.adm-bar__label').boundingBox();
+  // The label stands under the square, not inside it.
+  expect(label!.y).toBeGreaterThanOrEqual(square!.y + square!.height - 1);
+  for (const name of [new RegExp(`^${a.menu.requests}`), new RegExp(`^${a.menu.prices}`)]) {
+    const side = await bar(page).getByRole('link', { name }).boundingBox();
+    const apart = side!.x + side!.width <= square!.x || square!.x + square!.width <= side!.x;
+    expect(apart).toBeTruthy();
+  }
+  // The number of waiting requests sits on the icon of Requests.
+  const requests = bar(page).getByRole('link', { name: new RegExp(`^${a.menu.requests}`) });
+  const icon = await requests.locator('.adm-bar__icon').boundingBox();
+  const count = await requests.locator('.adm-bar__count').boundingBox();
+  expect(count!.x).toBeGreaterThan(icon!.x);
+  expect(count!.y).toBeLessThan(icon!.y + icon!.height / 2);
+  expect(count!.y + count!.height).toBeLessThanOrEqual(label!.y + 1);
+});
+
+test('requests on a phone: the plus by the title, a card with the main step and the rest under More', async ({
+  page,
+  baseURL,
+}) => {
+  const digits = String(Date.now()).slice(-7);
+  const sent = await page.request.post('api/v1/requests', {
+    data: { name: 'Gleb', phone: `+7 916 ${digits}`, consent: true },
+  });
+  expect(sent.ok(), await sent.text()).toBeTruthy();
+  const seller = await employee(baseURL!, ['SELLER']);
+  await openAs(page, seller, 'admin/requests?status=NEW');
+
+  const row = page
+    .getByRole('listitem')
+    .filter({ has: page.locator(`a[href="tel:+7916${digits}"]`) })
+    .first();
+  await expect(row.getByRole('button', { name: a.requests.makeOrder })).toBeVisible();
+  await expect(row.getByRole('button', { name: a.requests.take })).toHaveCount(0);
+  await expect(row.getByRole('button', { name: a.requests.history })).toHaveCount(0);
+  await expect(row.getByRole('combobox')).toHaveCount(0);
+
+  await row.getByRole('button', { name: a.requests.more }).click();
+  for (const name of [a.requests.take, a.requests.visit, a.requests.cancel, a.requests.history]) {
+    await expect(row.getByRole('button', { name })).toBeVisible();
+  }
+  await expect(row.getByRole('combobox')).toBeVisible();
+  await row.getByRole('button', { name: a.requests.visit }).click();
+  await expect(row.getByRole('form', { name: a.requests.visitTitle })).toBeVisible();
+
+  await page.getByRole('link', { name: a.requests.add }).click();
+  await expect(page.getByRole('heading', { name: a.requests.newTitle })).toBeVisible();
+});

@@ -110,4 +110,26 @@ describe('RequestCard', () => {
       expect.objectContaining({ body: { version: 2, reason: 'TOO_EXPENSIVE', comment: 'found cheaper' } }),
     );
   });
+
+  it('on a phone shows the main step and More, the rest under More', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      await show({});
+      expect(button('admin.requests.makeOrder')).not.toBeNull();
+      expect(button('admin.requests.take')).toBeNull();
+      expect(button('admin.requests.history')).toBeNull();
+      fireEvent.click(button('admin.requests.more')!);
+      expect(button('admin.requests.take')).not.toBeNull();
+      expect(button('admin.requests.visit')).not.toBeNull();
+      expect(button('admin.requests.cancel')).not.toBeNull();
+      expect(button('admin.requests.history')).not.toBeNull();
+      expect(screen.getByRole('combobox')).not.toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

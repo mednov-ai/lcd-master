@@ -24,6 +24,12 @@ describe('bottom bar', () => {
     ]);
   });
 
+  it('gives every item an icon of its own', () => {
+    const icons = barItems(['SELLER']).map((item) => item.icon);
+    expect(icons).toEqual(['orders', 'requests', 'accept', 'prices', 'more']);
+    expect(barItems(['MASTER']).find((item) => item.center)?.icon).toBe('mine');
+  });
+
   it('gives a master who is also a seller Accept', () => {
     expect(barItems(['MASTER', 'SELLER']).find((item) => item.center)?.label).toBe('admin.menu.newOrder');
   });

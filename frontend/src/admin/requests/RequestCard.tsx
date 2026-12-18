@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { useSubmit } from '../../api/hooks';
@@ -7,8 +7,10 @@ import { formatDayTime, formatPhone, formatPrice } from '../../track/format';
 import { Button } from '../../ui/Button';
 import { orderPath, type RequestView } from '../orders/model';
 import { CancelForm } from './CancelForm';
-import { RequestContact } from './RequestContact';
+import { useNarrow } from '../shell/useNarrow';
+import { RequestChannel, RequestContact } from './RequestContact';
 import { RequestHistory } from './RequestHistory';
+import { isOpen, mainStep } from './requestSteps';
 import { isLate } from './requestTime';
 import { VisitForm } from './VisitForm';
 
@@ -58,16 +60,23 @@ function Items({ request }: { request: RequestView }) {
 
 interface ActionsProps {
   request: RequestView;
+  /** "main": only the main step; "rest": everything but it; omitted: all, as on a wide screen. */
+  part?: 'main' | 'rest';
   onOpen: (open: Open) => void;
   onChanged: () => void;
+  /** Goes after the steps in the same line: "More" on a phone. */
+  extra?: ReactNode;
 }
 
 /** Steps open to the status (specs/repair-requests); the server checks every transition again. */
-function Actions({ request, onOpen, onChanged }: ActionsProps) {
+function Actions({ request, part, onOpen, onChanged, extra }: ActionsProps) {
   const navigate = useNavigate();
   const submit = useSubmit();
   const status = request.status;
-  const open = status === 'NEW' || status === 'IN_PROGRESS' || status === 'WAITING';
+  const open = isOpen(request);
+  const main = mainStep(request);
+  const showMain = part !== 'rest';
+  const showRest = part !== 'main';
 
   async function step(action: 'take' | 'reopen') {
     const path = { params: { path: { id: request.id } } };
@@ -82,37 +91,108 @@ function Actions({ request, onOpen, onChanged }: ActionsProps) {
 
   return (
     <div className="adm-actions">
-      {request.orderId && (
+      {showMain && main === 'openOrder' && request.orderId && (
         <Link className="btn btn--ghost cut" to={orderPath(request.orderId)}>
           {t('admin.requests.openOrder')}
         </Link>
       )}
-      {open && !request.orderId && (
+      {showMain && main === 'makeOrder' && (
         <Button onClick={() => void navigate('/admin/orders/new', { state: { request } })}>
           {t('admin.requests.makeOrder')}
         </Button>
       )}
-      {status === 'NEW' && (
+      {showRest && status === 'NEW' && (
         <Button variant="ghost" busy={submit.busy} onClick={() => void step('take')}>
           {t('admin.requests.take')}
         </Button>
       )}
-      {open && (
+      {showRest && open && (
         <Button variant="ghost" onClick={() => onOpen('visit')}>
           {status === 'WAITING' ? t('admin.requests.moveVisit') : t('admin.requests.visit')}
         </Button>
       )}
-      {open && (
+      {showRest && open && (
         <Button variant="ghost" onClick={() => onOpen('cancel')}>
           {t('admin.requests.cancel')}
         </Button>
       )}
-      {status === 'CANCELLED' && (
+      {showMain && main === 'reopen' && (
         <Button variant="ghost" busy={submit.busy} onClick={() => void step('reopen')}>
           {t('admin.requests.reopen')}
         </Button>
       )}
+      {extra}
     </div>
+  );
+}
+
+interface StepsProps {
+  request: RequestView;
+  onChanged: () => void;
+}
+
+/**
+ * Everything after the contact buttons. A wide screen shows all the steps; a phone shows the main step and
+ * "More", which opens the other steps, the preferred way and the history in the card (specs/admin-mobile).
+ */
+function Steps({ request, onChanged }: StepsProps) {
+  const narrow = useNarrow();
+  const [open, setOpen] = useState<Open>();
+  const [more, setMore] = useState(false);
+  const [history, setHistory] = useState(false);
+  function done() {
+    setOpen(undefined);
+    setMore(false);
+    onChanged();
+  }
+  function close() {
+    setOpen(undefined);
+    setMore(false);
+  }
+  const historyButton = (
+    <Button variant="ghost" onClick={() => setHistory(!history)} aria-expanded={history}>
+      {history ? t('admin.requests.hideHistory') : t('admin.requests.history')}
+    </Button>
+  );
+  const forms = (
+    <>
+      {open === 'visit' && <VisitForm request={request} onDone={done} onCancel={close} />}
+      {open === 'cancel' && <CancelForm request={request} onDone={done} onCancel={close} />}
+    </>
+  );
+  if (!narrow) {
+    return (
+      <>
+        <Actions request={request} onOpen={setOpen} onChanged={onChanged} />
+        {forms}
+        {historyButton}
+        {history && <RequestHistory requestId={request.id} />}
+      </>
+    );
+  }
+  const moreButton = (
+    <Button variant="ghost" onClick={() => setMore(!more)} aria-expanded={more}>
+      {t('admin.requests.more')}
+    </Button>
+  );
+  return (
+    <>
+      <Actions request={request} part="main" onOpen={setOpen} onChanged={onChanged} extra={moreButton} />
+      {more && (
+        <div className="adm-request__more">
+          <Actions
+            request={request}
+            part="rest"
+            onOpen={setOpen}
+            onChanged={onChanged}
+            extra={historyButton}
+          />
+          {request.status !== 'DONE' && <RequestChannel request={request} onChanged={onChanged} />}
+        </div>
+      )}
+      {forms}
+      {history && <RequestHistory requestId={request.id} />}
+    </>
   );
 }
 
@@ -124,6 +204,7 @@ export function RequestCard({
   request: RequestView;
   onChanged: () => void;
 }) {
+  const narrow = useNarrow();
   // A contact answers with the changed request; it is shown here until the list loads again.
   const [request, setRequest] = useState(initial);
   const [seen, setSeen] = useState(initial);
@@ -131,13 +212,7 @@ export function RequestCard({
     setSeen(initial);
     setRequest(initial);
   }
-  const [open, setOpen] = useState<Open>();
-  const [history, setHistory] = useState(false);
   const late = request.status === 'WAITING' && isLate(request.visitAt);
-  function done() {
-    setOpen(undefined);
-    onChanged();
-  }
   return (
     <li className="adm-list__row adm-request">
       <span className="adm-list__main">
@@ -158,16 +233,8 @@ export function RequestCard({
       <Outcome request={request} />
       <Items request={request} />
       {request.comment && <p className="adm-request__comment">{request.comment}</p>}
-      <RequestContact request={request} onChanged={onChanged} onContacted={setRequest} />
-      <Actions request={request} onOpen={setOpen} onChanged={onChanged} />
-      {open === 'visit' && <VisitForm request={request} onDone={done} onCancel={() => setOpen(undefined)} />}
-      {open === 'cancel' && (
-        <CancelForm request={request} onDone={done} onCancel={() => setOpen(undefined)} />
-      )}
-      <Button variant="ghost" onClick={() => setHistory(!history)} aria-expanded={history}>
-        {history ? t('admin.requests.hideHistory') : t('admin.requests.history')}
-      </Button>
-      {history && <RequestHistory requestId={request.id} />}
+      <RequestContact request={request} onChanged={onChanged} onContacted={setRequest} withPicker={!narrow} />
+      <Steps request={request} onChanged={onChanged} />
     </li>
   );
 }

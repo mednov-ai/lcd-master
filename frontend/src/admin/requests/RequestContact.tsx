@@ -21,7 +21,6 @@ interface Props {
 /** Contact buttons of a request: a tap on a new one takes it for this employee (specs/client-contact). */
 export function RequestContact({ request, onChanged, onContacted, withPicker = true }: Props) {
   const data = useContactData();
-  const submit = useSubmit();
   const path = { params: { path: { id: request.id } } };
 
   function send(channel: Channel) {
@@ -34,14 +33,6 @@ export function RequestContact({ request, onChanged, onContacted, withPicker = t
     return fillTemplate(templateBody(data, 'REQUEST'), requestValues(request, data?.points ?? []));
   }
 
-  async function prefer(channel: Channel | null) {
-    const body = { channel, version: request.version };
-    const saved = await submit.run(() =>
-      unwrap(api.POST('/api/v1/admin/requests/{id}/contact-channel', { ...path, body })),
-    );
-    if (saved) onChanged();
-  }
-
   const open = request.status !== 'DONE';
   return (
     <div className="adm-request__contact">
@@ -52,14 +43,28 @@ export function RequestContact({ request, onChanged, onContacted, withPicker = t
         send={send}
         onSent={(saved) => onContacted?.(saved as RequestView)}
       />
-      {withPicker && open && (
-        <ChannelPicker
-          value={request.contactChannel}
-          onChange={(c) => void prefer(c)}
-          disabled={submit.busy}
-        />
-      )}
-      {submit.stale && <p className="muted">{t('error.stale')}</p>}
+      {withPicker && open && <RequestChannel request={request} onChanged={onChanged} />}
     </div>
+  );
+}
+
+/** The preferred way to contact the customer, saved with the version of the request. */
+export function RequestChannel({ request, onChanged }: { request: RequestView; onChanged: () => void }) {
+  const submit = useSubmit();
+
+  async function prefer(channel: Channel | null) {
+    const path = { params: { path: { id: request.id } } };
+    const body = { channel, version: request.version };
+    const saved = await submit.run(() =>
+      unwrap(api.POST('/api/v1/admin/requests/{id}/contact-channel', { ...path, body })),
+    );
+    if (saved) onChanged();
+  }
+
+  return (
+    <>
+      <ChannelPicker value={request.contactChannel} onChange={(c) => void prefer(c)} disabled={submit.busy} />
+      {submit.stale && <p className="muted">{t('error.stale')}</p>}
+    </>
   );
 }

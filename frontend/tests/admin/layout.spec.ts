@@ -136,6 +136,10 @@ test('the visit and refusal forms of a request stand on one line', async ({ page
     .getByRole('listitem')
     .filter({ has: page.locator(`a[href="tel:+7916${digits}"]`) })
     .first();
+  // On a phone the steps other than the main one wait under "More" (specs/admin-mobile).
+  await expect(row.getByRole('button', { name: ru.admin.requests.makeOrder })).toBeVisible();
+  const more = row.getByRole('button', { name: ru.admin.requests.more });
+  if (await more.count()) await more.click();
   await row.getByRole('button', { name: ru.admin.requests.visit }).click();
   await expect(row.getByRole('form', { name: ru.admin.requests.visitTitle })).toBeVisible();
   await expectAligned(page, 'visit form');

@@ -1,10 +1,12 @@
 import type { MessageKey } from '../../i18n';
 import type { Role } from '../auth/auth';
+import type { IconName } from './BarIcon';
 
 export interface BarItem {
   /** Address under /admin, with its query for "My orders". */
   to: string;
   label: MessageKey;
+  icon: IconName;
   /** The big round button in the middle. */
   center?: boolean;
   /** Shows the number of new requests waiting for an answer. */
@@ -20,12 +22,12 @@ function any(roles: Role[], wanted: Role[]): boolean {
 /** Items of the bottom bar: the centre is "Accept" for whoever takes devices in, "My orders" for a master. */
 export function barItems(roles: Role[]): BarItem[] {
   const seller = any(roles, SELLERS);
-  const items: BarItem[] = [{ to: '', label: 'admin.menu.orders' }];
-  if (seller) items.push({ to: 'requests', label: 'admin.menu.requests', waiting: true });
-  if (seller) items.push({ to: 'orders/new', label: 'admin.menu.newOrder', center: true });
-  else items.push({ to: '?mine=1', label: 'admin.menu.myOrders', center: true });
-  items.push({ to: 'prices', label: 'admin.menu.prices' });
-  items.push({ to: 'more', label: 'admin.menu.more' });
+  const items: BarItem[] = [{ to: '', label: 'admin.menu.orders', icon: 'orders' }];
+  if (seller) items.push({ to: 'requests', label: 'admin.menu.requests', icon: 'requests', waiting: true });
+  if (seller) items.push({ to: 'orders/new', label: 'admin.menu.newOrder', icon: 'accept', center: true });
+  else items.push({ to: '?mine=1', label: 'admin.menu.myOrders', icon: 'mine', center: true });
+  items.push({ to: 'prices', label: 'admin.menu.prices', icon: 'prices' });
+  items.push({ to: 'more', label: 'admin.menu.more', icon: 'more' });
   return items;
 }
 
