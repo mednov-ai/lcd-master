@@ -106,3 +106,52 @@ test('after the call: take, wait at a point, refuse with a reason, reopen; every
   await expect(history.first()).toContainText('call back after 18:00');
   await expect(history).toHaveCount(5);
 });
+
+test('a new request shows how long it waits and its one filled button is the contact', async ({
+  page,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name === 'mobile-webkit', 'one phone browser is enough');
+  const narrow = (page.viewportSize()?.width ?? 0) <= 640;
+  const digits = String(Date.now()).slice(-7);
+  const sent = await page.request.post('api/v1/requests', {
+    data: { name: 'Vera', phone: `+7 916 ${digits}`, consent: true },
+  });
+  expect(sent.ok(), await sent.text()).toBeTruthy();
+  // The request came seven minutes ago: the list answer is moved back, the server keeps its own time.
+  await page.route(/\/api\/v1\/admin\/requests\?/, async (route) => {
+    const answer = await route.fetch();
+    const body = (await answer.json()) as { items: { phone: string; createdAt: string }[] };
+    for (const item of body.items) {
+      if (item.phone === `+7916${digits}`) {
+        item.createdAt = new Date(Date.parse(item.createdAt) - 7 * 60_000).toISOString();
+      }
+    }
+    await route.fulfill({ response: answer, json: body });
+  });
+
+  const seller = await employee(baseURL!, ['SELLER']);
+  await openAs(page, seller, 'admin/requests');
+  const row = page
+    .getByRole('listitem')
+    .filter({ has: page.locator(`a[href="tel:+7916${digits}"]`) })
+    .first();
+  const wait = row.locator('.adm-wait');
+  await expect(wait).toHaveText(
+    a.requests.waits.replace('{time}', ru.admin.speed.minutes.replace('{m}', '7')),
+  );
+  await expect(wait).toHaveClass(/adm-wait--late/);
+  await expect(row.locator('.adm-chip', { hasText: a.requests.status.NEW })).toHaveClass(/adm-chip--dark/);
+
+  const filled = row.locator('.btn:not(.btn--ghost)');
+  await expect(filled).toHaveCount(1);
+  await expect(filled).toHaveText(a.contact.call);
+  await expect(row.getByRole('button', { name: a.requests.makeOrder })).toHaveClass(/btn--ghost/);
+
+  // Taken: the wait gives way to the day and time, the order becomes the filled step.
+  if (narrow) await row.getByRole('button', { name: a.requests.more }).click();
+  await row.getByRole('button', { name: a.requests.take }).click();
+  await expect(row.locator('.adm-chip', { hasText: a.requests.status.IN_PROGRESS })).toBeVisible();
+  await expect(row.locator('.adm-wait')).toHaveCount(0);
+  await expect(row.getByRole('button', { name: a.requests.makeOrder })).not.toHaveClass(/btn--ghost/);
+});

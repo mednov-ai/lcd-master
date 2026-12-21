@@ -246,6 +246,12 @@ a.adm-list__row:hover {
   color: var(--on-accent);
 }
 
+/* How long a new request waits; red once it is longer than the norm of the answer. */
+.adm-wait--late {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
 .adm-chip--dark {
   background: var(--accent-2);
   color: var(--on-accent);
@@ -709,6 +715,7 @@ a.adm-list__row:hover {
 }
 
 .adm-waiting--late {
+  --focus: var(--on-accent);
   background: var(--accent-main);
   color: var(--on-accent);
 }
@@ -811,7 +818,8 @@ a.adm-list__row:hover {
  * Phone view (specs/admin-mobile): up to 640 px the header keeps only the emblem, the sections move to the
  * bottom bar. --bar-h is the height of the bar; pages leave room for it, fixed totals stand right above it.
  */
-.adm {
+/* On <body>, not on .adm: the error toast is mounted beside the admin and stands above the bar too. */
+body:has(.adm) {
   --bar-h: 0px;
   /* How far the round centre button rises above the bar: fixed footers keep their buttons clear of it. */
   --bar-lift: 0px;
@@ -822,7 +830,7 @@ a.adm-list__row:hover {
 }
 
 @media (max-width: 640px) {
-  .adm {
+  body:has(.adm) {
     --bar-h: calc(64px + env(safe-area-inset-bottom));
     --bar-lift: 12px;
   }
@@ -855,7 +863,7 @@ a.adm-list__row:hover {
     display: none;
   }
 
-  .adm--typing {
+  body:has(.adm--typing) {
     --bar-h: 0px;
     --bar-lift: 0px;
   }

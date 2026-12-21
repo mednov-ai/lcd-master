@@ -13,7 +13,7 @@ import { useReloadOnReturn } from '../contact/useReloadOnReturn';
 import { RequestCard } from './RequestCard';
 import { RequestStatusFilter, type RequestStatus } from './RequestStatusFilter';
 import { reminderCount, useReminders } from './reminders';
-import { WaitingWidget } from './WaitingWidget';
+import { useWaitClock, useWaiting, WaitingWidget, type Shown } from './WaitingWidget';
 
 const NEW_REQUEST = '/admin/requests/new';
 
@@ -35,13 +35,13 @@ function RequestsTitle({ narrow }: { narrow: boolean }) {
  * What needs an answer now: new requests waiting, customers to remind, the week for the administrator. On a
  * phone one compact line: the week lives in "More", the new request is the plus by the title.
  */
-function RequestsHead({ narrow }: { narrow: boolean }) {
+function RequestsHead({ narrow, waiting }: { narrow: boolean; waiting: Shown | undefined }) {
   const staff = useStaff();
   const reminders = useReminders().data;
   const count = reminderCount(reminders);
   return (
     <div className="adm-row adm-requests__head">
-      <WaitingWidget />
+      <WaitingWidget shown={waiting} />
       {count > 0 && (
         <Link className="adm-waiting cut" to="/admin/requests/reminders">
           {t('admin.requests.remindersCount', { count })}
@@ -71,6 +71,8 @@ export function RequestsPage() {
   const query = useQuery(load);
   useReloadOnReturn(query.reload);
   const data = query.data;
+  const waiting = useWaiting();
+  const clock = useWaitClock(waiting);
 
   function apply(next: { status?: RequestStatus; page?: number }) {
     const out: Record<string, string> = {};
@@ -82,7 +84,7 @@ export function RequestsPage() {
   return (
     <section className="adm-page">
       <RequestsTitle narrow={narrow} />
-      <RequestsHead narrow={narrow} />
+      <RequestsHead narrow={narrow} waiting={waiting} />
       <div className="adm-row">
         <RequestStatusFilter status={status} version={data} onChange={(next) => apply({ status: next })} />
         {data && data.visitsToday > 0 && (
@@ -95,7 +97,12 @@ export function RequestsPage() {
       {data && data.items.length === 0 && <p className="muted">{t('admin.requests.empty')}</p>}
       <ul className="adm-list">
         {(data?.items ?? []).map((request) => (
-          <RequestCard key={`${request.id}-${request.version}`} request={request} onChanged={query.reload} />
+          <RequestCard
+            key={`${request.id}-${request.version}`}
+            request={request}
+            clock={clock}
+            onChanged={query.reload}
+          />
         ))}
       </ul>
       {data && data.totalPages > 1 && (

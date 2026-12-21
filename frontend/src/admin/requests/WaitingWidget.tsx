@@ -11,7 +11,7 @@ type Waiting = components['schemas']['WaitingView'];
 export const WAITING_POLL_MS = 30_000;
 const TICK_MS = 1000;
 
-interface Shown {
+export interface Shown {
   waiting: Waiting;
   /** Server clock minus this device's clock: the timer counts by the server. */
   offset: number;
@@ -44,6 +44,30 @@ export function useWaiting(enabled = true): Shown | undefined {
   return shown;
 }
 
+/** How often the cards of the list count their waits again. */
+const LIST_TICK_MS = 30_000;
+
+/** The clock of the request list and the norm of the answer, both by the server. */
+export interface WaitClock {
+  now: number;
+  normMinutes: number | undefined;
+}
+
+/** One timer for the whole list: every 30 s and on return to the tab (specs/response-speed). */
+export function useWaitClock(shown: Shown | undefined): WaitClock {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const timer = window.setInterval(tick, LIST_TICK_MS);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, []);
+  return { now: now + (shown?.offset ?? 0), normMinutes: shown?.waiting.normMinutes };
+}
+
 function useNow(running: boolean): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -55,8 +79,7 @@ function useNow(running: boolean): number {
 }
 
 /** "Waiting for an answer: 3 · 7 min": red when the oldest new request waits longer than the norm (5 minutes). */
-export function WaitingWidget() {
-  const shown = useWaiting();
+export function WaitingWidget({ shown }: { shown: Shown | undefined }) {
   const oldest = shown?.waiting.oldestCreatedAt;
   const now = useNow(Boolean(oldest));
   if (!shown) return null;

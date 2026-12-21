@@ -8,6 +8,11 @@ import { MessageSheet, type TemplateChoice } from './MessageSheet';
 interface Props {
   phone: string;
   preferred?: Channel | null;
+  /**
+   * The contact is the main step (a new request nobody answered): one button is filled even without a
+   * preferred way, and that is the call.
+   */
+  lead?: boolean;
   /** The message by the template, ready when a messenger is pressed. */
   message: (choice?: string) => string;
   choices?: TemplateChoice[];
@@ -21,7 +26,9 @@ interface Props {
  * Call, WhatsApp, Telegram (specs/client-contact). One tap sends the contact (a new request is taken) and
  * opens the call or the window with the text; the page never waits for the server before that.
  */
-export function ContactButtons({ phone, preferred, message, choices, firstChoice, send, onSent }: Props) {
+export function ContactButtons(props: Props) {
+  const { phone, preferred, lead = false, message, choices, firstChoice, send, onSent } = props;
+  const filled = preferred ?? (lead ? 'PHONE' : undefined);
   const { showError } = useToast();
   const [open, setOpen] = useState<Channel>();
   const [choice, setChoice] = useState(firstChoice);
@@ -39,7 +46,7 @@ export function ContactButtons({ phone, preferred, message, choices, firstChoice
     <div className="adm-contact">
       <div className="adm-contact__row">
         {CHANNELS.map((channel) => {
-          const classes = ['btn', 'cut', channel === preferred ? '' : 'btn--ghost'].filter(Boolean).join(' ');
+          const classes = channel === filled ? 'btn cut' : 'btn cut btn--ghost';
           const label =
             channel === 'PHONE' ? t('admin.contact.call') : t(`admin.contact.channels.${channel}`);
           const title = channel === preferred ? t('admin.contact.preferredMark') : undefined;

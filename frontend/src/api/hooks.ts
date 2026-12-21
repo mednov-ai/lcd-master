@@ -99,7 +99,8 @@ export function useSubmit(): Submit {
         const apiError = asApiError(e);
         if (isStale(apiError)) {
           setStale(true);
-          showError(t('error.stale'));
+          // The text says what to do next: it stays until it is closed.
+          showError(t('error.stale'), { sticky: true });
         } else {
           setFieldErrors(apiError.fields);
           showError(apiError.message);

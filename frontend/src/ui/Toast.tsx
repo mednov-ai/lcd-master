@@ -11,12 +11,29 @@ import {
 import { t } from '../i18n';
 import './toast.css';
 
-/** How long an error stays on screen. */
+/** The shortest time a toast stays on screen. */
 export const TOAST_MS = 5000;
+/** The longest time: after it even a long text hides itself. */
+export const TOAST_MAX_MS = 12_000;
+/** Reading time for one character of the text. */
+export const TOAST_MS_PER_CHAR = 60;
+
+/** A longer text stays longer: 60 ms a character, from 5 to 12 seconds. */
+export function toastMs(text: string): number {
+  return Math.min(TOAST_MAX_MS, Math.max(TOAST_MS, text.length * TOAST_MS_PER_CHAR));
+}
+
+export interface ErrorOptions {
+  /**
+   * Do not hide by the timer: the text says what to do next and must not vanish unread (a version
+   * conflict). It goes away by the cross, by Esc or when the next toast comes.
+   */
+  sticky?: boolean;
+}
 
 interface ToastApi {
   /** Shows [text] at the bottom of the screen; a new error replaces the previous one. */
-  showError: (text: string) => void;
+  showError: (text: string, options?: ErrorOptions) => void;
   /** Shows a short confirmation ("Saved") in the same place; it hides itself like an error. */
   showMessage: (text: string) => void;
 }
@@ -27,24 +44,32 @@ interface Shown {
   id: number;
   text: string;
   info: boolean;
+  sticky: boolean;
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState<Shown | null>(null);
   const nextId = useRef(1);
 
-  const showError = useCallback((text: string) => {
-    setShown({ id: nextId.current++, text, info: false });
+  const showError = useCallback((text: string, options?: ErrorOptions) => {
+    setShown({ id: nextId.current++, text, info: false, sticky: options?.sticky ?? false });
   }, []);
 
   const showMessage = useCallback((text: string) => {
-    setShown({ id: nextId.current++, text, info: true });
+    setShown({ id: nextId.current++, text, info: true, sticky: false });
   }, []);
 
   useEffect(() => {
     if (!shown) return;
-    const timer = window.setTimeout(() => setShown(null), TOAST_MS);
-    return () => window.clearTimeout(timer);
+    if (!shown.sticky) {
+      const timer = window.setTimeout(() => setShown(null), toastMs(shown.text));
+      return () => window.clearTimeout(timer);
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShown(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, [shown]);
 
   const value = useMemo(() => ({ showError, showMessage }), [showError, showMessage]);

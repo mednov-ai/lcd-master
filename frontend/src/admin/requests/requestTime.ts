@@ -1,3 +1,6 @@
+import { t } from '../../i18n';
+import { formatWait } from '../speed/duration';
+
 /** Visit times in the request forms: the browser's datetime-local value and back. */
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -28,4 +31,24 @@ export function defaultVisit(current: string | null | undefined, now: Date = new
 /** A waiting customer is late when the visit time has passed. */
 export function isLate(visitAt: string | null | undefined, now: Date = new Date()): boolean {
   return visitAt != null && new Date(visitAt).getTime() < now.getTime();
+}
+
+const MINUTE_S = 60;
+
+export interface Wait {
+  /** "waits 7 min". */
+  text: string;
+  /** Longer than the norm of the answer. */
+  late: boolean;
+}
+
+/**
+ * How long a new request nobody took has waited (specs/response-speed). [now] is the clock of the list in
+ * milliseconds; without the norm (the server has not told it yet) nothing is late.
+ */
+export function waitOf(createdAt: string, now: number, normMinutes: number | undefined): Wait {
+  const seconds = Math.max(0, (now - Date.parse(createdAt)) / 1000);
+  const time = seconds < MINUTE_S ? t('admin.requests.waitsUnderMinute') : formatWait(seconds);
+  const late = normMinutes !== undefined && seconds > normMinutes * MINUTE_S;
+  return { text: t('admin.requests.waits', { time }), late };
 }

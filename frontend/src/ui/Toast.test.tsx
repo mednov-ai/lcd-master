@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, errorText, unwrap } from '../api/client';
 import { t } from '../i18n';
-import { TOAST_MS, ToastProvider, useToast } from './Toast';
+import { TOAST_MAX_MS, TOAST_MS, toastMs, ToastProvider, useToast } from './Toast';
 
 function Trigger({ text }: { text: string }) {
   const { showError } = useToast();
@@ -53,6 +53,77 @@ describe('error toast', () => {
     fireEvent.click(screen.getByText('go'));
     act(() => vi.advanceTimersByTime(TOAST_MS - 100));
     expect(screen.queryByRole('alert')).not.toBeNull();
+  });
+});
+
+describe('how long a toast stays', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  function Sticky({ text, sticky }: { text: string; sticky: boolean }) {
+    const { showError, showMessage } = useToast();
+    return (
+      <>
+        <button onClick={() => showError(text, { sticky })}>go</button>
+        <button onClick={() => showMessage('Saved')}>next</button>
+      </>
+    );
+  }
+
+  it('grows with the text: 60 ms a character, from 5 to 12 seconds', () => {
+    expect(toastMs('Short')).toBe(TOAST_MS);
+    expect(toastMs('x'.repeat(100))).toBe(6000);
+    expect(toastMs('x'.repeat(150))).toBe(9000);
+    expect(toastMs('x'.repeat(1000))).toBe(TOAST_MAX_MS);
+  });
+
+  it('a long text is still there after 5 seconds and hides when its time is over', () => {
+    const text = 'x'.repeat(150);
+    render(
+      <ToastProvider>
+        <Trigger text={text} />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByText('go'));
+    act(() => vi.advanceTimersByTime(TOAST_MS + 1000));
+    expect(screen.queryByRole('alert')).not.toBeNull();
+    act(() => vi.advanceTimersByTime(toastMs(text)));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('a sticky error stays past any timer and goes by the cross', () => {
+    render(
+      <ToastProvider>
+        <Sticky text="Someone saved first" sticky />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByText('go'));
+    act(() => vi.advanceTimersByTime(15_000));
+    expect(screen.queryByRole('alert')).not.toBeNull();
+    fireEvent.click(screen.getByLabelText(t('common.close')));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('a sticky error goes by Esc and when the next toast comes', () => {
+    render(
+      <ToastProvider>
+        <Sticky text="Someone saved first" sticky />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByText('go'));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    fireEvent.click(screen.getByText('go'));
+    fireEvent.click(screen.getByText('next'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('status').textContent).toContain('Saved');
+    // The next one is an ordinary toast again.
+    act(() => vi.advanceTimersByTime(TOAST_MS));
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });
 
