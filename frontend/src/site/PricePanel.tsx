@@ -20,17 +20,15 @@ interface PricePanelProps {
   nudge: number;
 }
 
-interface SideProps {
+interface HeadProps {
   data: ModelPrices;
-  picked: string[];
-  onSymptom: (serviceId: string) => void;
   onOtherModel: () => void;
 }
 
-/** The model, the way back to the search, "What happened?", asking the master and where the repair is done. */
-function PanelSide({ data, picked, onSymptom, onOtherModel }: SideProps) {
+/** The model and the way back to the search. */
+function PanelHead({ data, onOtherModel }: HeadProps) {
   return (
-    <div className="panel__side">
+    <div className="panel__top">
       <div className="panel__head" key={data.slug}>
         <span className="panel__eyebrow">{t('site.panel.pricesLabel')}</span>
         <h2 className="panel__model">{data.name}</h2>
@@ -39,13 +37,17 @@ function PanelSide({ data, picked, onSymptom, onOtherModel }: SideProps) {
       <button type="button" className="panel__change" onClick={onOtherModel}>
         {t('site.panel.change')}
       </button>
-      <Symptoms services={data.services} picked={picked} onPick={onSymptom} />
-      <ContactMaster model={data.name} services={data.services} picked={picked} />
-      <div className="panel__notes">
-        <p className="panel__note">{t('site.panel.note')}</p>
-        <RepairPoint className="panel__where" />
-        <p className="panel__note">{t('site.panel.intake')}</p>
-      </div>
+    </div>
+  );
+}
+
+/** Where the repair is done and how the price is settled. */
+function PanelNotes() {
+  return (
+    <div className="panel__notes">
+      <p className="panel__note">{t('site.panel.note')}</p>
+      <RepairPoint className="panel__where" />
+      <p className="panel__note">{t('site.panel.intake')}</p>
     </div>
   );
 }
@@ -71,9 +73,12 @@ export function PricePanel({ slug, prices, picked, onToggle, onOtherModel, nudge
       if (hidden && !picked.includes(serviceId)) more.setOpen(true);
       onToggle(serviceId);
     };
+    // The order of the markup is the order of the screen and of the keyboard on any width:
+    // the model, "What happened?", the prices, asking the master, the notes, the photo.
     return (
       <div className="panel cut" aria-live="polite">
-        <PanelSide data={current} picked={picked} onSymptom={pickSymptom} onOtherModel={onOtherModel} />
+        <PanelHead data={current} onOtherModel={onOtherModel} />
+        <Symptoms services={current.services} picked={picked} onPick={pickSymptom} />
         <PanelList
           data={current}
           picked={picked}
@@ -82,6 +87,8 @@ export function PricePanel({ slug, prices, picked, onToggle, onOtherModel, nudge
           onMoreToggle={more.setOpen}
           nudge={nudge}
         />
+        <ContactMaster model={current.name} services={current.services} picked={picked} />
+        <PanelNotes />
         <RepairPhoto deviceType={current.deviceType} />
       </div>
     );

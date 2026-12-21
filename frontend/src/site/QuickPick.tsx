@@ -1,6 +1,8 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { t } from '../i18n';
 import type { SearchBrand, SearchModel } from '../search/search';
+import { smooth } from './scroll';
 
 interface QuickPickProps {
   models: SearchModel[];
@@ -11,6 +13,11 @@ interface QuickPickProps {
   onPick: (model: SearchModel) => void;
   /** The catalog has not come yet: hold its place. */
   waiting?: boolean;
+  /**
+   * Where the models of a brand go: a place below the first screen's own block, so the list grows
+   * down and moves nothing above it. Without it the list stands under the brands.
+   */
+  modelsSlot?: HTMLElement | null;
 }
 
 function pillClass(on: boolean): string {
@@ -27,8 +34,11 @@ function HowTo({ id }: { id: string }) {
   );
 }
 
+type PopularKeys = 'models' | 'favorites' | 'selectedSlug' | 'onPick';
+type BrandKeys = 'models' | 'brands' | 'selectedSlug' | 'onPick' | 'modelsSlot';
+
 /** "Most often repaired": one tap to prices; "I don't know my model" opens the hint. */
-function Popular({ models, favorites, selectedSlug, onPick }: Omit<QuickPickProps, 'brands'>) {
+function Popular({ models, favorites, selectedSlug, onPick }: Pick<QuickPickProps, PopularKeys>) {
   const howtoId = useId();
   const [howto, setHowto] = useState(false);
   const bySlug = useMemo(() => new Map(models.map((m) => [m.slug, m])), [models]);
@@ -69,14 +79,60 @@ function Popular({ models, favorites, selectedSlug, onPick }: Omit<QuickPickProp
 /** Brands on view before "all": the rest open in place, so brand and model stay two taps. */
 const FIRST_BRANDS = 6;
 
+interface BrandModelsProps {
+  id: string;
+  brand: SearchBrand;
+  models: SearchModel[];
+  selectedSlug: string | undefined;
+  onPick: (model: SearchModel) => void;
+}
+
+/**
+ * Models of the opened brand. When they open, the page scrolls just enough to show the first row
+ * (on a phone it would open below the "Call / Book" bar); a row already on view moves nothing.
+ */
+function BrandModels({ id, brand, models, selectedSlug, onPick }: BrandModelsProps) {
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const first = list.current?.querySelector('button');
+    first?.scrollIntoView({ behavior: smooth(), block: 'nearest' });
+  }, [brand.id]);
+  return (
+    <div
+      className="models"
+      id={id}
+      ref={list}
+      role="group"
+      aria-label={t('site.quick.models', { brand: brand.name })}
+    >
+      {models
+        .filter((m) => m.brandId === brand.id)
+        .map((model) => (
+          <button
+            key={model.id}
+            type="button"
+            className={model.slug === selectedSlug ? 'cut is-on' : 'cut'}
+            aria-pressed={model.slug === selectedSlug}
+            onClick={() => onPick(model)}
+          >
+            {model.name}
+          </button>
+        ))}
+    </div>
+  );
+}
+
 /** Brand, then model: two taps to prices. Brands are a quiet line of text buttons. */
-function Brands({ models, brands, selectedSlug, onPick }: Omit<QuickPickProps, 'favorites'>) {
+function Brands({ models, brands, selectedSlug, onPick, modelsSlot }: Pick<QuickPickProps, BrandKeys>) {
   const modelsId = useId();
   const [brandId, setBrandId] = useState<string>();
   const [all, setAll] = useState(false);
   const brand = brands.find((b) => b.id === brandId);
   const withModels = brands.filter((b) => models.some((m) => m.brandId === b.id));
   const listed = all ? withModels : withModels.slice(0, FIRST_BRANDS);
+  const list = brand && (
+    <BrandModels id={modelsId} brand={brand} models={models} selectedSlug={selectedSlug} onPick={onPick} />
+  );
   return (
     <div className="brands">
       <p className="brands__row">
@@ -104,28 +160,7 @@ function Brands({ models, brands, selectedSlug, onPick }: Omit<QuickPickProps, '
           </button>
         )}
       </p>
-      {brand && (
-        <div
-          className="models"
-          id={modelsId}
-          role="group"
-          aria-label={t('site.quick.models', { brand: brand.name })}
-        >
-          {models
-            .filter((m) => m.brandId === brand.id)
-            .map((model) => (
-              <button
-                key={model.id}
-                type="button"
-                className={model.slug === selectedSlug ? 'cut is-on' : 'cut'}
-                aria-pressed={model.slug === selectedSlug}
-                onClick={() => onPick(model)}
-              >
-                {model.name}
-              </button>
-            ))}
-        </div>
-      )}
+      {modelsSlot ? list && createPortal(list, modelsSlot) : list}
     </div>
   );
 }

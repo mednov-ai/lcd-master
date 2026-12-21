@@ -17,6 +17,7 @@ import { SiteHeader } from './SiteHeader';
 import { Dock, SiteFooter } from './SiteFooter';
 import './home.css';
 import './top.css';
+import { smooth } from './scroll';
 import './prices.css';
 import './below.css';
 
@@ -28,10 +29,6 @@ const loadReviews = (signal: AbortSignal): Promise<ReviewsData | null> =>
   unwrap(api.GET('/api/v1/reviews', { signal })).catch(() => null);
 const loadConfig = (signal: AbortSignal) =>
   unwrap(api.GET('/api/v1/site-config', { signal })).catch(() => null);
-
-function smooth(): ScrollBehavior {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-}
 
 /** Scrolls to [el] in the next frame, when the prices have started to open. */
 function scrollToNextFrame(el: HTMLElement | null) {

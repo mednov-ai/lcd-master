@@ -799,6 +799,11 @@
     gap: 12px;
   }
 
+  /* Height of the bottom bar: the error toast and scroll targets keep clear of it. */
+  body:has(.dock) {
+    --dock-h: calc(73px + env(safe-area-inset-bottom, 0px));
+  }
+
   .dock {
     position: fixed;
     left: 0;
