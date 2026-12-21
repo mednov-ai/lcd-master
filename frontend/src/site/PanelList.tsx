@@ -4,7 +4,14 @@ import { formatPrice } from '../track/format';
 import { MAIN_PHONE } from './contacts';
 import { formatDuration } from './duration';
 import { plural } from './plural';
-import { pickedFrom, pickedTotal, splitRows, type ModelPrices, type PublicPrice } from './prices';
+import {
+  oneOfGroups,
+  pickedFrom,
+  pickedTotal,
+  splitRows,
+  type ModelPrices,
+  type PublicPrice,
+} from './prices';
 import { BookLink } from './BookLink';
 import { useCountUp } from './useCountUp';
 
@@ -46,15 +53,28 @@ function ServiceRow({ service, index, on, onToggle }: RowProps) {
   );
 }
 
+/** "One of the repairs is needed: A or B": why the other tick of the group went away. */
+function oneOfText(names: string[]): string {
+  const quoted = names.map((name) => t('site.panel.oneOfName', { name }));
+  return t('site.panel.oneOf', { names: quoted.join(t('site.panel.oneOfOr')) });
+}
+
 function Total({ services, picked }: { services: PublicPrice[]; picked: string[] }) {
   const shown = useCountUp(pickedTotal(services, picked));
   if (picked.length === 0) return null;
   // Only "price on request" ticked: there is no sum to show, not "0 rub".
   const priced = services.some((s) => picked.includes(s.serviceId) && s.priceRub != null);
   return (
-    <div className="total cut" aria-live="polite">
-      <span>{plural('site.panel.services', picked.length)}</span>
-      <b>{priced ? formatPrice(shown, pickedFrom(services, picked)) : t('site.panel.onRequest')}</b>
+    <div className="total-box" aria-live="polite">
+      <div className="total cut">
+        <span>{plural('site.panel.services', picked.length)}</span>
+        <b>{priced ? formatPrice(shown, pickedFrom(services, picked)) : t('site.panel.onRequest')}</b>
+      </div>
+      {oneOfGroups(services, picked).map((names) => (
+        <p className="total__one-of" key={names.join()}>
+          {oneOfText(names)}
+        </p>
+      ))}
     </div>
   );
 }

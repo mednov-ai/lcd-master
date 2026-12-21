@@ -12,6 +12,7 @@ import { PriceNudge } from './PriceNudge';
 import { PricePanel } from './PricePanel';
 import { PricesBlock } from './PricesBlock';
 import { Reviews, type ReviewsData } from './Reviews';
+import type { PublicPrice } from './prices';
 import { useChoice, useEscapeCancel, useModelPrices, usePicked } from './selection';
 import { SiteHeader } from './SiteHeader';
 import { Dock, SiteFooter } from './SiteFooter';
@@ -39,6 +40,9 @@ function scrollToNextFrame(el: HTMLElement | null) {
  * Public page: the first screen with the search, the prices folded until a model is chosen,
  * reviews, the points, the map and booking. The chosen model lives in the address (?model=).
  */
+/** Until the prices of the model come there is nothing to tick. */
+const NO_SERVICES: PublicPrice[] = [];
+
 export function HomePage() {
   const catalog = useQuery(loadCatalog);
   const reviews = useQuery(loadReviews);
@@ -50,8 +54,8 @@ export function HomePage() {
 
   const slug = params.get(MODEL_PARAM) ?? undefined;
   const selected = catalog.data?.models.find((m) => m.slug === slug);
-  const picked = usePicked(selected?.slug);
   const prices = useModelPrices(selected);
+  const picked = usePicked(selected?.slug, prices.data?.services ?? NO_SERVICES);
   const choice = useChoice(selected, prices.data, picked.ids);
 
   const pick = (model: SearchModel) => {

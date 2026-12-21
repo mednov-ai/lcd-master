@@ -139,7 +139,9 @@ class CatalogAdminService(
         if (services.findByDeviceTypeAndNameIgnoreCase(DeviceType.PHONE, name) != null)
             fieldError("name", Metadata.Errors.SERVICE_DUPLICATE, name)
         val symptom = checkedSymptom(DeviceType.PHONE, null, input.symptom)
-        return services.save(RepairService(DeviceType.PHONE, name, input.sort, input.visible, symptom)).view()
+        val group = knownChoiceGroup(DeviceType.PHONE, input.choiceGroup)
+        val service = RepairService(DeviceType.PHONE, name, input.sort, input.visible, symptom, group)
+        return services.save(service).view()
     }
 
     fun updateService(id: UUID, input: ServiceInput): ServiceView {
@@ -151,6 +153,7 @@ class CatalogAdminService(
             fieldError("name", Metadata.Errors.SERVICE_DUPLICATE, name)
         }
         service.symptom = checkedSymptom(service.deviceType, id, input.symptom)
+        service.choiceGroup = knownChoiceGroup(service.deviceType, input.choiceGroup)
         service.name = name
         service.sort = input.sort
         service.visible = input.visible
@@ -169,6 +172,21 @@ class CatalogAdminService(
                 fieldError("symptom", Metadata.Errors.SERVICE_SYMPTOM_DUPLICATE, symptom)
         }
         return symptom
+    }
+
+    /**
+     * Services of one device type with the same "one of" group exclude each other on the site. The group is
+     * compared with the case ignored, so a new spelling of an existing group takes the existing one.
+     * Blank means no group and is stored as null.
+     */
+    private fun knownChoiceGroup(type: DeviceType, raw: String?): String? {
+        val group = raw?.trim()
+        if (group.isNullOrEmpty()) return null
+        for (other in services.findAllByDeviceTypeOrderBySortAscNameAsc(type)) {
+            val known = other.choiceGroup
+            if (known != null && known.equals(group, ignoreCase = true)) return known
+        }
+        return group
     }
 
     fun deleteService(id: UUID) {
@@ -247,5 +265,5 @@ class CatalogAdminService(
     private fun DeviceModel.view() =
         ModelView(id!!, brand.id!!, brand.name, name, slug, sort, visible, aliases.map { it.alias }.sorted(), version)
 
-    private fun RepairService.view() = ServiceView(id!!, name, sort, visible, symptom, version)
+    private fun RepairService.view() = ServiceView(id!!, name, sort, visible, symptom, choiceGroup, version)
 }

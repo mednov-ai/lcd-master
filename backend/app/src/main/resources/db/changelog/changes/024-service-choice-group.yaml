@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 024-service-choice-group
+      author: lcd-master
+      context: schema
+      comment: >
+        A service may belong to a "one of" group: on the site only one service of a device type with the same
+        group can be ticked, so the total never adds two repairs of which one is needed
+        (change exclusive-service-groups, 21.12.2026). Empty means the service excludes nothing.
+      changes:
+        - addColumn:
+            tableName: repair_service
+            columns:
+              - column: { name: choice_group, type: varchar(24) }
+  - changeSet:
+      id: 024-service-choice-group-phones
+      author: lcd-master
+      context: demo-seed
+      comment: The pair the wrong total was found on; the admin sets other groups in the service list.
+      changes:
+        - update: { tableName: repair_service, columns: [ { column: { name: choice_group, value: 'Экран' } } ], where: "device_type = 'PHONE' and name in ('Замена дисплея', 'Замена стекла дисплея')" }

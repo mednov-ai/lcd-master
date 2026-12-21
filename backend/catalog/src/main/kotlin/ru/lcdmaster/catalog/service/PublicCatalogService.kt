@@ -70,6 +70,7 @@ class PublicCatalogService(
                 fromPrice = p?.fromPrice ?: false,
                 durationMinutes = p?.durationMinutes,
                 symptom = s.symptom,
+                choiceGroup = s.choiceGroup,
             )
         }
         return rows

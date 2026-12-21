@@ -26,6 +26,7 @@ const valuesOf = (model: ModelView): NamedValues => ({
   visible: model.visible,
   aliases: model.aliases.join(', '),
   symptom: '',
+  choiceGroup: '',
 });
 
 function ModelRow({ model, onChanged }: { model: ModelView; onChanged: () => void }) {

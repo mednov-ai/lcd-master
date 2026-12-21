@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { formatPrice } from '../track/format';
-import { pickedFrom, pickedInMore, pickedTotal, splitRows, symptomsOf, type PublicPrice } from './prices';
+import {
+  oneOfGroups,
+  pickedFrom,
+  pickedInMore,
+  pickedTotal,
+  splitRows,
+  symptomsOf,
+  tick,
+  type PublicPrice,
+} from './prices';
 
 const service = (
   serviceId: string,
@@ -14,6 +23,7 @@ const service = (
   fromPrice,
   durationMinutes: null,
   symptom,
+  choiceGroup: null,
 });
 
 /** 12 services with a price and 8 "on request", mixed as in the old site price list. */
@@ -72,5 +82,43 @@ describe('prices', () => {
       { serviceId: 'screen', text: 'S' },
     ]);
     expect(symptomsOf([service('glass', 900), service('blank', 900, false, '  ')])).toEqual([]);
+  });
+});
+
+describe('"one of" groups', () => {
+  const inGroup = (serviceId: string, choiceGroup: string | null): PublicPrice => ({
+    ...service(serviceId, 1000),
+    choiceGroup,
+  });
+  const services = [
+    inGroup('display', 'Screen'),
+    inGroup('glass', 'Screen'),
+    inGroup('battery', null),
+    inGroup('back', 'Back'),
+  ];
+
+  it('the second service of a group unticks the first', () => {
+    expect(tick(['display'], 'glass', services)).toEqual(['glass']);
+    expect(tick(['battery', 'display'], 'glass', services)).toEqual(['battery', 'glass']);
+  });
+
+  it('services without a group and of other groups stay ticked', () => {
+    expect(tick(['display'], 'battery', services)).toEqual(['display', 'battery']);
+    expect(tick(['display', 'battery'], 'back', services)).toEqual(['display', 'battery', 'back']);
+  });
+
+  it('a second press unticks the service and nothing else', () => {
+    expect(tick(['glass', 'battery'], 'glass', services)).toEqual(['battery']);
+  });
+
+  it('a service the model does not have is ticked as one without a group', () => {
+    expect(tick(['display'], 'unknown', services)).toEqual(['display', 'unknown']);
+  });
+
+  it('names the services of a group while one of them is ticked', () => {
+    expect(oneOfGroups(services, ['glass', 'battery'])).toEqual([['display', 'glass']]);
+    expect(oneOfGroups(services, ['battery'])).toEqual([]);
+    // A group of one service of this model excludes nothing: no note.
+    expect(oneOfGroups(services, ['back'])).toEqual([]);
   });
 });

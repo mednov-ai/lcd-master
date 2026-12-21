@@ -85,6 +85,11 @@ class RepairService(
     @Column(nullable = false) var visible: Boolean = true,
     /** Caption of the "What happened?" button on the site that ticks this service; null means no button. */
     @Column var symptom: String? = null,
+    /**
+     * "One of" group: on the site only one visible service of a device type with the same group can be ticked.
+     * Null means the service excludes nothing.
+     */
+    @Column(name = "choice_group") var choiceGroup: String? = null,
 ) {
     @Id @GeneratedValue @UuidGenerator(style = UuidGenerator.Style.VERSION_7) var id: UUID? = null
     @Version var version: Long = 0

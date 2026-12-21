@@ -1280,6 +1280,7 @@ export interface components {
             sort: number;
             visible: boolean;
             symptom?: string | null;
+            choiceGroup?: string | null;
             /** Format: int64 */
             version?: number | null;
         };
@@ -1291,6 +1292,7 @@ export interface components {
             sort: number;
             visible: boolean;
             symptom?: string | null;
+            choiceGroup?: string | null;
             /** Format: int64 */
             version: number;
         };
@@ -2113,6 +2115,7 @@ export interface components {
             /** Format: int32 */
             durationMinutes?: number | null;
             symptom?: string | null;
+            choiceGroup?: string | null;
         };
         CatalogView: {
             brands: components["schemas"]["PublicBrand"][];

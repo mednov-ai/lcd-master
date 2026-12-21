@@ -113,6 +113,8 @@ object Metadata {
         const val SERVICE_NAME_MAX = 120
         /** A symptom is a short button caption ("broken screen"), not a sentence. */
         const val SERVICE_SYMPTOM_MAX = 24
+        /** A "one of" group is a short label the admin sees, like a symptom. */
+        const val SERVICE_CHOICE_GROUP_MAX = 24
         const val DURATION_MAX_HOURS = 720
         const val MINUTES_IN_HOUR = 60
         const val DURATION_MIN_MINUTES = 1L

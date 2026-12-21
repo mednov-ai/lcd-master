@@ -3122,6 +3122,14 @@
                         "maxLength": 24,
                         "minLength": 0
                     },
+                    "choiceGroup": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 24,
+                        "minLength": 0
+                    },
                     "version": {
                         "type": [
                             "integer",
@@ -3154,6 +3162,12 @@
                         "type": "boolean"
                     },
                     "symptom": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "choiceGroup": {
                         "type": [
                             "string",
                             "null"
@@ -6522,6 +6536,12 @@
                         "format": "int32"
                     },
                     "symptom": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "choiceGroup": {
                         "type": [
                             "string",
                             "null"

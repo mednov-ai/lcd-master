@@ -324,6 +324,14 @@
   white-space: nowrap;
 }
 
+/* Why a tick went away: the services of a "one of" group exclude each other. */
+.total__one-of {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .panel__act {
   display: grid;
   grid-template-columns: 1fr 1.4fr;

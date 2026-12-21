@@ -221,6 +221,49 @@ class CatalogServicesTest {
     }
 
     @Nested
+    inner class ChoiceGroups {
+        private fun inGroup(id: UUID, name: String, group: String?) =
+            service(id, name).apply { choiceGroup = group }
+
+        private fun phoneServices(vararg list: RepairService) {
+            every { services.findAllByDeviceTypeOrderBySortAscNameAsc(DeviceType.PHONE) } returns list.toList()
+        }
+
+        private fun editing(service: RepairService) {
+            every { services.findById(service.id!!) } returns Optional.of(service)
+            every { services.findByDeviceTypeAndNameIgnoreCase(DeviceType.PHONE, service.name) } returns service
+            every { services.saveAndFlush(any()) } answers { firstArg() }
+        }
+
+        @Test
+        fun `a blank group is stored as none`() {
+            val glass = inGroup(uid(2), "Glass", "Screen")
+            phoneServices(inGroup(uid(1), "Screen", "Screen"), glass)
+            editing(glass)
+            val saved = admin.updateService(uid(2), ServiceInput("Glass", choiceGroup = "  ", version = 0))
+            assertEquals(null, saved.choiceGroup)
+        }
+
+        @Test
+        fun `another case of an existing group takes the existing spelling`() {
+            val glass = inGroup(uid(2), "Glass", null)
+            phoneServices(inGroup(uid(1), "Screen", "Screen"), glass)
+            editing(glass)
+            val saved = admin.updateService(uid(2), ServiceInput("Glass", choiceGroup = " sCREEN ", version = 0))
+            assertEquals("Screen", saved.choiceGroup)
+        }
+
+        @Test
+        fun `a new service gets its trimmed new group`() {
+            phoneServices(inGroup(uid(1), "Screen", "Screen"))
+            every { services.findByDeviceTypeAndNameIgnoreCase(DeviceType.PHONE, "Back") } returns null
+            every { services.save(any()) } answers { firstArg<RepairService>().apply { id = uid(3) } }
+            val created = admin.createService(ServiceInput("Back", choiceGroup = " Back cover "))
+            assertEquals("Back cover", created.choiceGroup)
+        }
+    }
+
+    @Nested
     inner class Tariffs {
         private val apple = brand(uid(1), "Apple")
         private val m = model(uid(1), apple, "iPhone 13")

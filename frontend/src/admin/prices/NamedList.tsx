@@ -13,6 +13,7 @@ export interface NamedItem {
   sort: number;
   visible: boolean;
   symptom?: string | null;
+  choiceGroup?: string | null;
   version: number;
 }
 
@@ -21,6 +22,7 @@ export interface NamedBody {
   sort: number;
   visible: boolean;
   symptom?: string;
+  choiceGroup?: string;
   version?: number;
 }
 
@@ -30,12 +32,12 @@ export interface NamedApi {
   remove: (id: string) => Promise<unknown>;
 }
 
-/** The symptom goes only to services: brands have none. */
+/** The symptom and the "one of" group go only to services: brands have none. */
 const bodyOf = (values: NamedValues, withSymptom: boolean): NamedBody => ({
   name: values.name,
   sort: sortOf(values),
   visible: values.visible,
-  ...(withSymptom ? { symptom: values.symptom } : {}),
+  ...(withSymptom ? { symptom: values.symptom, choiceGroup: values.choiceGroup } : {}),
 });
 
 const valuesOf = (item: NamedItem): NamedValues => ({
@@ -44,7 +46,17 @@ const valuesOf = (item: NamedItem): NamedValues => ({
   visible: item.visible,
   aliases: '',
   symptom: item.symptom ?? '',
+  choiceGroup: item.choiceGroup ?? '',
 });
+
+/** "One of" groups the services already have, each once, in the order of services. */
+function groupsOf(items: NamedItem[]): string[] {
+  const out: string[] = [];
+  for (const item of items) {
+    if (item.choiceGroup && !out.includes(item.choiceGroup)) out.push(item.choiceGroup);
+  }
+  return out;
+}
 
 interface RowProps {
   item: NamedItem;
@@ -53,17 +65,21 @@ interface RowProps {
   /** What the row shows: a plain name or a link that selects the item. */
   main: ReactNode;
   withSymptom: boolean;
+  /** Existing "one of" groups for the form of a service; undefined for brands. */
+  choiceGroups: string[] | undefined;
   onChanged: () => void;
 }
 
-function NamedRow({ item, nameLabel, calls, main, withSymptom, onChanged }: RowProps) {
+function NamedRow({ item, nameLabel, calls, main, withSymptom, choiceGroups, onChanged }: RowProps) {
   const canEdit = useCanEdit();
   const { showMessage } = useToast();
   const submit = useSubmit();
   const [editing, setEditing] = useState(false);
 
   async function save(values: NamedValues) {
-    const saved = await submit.run(() => calls.update(item.id, { ...bodyOf(values, withSymptom), version: item.version }));
+    const saved = await submit.run(() =>
+      calls.update(item.id, { ...bodyOf(values, withSymptom), version: item.version }),
+    );
     if (saved === undefined) return;
     showMessage(t('admin.prices.saved'));
     setEditing(false);
@@ -85,6 +101,9 @@ function NamedRow({ item, nameLabel, calls, main, withSymptom, onChanged }: RowP
       <span className="adm-list__main">{main}</span>
       <span className="adm-list__side">
         {withSymptom && item.symptom && <span className="adm-chip">{item.symptom}</span>}
+        {withSymptom && item.choiceGroup && (
+          <span className="adm-chip">{t('admin.prices.choiceGroupChip', { group: item.choiceGroup })}</span>
+        )}
         <HiddenChip hidden={!item.visible} />
         {canEdit && !editing && (
           <Button
@@ -102,6 +121,7 @@ function NamedRow({ item, nameLabel, calls, main, withSymptom, onChanged }: RowP
             initial={valuesOf(item)}
             nameLabel={nameLabel}
             withSymptom={withSymptom}
+            choiceGroups={choiceGroups}
             submitLabel={t('admin.prices.save')}
             submit={submit}
             onSave={(values) => void save(values)}
@@ -131,6 +151,7 @@ export function NamedList(props: ListProps) {
   const canEdit = useCanEdit();
   const { showMessage } = useToast();
   const submit = useSubmit();
+  const choiceGroups = withSymptom ? groupsOf(items) : undefined;
   // A new key empties the add form after a save.
   const [formKey, setFormKey] = useState(0);
 
@@ -153,6 +174,7 @@ export function NamedList(props: ListProps) {
             calls={calls}
             main={renderMain ? renderMain(item) : item.name}
             withSymptom={withSymptom}
+            choiceGroups={choiceGroups}
             onChanged={onChanged}
           />
         ))}
@@ -165,6 +187,7 @@ export function NamedList(props: ListProps) {
             initial={EMPTY_NAMED}
             nameLabel={nameLabel}
             withSymptom={withSymptom}
+            choiceGroups={choiceGroups}
             submitLabel={addLabel}
             submit={submit}
             onSave={(values) => void create(values)}
