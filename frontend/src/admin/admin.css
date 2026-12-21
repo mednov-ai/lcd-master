@@ -1175,7 +1175,7 @@ body:has(.adm) {
   content: '\203A';
   font-size: 22px;
   color: var(--muted);
-  transition: rotate 0.2s;
+  transition: rotate var(--t-turn);
 }
 
 .adm-fold[open] > summary::after,

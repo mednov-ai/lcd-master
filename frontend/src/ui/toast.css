@@ -39,7 +39,25 @@
   );
   font-size: 16px;
   line-height: 1.35;
-  animation: toast-in 0.22s ease-out;
+  transition:
+    translate var(--t-pop) var(--ease-out),
+    opacity var(--t-pop) var(--ease-out);
+}
+
+/* Comes up from below; a transition, so the next toast or a close in the middle continues smoothly. */
+@starting-style {
+  .toast {
+    translate: 0 16px;
+    opacity: 0;
+  }
+}
+
+/* Goes the way it came, a little faster; Toast.tsx removes it when the transition ends. */
+.toast[data-leaving] {
+  translate: 0 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--t-sheet-out);
 }
 
 .toast--info {
@@ -68,15 +86,17 @@
   outline-offset: -4px;
 }
 
-@keyframes toast-in {
-  from {
-    transform: translateY(16px);
-    opacity: 0;
-  }
-}
-
+/* "Reduce motion": the toast does not travel, a short fade stays (see contact.css for the window). */
 @media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
+  .toast,
+  .toast[data-leaving] {
+    translate: none;
+    transition-duration: var(--t-quick) !important;
+  }
+
+  @starting-style {
+    .toast {
+      translate: none;
+    }
   }
 }

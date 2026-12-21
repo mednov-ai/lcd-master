@@ -52,16 +52,31 @@
   transform: translateX(-110%);
 }
 
+/*
+ * A press is answered at once: the button gives 3% under the finger and comes back on release. `scale` is a
+ * property of its own, so it does not argue with the sway (`rotate`) or a hover `transform`; a transition,
+ * not keyframes, so a quick second press continues from where the first one is.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: scale var(--t-press) var(--ease-out);
+  }
+
+  .btn:not(:disabled):active {
+    scale: 0.97;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .btn:not(:disabled):hover::after,
   .btn:not(:disabled):active::after {
     transform: translateX(110%);
-    transition: transform 650ms cubic-bezier(0.36, 0.02, 0.28, 1);
+    transition: transform var(--t-glint) var(--ease);
   }
 
   /* After a service is ticked: once, by itself, to point at the next step. */
   .btn--glint::after {
-    animation: btn-glint 650ms 120ms cubic-bezier(0.36, 0.02, 0.28, 1) both;
+    animation: btn-glint var(--t-glint) var(--d-glint) var(--ease) both;
   }
 }
 
@@ -77,8 +92,8 @@
 
   .btn--shimmer.btn--glint:not(:disabled)::after {
     animation:
-      btn-glint var(--t-glint) 120ms var(--ease) both,
-      btn-shimmer var(--shimmer-cycle) 4s var(--ease) infinite;
+      btn-glint var(--t-glint) var(--d-glint) var(--ease) both,
+      btn-shimmer var(--shimmer-cycle) var(--shimmer-rejoin) var(--ease) infinite;
   }
 
   .btn--shimmer[data-rest]:not(:disabled)::after {
@@ -101,8 +116,8 @@
   /* After a ticked service: one sway with the glint, then in step with the shimmer again. */
   .btn--shimmer.btn--glint:not(:disabled, [data-rest]) {
     animation:
-      btn-sway var(--shimmer-cycle) 120ms var(--ease) 1,
-      btn-sway var(--shimmer-cycle) 4s var(--ease) infinite;
+      btn-sway var(--shimmer-cycle) var(--d-glint) var(--ease) 1,
+      btn-sway var(--shimmer-cycle) var(--shimmer-rejoin) var(--ease) infinite;
   }
 
   .btn--shimmer:is(:hover, :focus-visible, :active),

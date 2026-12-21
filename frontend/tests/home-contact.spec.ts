@@ -96,4 +96,51 @@ test.describe('contact the master', () => {
     await sheet(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     await page.screenshot({ path: `test-results/contact-sheet-${page.viewportSize()?.width}.png` });
   });
+
+  test('the dialog goes out smoothly after Esc and the focus returns to the button', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'the closing transition needs @starting-style and allow-discrete');
+    await stubSite(page);
+    await page.goto('./');
+    await pickIphone(page);
+    await openButton(page).click();
+    const dialog = page.locator('dialog.sheet');
+    await expect(dialog).toBeVisible();
+    // The opening has finished: the dialog stands in its place.
+    await expect
+      .poll(() => dialog.evaluate((node) => getComputedStyle(node).translate))
+      .toMatch(/^(none|0px)/);
+    await page.keyboard.press('Escape');
+    // Closed for the browser at once, on screen for the time of the transition.
+    const shownFor = await dialog.evaluate(async (node) => {
+      const start = performance.now();
+      while (getComputedStyle(node).display !== 'none' && performance.now() - start < 1000) {
+        await new Promise((next) => requestAnimationFrame(next));
+      }
+      return performance.now() - start;
+    });
+    expect(shownFor).toBeGreaterThanOrEqual(150);
+    expect(shownFor).toBeLessThan(600);
+    await expect(openButton(page)).toBeFocused();
+  });
+
+  test('with reduced motion the dialog only fades, for no longer than 150 ms', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await stubSite(page);
+    await page.goto('./');
+    await pickIphone(page);
+    await openButton(page).click();
+    const dialog = page.locator('dialog.sheet');
+    await expect(dialog).toBeVisible();
+    const style = await dialog.evaluate((node) => {
+      const css = getComputedStyle(node);
+      const seconds = css.transitionDuration.split(',').map((part) => parseFloat(part));
+      return { translate: css.translate, longest: Math.max(...seconds) };
+    });
+    expect(style.translate).toBe('none');
+    expect(style.longest).toBeGreaterThan(0);
+    expect(style.longest).toBeLessThanOrEqual(0.15);
+  });
 });

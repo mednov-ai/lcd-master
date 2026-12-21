@@ -348,11 +348,11 @@
 /* Motion in answer to a choice: the panel opens, its rows come up one after another (AGENTS.md "Motion"). */
 @media (prefers-reduced-motion: no-preference) {
   .prices__body {
-    transition: grid-template-rows 0.45s var(--ease-out);
+    transition: grid-template-rows var(--t-open) var(--ease-out);
   }
 
   .panel__head {
-    animation: rise 0.28s ease-out both;
+    animation: rise var(--t-row) var(--ease-out) both;
   }
 
   .panel__model::after {
@@ -365,19 +365,19 @@
     background: var(--red);
     clip-path: polygon(2px 0, 100% 0, calc(100% - 2px) 100%, 0 100%);
     transform-origin: left;
-    animation: bar 0.4s 0.12s var(--ease-out) both;
+    animation: bar var(--t-bar) var(--d-glint) var(--ease-out) both;
   }
 
   .svc {
-    animation: rise 0.3s calc(0.06s + var(--i, 0) * 0.045s) ease-out both;
+    animation: rise var(--t-mid) calc(var(--d-rows) + var(--i, 0) * var(--step-row)) var(--ease-out) both;
   }
 
   .svc.is-on .svc__chk {
-    animation: tick 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+    animation: tick var(--t-pop) var(--ease-tick);
   }
 
   .total {
-    animation: rise 0.22s ease-out;
+    animation: rise var(--t-pop) var(--ease-out);
   }
 
   .symptoms__list button {
@@ -440,9 +440,10 @@
   }
 }
 
+/* From 0.6, not from nothing: nothing in the real world appears out of a point. */
 @keyframes tick {
   from {
-    transform: scale(0.2);
+    transform: scale(0.6);
   }
 }
 

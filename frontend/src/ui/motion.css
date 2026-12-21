@@ -4,12 +4,46 @@
  */
 :root {
   /* Curve of the logo reflection. */
+  /*
+   * Curves. --ease (slow start) is for what travels across the screen: the reflection, the sway, the slanted
+   * curtain, the tab bar. --ease-out (fast start) is for what appears or answers a press.
+   */
   --ease: cubic-bezier(0.36, 0.02, 0.28, 1);
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --t-press: 90ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* The tick of a service lands with a small overshoot. */
+  --ease-tick: cubic-bezier(0.3, 1.3, 0.5, 1);
+
+  /*
+   * Durations, short to long. Other styles only name these (motionTokens.test.ts): a new animation takes
+   * the nearest step or adds a named one here.
+   */
+  --t-press: 120ms; /* a button gives under the finger */
+  --t-hover: 120ms; /* background under the pointer */
+  --t-quick: 150ms; /* colour changes; the fade left under "reduce motion" */
+  --t-hint: 160ms; /* a row of search suggestions */
   --t-fast: 180ms;
+  --t-turn: 200ms; /* a chevron turns, a picked model presses in */
+  --t-pop: 220ms; /* the tick, the total, a toast coming in */
+  --t-list: 240ms; /* the list of suggestions opens */
+  --t-fade: 250ms;
+  --t-row: 280ms; /* the head of the price panel comes up */
   --t-mid: 300ms;
+  --t-slide: 350ms; /* the reminder slides in from below */
+  --t-bar: 400ms; /* the bar under the model name grows */
+  --t-open: 450ms; /* the price block opens */
+  --t-reveal: 600ms; /* the slanted curtain of a block */
   --t-glint: 650ms;
+  /* A window or a toast: coming in follows the visitor, going out is the system answering, so it is faster. */
+  --t-sheet-in: 300ms;
+  --t-sheet-out: 200ms;
+
+  /* Waits and steps of rows that come one after another. */
+  --d-glint: 120ms;
+  --d-rows: 60ms;
+  --step-row: 45ms;
+  --step-hint: 25ms;
+  /* After the one-off glint the shimmer falls back in step. */
+  --shimmer-rejoin: 4s;
   /* The main button sways and shimmers by itself: one 0.65 s pass, then about 4.8 s of rest. */
   --shimmer-cycle: 5.5s;
   --shimmer-start: 1.2s;

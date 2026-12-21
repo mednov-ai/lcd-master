@@ -279,4 +279,67 @@ test.describe('motion', () => {
     expect(await track.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
     await expect(page.locator('.rv--copy')).toHaveCount(0);
   });
+
+  test('a filled button gives under the press and comes back, its neighbours stay put', async ({
+    page,
+    viewport,
+  }) => {
+    const desktop = (viewport?.width ?? 0) >= 800;
+    await open(page);
+    const book = await mainBook(page, desktop);
+    const call = page.locator(desktop ? '.panel__act a[href^="tel:"]' : '.dock a[href^="tel:"]');
+    const scale = () => book.evaluate((node) => getComputedStyle(node).scale);
+    // Place in the page, not on screen: the page may still be settling after the scroll to the panel.
+    const spot = () =>
+      call.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        return [box.left + window.scrollX, box.top + window.scrollY, box.width, box.height].map(Math.round);
+      });
+    // The panel has finished opening: its rows no longer come up.
+    await expect
+      .poll(async () => {
+        const first = await spot();
+        await page.waitForTimeout(150);
+        return String(first) === String(await spot());
+      })
+      .toBe(true);
+    const before = await spot();
+    const box = await book.boundingBox();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.down();
+    await expect.poll(scale).toBe('0.97');
+    expect(await spot()).toEqual(before);
+    // Away from the button before the release: the press is felt, the link is not followed.
+    await page.mouse.move(2, 2);
+    await page.mouse.up();
+    await expect.poll(scale).toBe('none');
+  });
+
+  test('with reduced motion a pressed button does not change its size', async ({ page, viewport }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const desktop = (viewport?.width ?? 0) >= 800;
+    await open(page);
+    const book = await mainBook(page, desktop);
+    const box = await book.boundingBox();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(200);
+    expect(await book.evaluate((node) => getComputedStyle(node).scale)).toBe('none');
+    await page.mouse.move(2, 2);
+    await page.mouse.up();
+  });
+
+  test('search suggestions appear on the curve with a fast start', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('./');
+    await page.getByRole('combobox').first().fill('iph');
+    const list = page.locator('.search__list');
+    await expect(list).toBeVisible();
+    const curves = await list.evaluate((node) => [
+      getComputedStyle(node).animationTimingFunction,
+      getComputedStyle(node.querySelector('li')!).animationTimingFunction,
+    ]);
+    // --ease-out of motion.css.
+    expect(curves).toEqual(['cubic-bezier(0.23, 1, 0.32, 1)', 'cubic-bezier(0.23, 1, 0.32, 1)']);
+  });
 });
