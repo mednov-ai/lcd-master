@@ -50,6 +50,8 @@ data class PublicPrice(
     val durationMinutes: Int?,
     /** Caption of the "What happened?" button that ticks this service; null means no button. */
     val symptom: String?,
+    /** "One of" group: services of the model with the same group exclude each other; null means none. */
+    val choiceGroup: String?,
 )
 
 // --- Admin ---
@@ -97,6 +99,7 @@ data class ServiceView(
     val sort: Int,
     val visible: Boolean,
     val symptom: String?,
+    val choiceGroup: String?,
     val version: Long,
 )
 
@@ -109,6 +112,9 @@ data class ServiceInput(
     /** Blank means no button. */
     @field:Size(max = Metadata.Limits.SERVICE_SYMPTOM_MAX, message = CommonMetadata.Validation.TOO_LONG)
     val symptom: String? = null,
+    /** Blank means the service excludes nothing. */
+    @field:Size(max = Metadata.Limits.SERVICE_CHOICE_GROUP_MAX, message = CommonMetadata.Validation.TOO_LONG)
+    val choiceGroup: String? = null,
     val version: Long? = null,
 )
 

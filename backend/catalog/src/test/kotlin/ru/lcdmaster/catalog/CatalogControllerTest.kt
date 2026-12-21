@@ -35,7 +35,7 @@ class CatalogControllerTest(@Autowired val mvc: MockMvc) {
     fun `prices return null for price on request`() {
         every { catalog.prices("apple-iphone-13") } returns ModelPricesView(
             "apple-iphone-13", "iPhone 13", "Apple", DeviceType.PHONE,
-            listOf(PublicPrice(uid(1), "Screen", null, false, 30, "Broken screen")),
+            listOf(PublicPrice(uid(1), "Screen", null, false, 30, "Broken screen", "Screen")),
         )
         mvc.get("/api/v1/models/apple-iphone-13/prices").andExpect {
             status { isOk() }
@@ -44,6 +44,7 @@ class CatalogControllerTest(@Autowired val mvc: MockMvc) {
             jsonPath("$.services[0].name") { value("Screen") }
             jsonPath("$.services[0].durationMinutes") { value(30) }
             jsonPath("$.services[0].symptom") { value("Broken screen") }
+            jsonPath("$.services[0].choiceGroup") { value("Screen") }
         }
     }
 

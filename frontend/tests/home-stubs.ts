@@ -63,6 +63,7 @@ const service = (
   durationMinutes: number | null = null,
   fromPrice = false,
   symptom: string | null = null,
+  choiceGroup: string | null = null,
 ) => ({
   serviceId,
   name,
@@ -70,7 +71,11 @@ const service = (
   fromPrice,
   durationMinutes,
   symptom,
+  choiceGroup,
 });
+
+/** The "one of" group of the two screen repairs of iPhone 11: the visitor needs one of them. */
+export const SCREEN_GROUP = 'Screen';
 
 /** Symptoms of the "What happened?" buttons, as the admin sets them on services. */
 export const SYMPTOM = { screen: 'Broken screen', port: 'Not charging', water: 'Got wet' };
@@ -78,8 +83,8 @@ export const SYMPTOM = { screen: 'Broken screen', port: 'Not charging', water: '
 /** iPhone 11 as in the old site price list: 12 services with a price and 8 "on request". */
 function manyServices() {
   const list = [
-    service('screen', 'Screen', 3890, 60, true, SYMPTOM.screen),
-    service('glass', 'Glass', 3390, null, true),
+    service('screen', 'Screen', 3890, 60, true, SYMPTOM.screen, SCREEN_GROUP),
+    service('glass', 'Glass', 3390, null, true, null, SCREEN_GROUP),
     service('battery', 'Battery', 3290),
     service('port', 'Port', 2490, null, false, SYMPTOM.port),
   ];

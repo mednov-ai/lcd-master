@@ -4,10 +4,13 @@ import { useQuery, type Query } from '../api/hooks';
 import type { SearchModel } from '../search/search';
 import type { Choice } from './BookingSection';
 import { ANCHORS } from './contacts';
-import type { ModelPrices } from './prices';
+import { tick, type ModelPrices, type PublicPrice } from './prices';
 
-/** Ticked services belong to one model: another model starts with none. [nudge] grows on each new tick. */
-export function usePicked(slug: string | undefined) {
+/**
+ * Ticked services belong to one model: another model starts with none. [nudge] grows on each new tick.
+ * [services] are the services of this model: the ones of one "one of" group exclude each other.
+ */
+export function usePicked(slug: string | undefined, services: PublicPrice[]) {
   const [picked, setPicked] = useState<{ slug?: string; ids: string[] }>({ ids: [] });
   const [nudge, setNudge] = useState(0);
   const ids = picked.slug === slug ? picked.ids : [];
@@ -16,8 +19,7 @@ export function usePicked(slug: string | undefined) {
     const on = ids.includes(id);
     setPicked((current) => {
       const before = current.slug === slug ? current.ids : [];
-      const after = before.includes(id) ? before.filter((x) => x !== id) : [...before, id];
-      return { slug, ids: after };
+      return { slug, ids: tick(before, id, services) };
     });
     if (!on) setNudge((n) => n + 1);
   };

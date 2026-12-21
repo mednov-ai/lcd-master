@@ -273,3 +273,46 @@ test('a seller sees the prices but cannot change them; the table fits a phone', 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('a "one of" group is saved for two services and offered to the next one', async ({ page, baseURL }) => {
+  const boss = await employee(baseURL!, ['ADMIN']);
+  const api = await adminApi(baseURL!, boss);
+  const first = unique('Svc');
+  const second = unique('Svc');
+  // Groups are at most 24 characters: "Grp-" and the unique tail fit.
+  const group = unique('Grp').slice(0, 24);
+  const chip = p.choiceGroupChip.replace('{group}', group);
+  try {
+    await openAs(page, boss, 'admin/prices/services');
+    const adder = page.locator('details', { hasText: p.addService });
+    await adder.locator('summary').click();
+    await adder.getByLabel(p.name).fill(first);
+    await adder.getByLabel(p.choiceGroup).fill(group);
+    await adder.getByRole('button', { name: p.addService }).click();
+    await expect(page.locator('.adm-list__row', { hasText: first }).getByText(chip)).toBeVisible();
+
+    // The group that exists is a suggestion; another case of it takes the existing spelling.
+    await expect(adder.locator('datalist option[value="' + group + '"]')).toHaveCount(1);
+    await adder.getByLabel(p.name).fill(second);
+    await adder.getByLabel(p.choiceGroup).fill(group.toUpperCase());
+    await adder.getByRole('button', { name: p.addService }).click();
+    await expect(page.locator('.adm-list__row', { hasText: second }).getByText(chip)).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator('.adm-list__row', { hasText: first }).getByText(chip)).toBeVisible();
+    await expect(page.locator('.adm-list__row', { hasText: second }).getByText(chip)).toBeVisible();
+
+    const row = page.locator('.adm-list__row', { hasText: first });
+    await row.getByRole('button', { name: `${p.edit}: ${first}` }).click();
+    await row.getByLabel(p.choiceGroup).fill('');
+    await row.getByRole('button', { name: p.save }).click();
+    await expect(page.getByRole('status').filter({ hasText: p.saved })).toBeVisible();
+    await expect(page.locator('.adm-list__row', { hasText: first }).getByText(chip)).toHaveCount(0);
+  } finally {
+    const services = await call<Named[]>(api, 'GET', 'api/v1/admin/services');
+    for (const s of services.filter((x) => x.name === first || x.name === second)) {
+      await call(api, 'DELETE', `api/v1/admin/services/${s.id}`);
+    }
+    await api.dispose();
+  }
+});
