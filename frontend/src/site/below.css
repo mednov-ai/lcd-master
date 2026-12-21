@@ -439,6 +439,7 @@
 
 /* The burgundy ending: one segment of the emblem ring as the only decoration, and the request form. */
 .end {
+  --focus: var(--on-accent);
   position: relative;
   overflow: hidden;
   margin-top: 112px;
@@ -516,6 +517,8 @@
 
 .book {
   --cut: 24px;
+  /* A white card on the burgundy block: the frame is dark again. */
+  --focus: var(--focus-base);
   background: var(--w);
   color: var(--ink);
   padding: 36px;

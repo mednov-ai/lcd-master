@@ -52,6 +52,24 @@ describe('brand tokens', () => {
     expect(contrast(token('steel-ring'), token('steel')), 'focus ring on steel').toBeGreaterThanOrEqual(3);
   });
 
+  it('keep the focus frame and the borders of controls visible: 3:1 or more (WCAG 1.4.11)', () => {
+    // --focus-base is --accent-main, the frame on light grounds; --on-accent is the frame on fills.
+    expect(base).toMatch(/--focus-base:\s*var\(--accent-main\)/);
+    expect(base).toMatch(/--focus:\s*var\(--focus-base\)/);
+    for (const ground of ['#ffffff', token('soft'), token('page'), token('line')]) {
+      expect(contrast(token('red'), ground), `focus on ${ground}`).toBeGreaterThanOrEqual(3);
+    }
+    for (const fill of ['red', 'red-l', 'red-d', 'steel', 'steel-l', 'steel-d']) {
+      // --on-accent is white.
+      expect(contrast('#ffffff', token(fill)), `light focus on ${fill}`).toBeGreaterThanOrEqual(3);
+    }
+    for (const ground of ['#ffffff', token('soft'), token('page')]) {
+      expect(contrast(token('control-line'), ground), `control line on ${ground}`).toBeGreaterThanOrEqual(3);
+    }
+    // The search field is white: its frame is the dark steel.
+    expect(contrast(token('steel'), '#ffffff'), 'search frame').toBeGreaterThanOrEqual(3);
+  });
+
   it('keep the text on the first screen photo readable through the steel shade', () => {
     const top = readFileSync(join(ROOT, 'src/site/top.css'), 'utf8');
     const shade = /--shade:\s*(\d+),\s*(\d+),\s*(\d+)/.exec(top)!.slice(1).map(Number);
@@ -135,6 +153,15 @@ describe('dark admin tokens (specs/admin-theme)', () => {
 
   it('keep the focus frame and the filled buttons visible on the dark ground', () => {
     expect(contrast(token('steel-ring'), value('surface')), 'focus ring').toBeGreaterThanOrEqual(3);
+    for (const ground of ['bg', 'surface', 'soft', 'line']) {
+      expect(contrast(value('focus-base'), value(ground)), `focus on ${ground}`).toBeGreaterThanOrEqual(3);
+    }
+    for (const ground of ['bg', 'surface', 'soft']) {
+      expect(
+        contrast(value('control-line'), value(ground)),
+        `control line on ${ground}`,
+      ).toBeGreaterThanOrEqual(3);
+    }
     expect(contrast(value('red'), value('bg')), 'burgundy button on the page').toBeGreaterThanOrEqual(1.5);
   });
 

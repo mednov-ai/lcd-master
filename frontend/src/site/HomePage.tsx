@@ -13,7 +13,7 @@ import { PricePanel } from './PricePanel';
 import { PricesBlock } from './PricesBlock';
 import { Reviews, type ReviewsData } from './Reviews';
 import type { PublicPrice } from './prices';
-import { useChoice, useEscapeCancel, useModelPrices, usePicked } from './selection';
+import { useChoice, useEscapeCancel, useModelPrices, usePicked, useTitleFocus } from './selection';
 import { SiteHeader } from './SiteHeader';
 import { Dock, SiteFooter } from './SiteFooter';
 import './home.css';
@@ -43,13 +43,23 @@ function scrollToNextFrame(el: HTMLElement | null) {
 /** Until the prices of the model come there is nothing to tick. */
 const NO_SERVICES: PublicPrice[] = [];
 
+/** The search on the first screen: its place, its field and the way back to it. */
+function useSearchSpot() {
+  const input = useRef<HTMLInputElement>(null);
+  const find = useRef<HTMLDivElement>(null);
+  const toSearch = useCallback(() => {
+    find.current?.scrollIntoView({ behavior: smooth(), block: 'center' });
+    input.current?.focus({ preventScroll: true });
+  }, []);
+  return { input, find, toSearch };
+}
+
 export function HomePage() {
   const catalog = useQuery(loadCatalog);
   const reviews = useQuery(loadReviews);
   const config = useQuery(loadConfig);
   const [params, setParams] = useSearchParams();
-  const searchInput = useRef<HTMLInputElement>(null);
-  const find = useRef<HTMLDivElement>(null);
+  const { input: searchInput, find, toSearch } = useSearchSpot();
   const block = useRef<HTMLElement>(null);
 
   const slug = params.get(MODEL_PARAM) ?? undefined;
@@ -58,7 +68,9 @@ export function HomePage() {
   const picked = usePicked(selected?.slug, prices.data?.services ?? NO_SERVICES);
   const choice = useChoice(selected, prices.data, picked.ids);
 
-  const pick = (model: SearchModel) => {
+  const titleFocus = useTitleFocus();
+  const pick = (model: SearchModel, inSearch = false) => {
+    if (inSearch) titleFocus.ask(model.slug);
     setParams({ [MODEL_PARAM]: model.slug });
     scrollToNextFrame(block.current);
   };
@@ -67,10 +79,6 @@ export function HomePage() {
     setParams({});
     clearPicked();
   }, [setParams, clearPicked]);
-  const toSearch = useCallback(() => {
-    find.current?.scrollIntoView({ behavior: smooth(), block: 'center' });
-    searchInput.current?.focus({ preventScroll: true });
-  }, []);
   const otherModel = useCallback(() => {
     reset();
     toSearch();
@@ -80,13 +88,14 @@ export function HomePage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader onSkip={toSearch} />
       <main className="home">
         <HomeTop
           catalog={catalog.data}
           reviews={reviews.data}
           selected={selected}
-          onPick={pick}
+          onPick={(model) => pick(model)}
+          onSearchPick={(model) => pick(model, true)}
           onReset={reset}
           inputRef={searchInput}
           findRef={find}
@@ -99,6 +108,7 @@ export function HomePage() {
             onToggle={picked.toggle}
             onOtherModel={otherModel}
             nudge={picked.nudge}
+            titleFocus={titleFocus}
           />
         </PricesBlock>
         <div className="wrap">

@@ -42,6 +42,8 @@ interface HomeTopProps {
   reviews: ReviewsData | null | undefined;
   selected: SearchModel | undefined;
   onPick: (model: SearchModel) => void;
+  /** A pick in the search field: the same pick, and the keyboard focus follows to the prices. */
+  onSearchPick: (model: SearchModel) => void;
   onReset: () => void;
   inputRef: RefObject<HTMLInputElement | null>;
   /** The search block: the price reminder watches it. */
@@ -52,7 +54,8 @@ interface HomeTopProps {
 const EMPTY_CATALOG: SearchCatalog = { models: [], brands: [] };
 
 /** First screen: the workshop photo under a steel shade, the question, the search and "most repaired". */
-export function HomeTop({ catalog, reviews, selected, onPick, onReset, inputRef, findRef }: HomeTopProps) {
+export function HomeTop(props: HomeTopProps) {
+  const { catalog, reviews, selected, onPick, onSearchPick, onReset, inputRef, findRef } = props;
   const models = catalog?.models ?? [];
   const brands = catalog?.brands ?? [];
   // The models of a brand open here, after the block that stands on the bottom edge of the screen.
@@ -77,7 +80,7 @@ export function HomeTop({ catalog, reviews, selected, onPick, onReset, inputRef,
             <SearchBox
               catalog={catalog ?? EMPTY_CATALOG}
               selectedName={selected?.name}
-              onPick={onPick}
+              onPick={onSearchPick}
               onReset={onReset}
               inputRef={inputRef}
             />

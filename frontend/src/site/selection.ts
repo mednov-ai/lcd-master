@@ -28,6 +28,23 @@ export function usePicked(slug: string | undefined, services: PublicPrice[]) {
   return { ids, toggle, clear, nudge };
 }
 
+export interface TitleFocus {
+  /** Slug of the model whose heading waits for the focus. */
+  slug: string | undefined;
+  ask: (slug: string) => void;
+  done: () => void;
+}
+
+/**
+ * A pick in the search field moves the keyboard focus to the model heading: the field goes out of view,
+ * and the next Tab must go into the prices. A button of a model stays on the page and keeps the focus.
+ */
+export function useTitleFocus(): TitleFocus {
+  const [slug, setSlug] = useState<string>();
+  const done = useCallback(() => setSlug(undefined), []);
+  return { slug, ask: setSlug, done };
+}
+
 /** Prices of the chosen model; null while no model is chosen. */
 export function useModelPrices(selected: SearchModel | undefined): Query<ModelPrices | null> {
   const slug = selected?.slug;

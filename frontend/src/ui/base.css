@@ -28,6 +28,14 @@
   --select: var(--red);
   --ring: var(--steel-ring);
   /*
+   * Keyboard focus frame (specs/brand-style): --focus-base is its colour on a light ground. A dark block
+   * or a filled control sets --focus to the light --on-accent, a light island inside it back to the base.
+   */
+  --focus-base: var(--accent-main);
+  --focus: var(--focus-base);
+  /* Border of a field and of an empty tick: 3:1 or more against --surface and --soft, unlike --line. */
+  --control-line: #7f8a9a;
+  /*
    * Surface roles (add-admin-dark-theme): equal to the light values above, so the site never changes;
    * the admin redefines them in src/admin/theme/dark.css.
    */
@@ -107,7 +115,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-main);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -133,6 +141,16 @@ button {
     0 100%,
     0 var(--cut)
   );
+}
+
+/* clip-path cuts everything outside the box, an outer focus frame too: the frame goes inside. */
+.cut:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The inner frame lies on the control itself: light on a filled one. */
+.cut.is-on {
+  --focus: var(--on-accent);
 }
 
 .disp {
