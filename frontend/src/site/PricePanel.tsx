@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Query } from '../api/hooks';
 import { t } from '../i18n';
 import { Button } from '../ui/Button';
@@ -8,6 +8,7 @@ import { PanelList } from './PanelList';
 import { splitRows, type ModelPrices } from './prices';
 import { RepairPhoto } from './RepairPhoto';
 import { RepairPoint } from './RepairPoint';
+import type { TitleFocus } from './selection';
 import { Symptoms } from './Symptoms';
 
 interface PricePanelProps {
@@ -18,20 +19,34 @@ interface PricePanelProps {
   onOtherModel: () => void;
   /** Grows each time a service is ticked: the "Book" buttons glint once (the next step is there). */
   nudge: number;
+  /** The model picked in the search: its heading takes the keyboard focus once, when the prices come. */
+  titleFocus: TitleFocus;
 }
 
 interface HeadProps {
   data: ModelPrices;
   onOtherModel: () => void;
+  titleFocus: TitleFocus;
 }
 
 /** The model and the way back to the search. */
-function PanelHead({ data, onOtherModel }: HeadProps) {
+function PanelHead({ data, onOtherModel, titleFocus }: HeadProps) {
+  const title = useRef<HTMLHeadingElement>(null);
+  const wanted = titleFocus.slug === data.slug;
+  const done = titleFocus.done;
+  useEffect(() => {
+    if (!wanted) return;
+    // The page already scrolls to the prices: the focus must not scroll it once more.
+    title.current?.focus({ preventScroll: true });
+    done();
+  }, [wanted, done]);
   return (
     <div className="panel__top">
       <div className="panel__head" key={data.slug}>
         <span className="panel__eyebrow">{t('site.panel.pricesLabel')}</span>
-        <h2 className="panel__model">{data.name}</h2>
+        <h2 className="panel__model" tabIndex={-1} ref={title}>
+          {data.name}
+        </h2>
         <small>{data.brand}</small>
       </div>
       <button type="button" className="panel__change" onClick={onOtherModel}>
@@ -61,7 +76,8 @@ function useMore(slug: string | undefined) {
 }
 
 /** Prices of the chosen model; the logo animation only while really waiting. */
-export function PricePanel({ slug, prices, picked, onToggle, onOtherModel, nudge }: PricePanelProps) {
+export function PricePanel(props: PricePanelProps) {
+  const { slug, prices, picked, onToggle, onOtherModel, nudge, titleFocus } = props;
   const more = useMore(slug);
   const current = prices.data && prices.data.slug === slug ? prices.data : undefined;
   if (!slug) return null;
@@ -77,7 +93,7 @@ export function PricePanel({ slug, prices, picked, onToggle, onOtherModel, nudge
     // the model, "What happened?", the prices, asking the master, the notes, the photo.
     return (
       <div className="panel cut" aria-live="polite">
-        <PanelHead data={current} onOtherModel={onOtherModel} />
+        <PanelHead data={current} onOtherModel={onOtherModel} titleFocus={titleFocus} />
         <Symptoms services={current.services} picked={picked} onPick={pickSymptom} />
         <PanelList
           data={current}

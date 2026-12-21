@@ -31,6 +31,7 @@ body:has(main.home) {
 }
 
 .link--light {
+  --focus: var(--on-accent);
   color: #fff;
 }
 
@@ -43,6 +44,8 @@ body:has(main.home) {
 /* The photo is bright: the steel shade from the left and the bottom keeps the white text at 4.5:1 or more. */
 .top {
   --shade: 20, 28, 40;
+  /* Dark ground: a light focus frame. */
+  --focus: var(--on-accent);
   position: relative;
   display: flex;
   color: #fff;
@@ -186,6 +189,7 @@ body:has(main.home) {
 }
 
 .top .pill.is-on {
+  --focus: var(--focus-base);
   background: var(--w);
   color: var(--ink);
 }
@@ -270,6 +274,7 @@ body:has(main.home) {
 
 /* Floating reminder: hidden, it is transparent and takes no presses (inert in the markup). */
 .nudge {
+  --focus: var(--on-accent);
   position: fixed;
   left: 50%;
   bottom: 24px;

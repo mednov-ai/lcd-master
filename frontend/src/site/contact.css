@@ -2,6 +2,7 @@
 
 .ask-master {
   --cut: 14px;
+  --focus: var(--on-accent);
   display: grid;
   gap: 8px;
   padding: 18px 18px 20px;
@@ -22,6 +23,7 @@
 }
 
 .ask-master .ask-master__open {
+  --focus: var(--focus-base);
   justify-self: start;
   margin-top: 4px;
   background: #fff;
@@ -33,6 +35,8 @@
 }
 
 .sheet {
+  /* The window opens from the steel block but is light itself. */
+  --focus: var(--focus-base);
   width: min(520px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
   margin: auto;
@@ -117,6 +121,7 @@
 }
 
 .sheet__row:first-child {
+  --focus: var(--on-accent);
   background: var(--accent-2);
   color: #fff;
 }
@@ -127,11 +132,6 @@
 
 .sheet__row:first-child:hover {
   background: var(--accent-2-l);
-}
-
-.sheet__row:focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 2px;
 }
 
 .sheet__icon {
