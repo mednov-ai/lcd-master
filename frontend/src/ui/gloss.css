@@ -11,6 +11,6 @@
   a:hover > .gloss--hover .gloss__reflection,
   a:active > .gloss--hover .gloss__reflection {
     transform: translateX(var(--travel));
-    transition: transform 650ms cubic-bezier(0.36, 0.02, 0.28, 1);
+    transition: transform var(--t-glint) var(--ease);
   }
 }

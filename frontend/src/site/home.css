@@ -312,7 +312,7 @@
   font-weight: 600;
   font-size: 15px;
   white-space: nowrap;
-  transition: background 0.12s;
+  transition: background var(--t-hover);
 }
 
 .pill:hover {
@@ -337,7 +337,7 @@
   text-align: left;
   font-size: 15px;
   border: 1px solid var(--line);
-  transition: border-color 0.12s;
+  transition: border-color var(--t-hover);
 }
 
 .models button:hover {
@@ -455,7 +455,7 @@
 
   .pill.is-on,
   .models button.is-on {
-    animation: press 0.2s ease-out;
+    animation: press var(--t-turn) var(--ease-out);
   }
 
   .pill:active,
@@ -490,11 +490,11 @@
   /* Suggestions open from the field, their rows come up one after another. */
   .search__list {
     transform-origin: top;
-    animation: drop-in 240ms var(--ease) both;
+    animation: drop-in var(--t-list) var(--ease-out) both;
   }
 
   .search__list li {
-    animation: rise-in 160ms calc(var(--n, 0) * 25ms) var(--ease) both;
+    animation: rise-in var(--t-hint) calc(var(--n, 0) * var(--step-hint)) var(--ease-out) both;
     transition: background-color var(--t-fast) var(--ease);
   }
 

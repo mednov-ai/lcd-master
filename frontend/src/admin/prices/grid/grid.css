@@ -79,7 +79,7 @@
   pointer-events: none;
   background: linear-gradient(to right, transparent, color-mix(in srgb, var(--ink) 14%, transparent));
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--t-quick);
 }
 
 .adm-grid__frame.has-more::after {

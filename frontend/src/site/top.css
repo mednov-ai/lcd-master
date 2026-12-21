@@ -353,8 +353,8 @@ body:has(main.home) {
 @media (prefers-reduced-motion: no-preference) {
   .nudge {
     transition:
-      transform 0.35s var(--ease-out),
-      opacity 0.25s var(--ease);
+      transform var(--t-slide) var(--ease-out),
+      opacity var(--t-fade) var(--ease-out);
   }
 }
 
