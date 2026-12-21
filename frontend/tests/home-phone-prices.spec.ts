@@ -15,9 +15,10 @@ async function box(target: Locator) {
 async function expectAboveDock(page: Page, target: Locator) {
   await expect
     .poll(async () => {
-      const el = await box(target);
-      const bar = await box(dock(page));
-      return el.y >= 0 && el.y + el.height <= bar.y;
+      // Not drawn yet (the page is still loading) is "not yet", not an error.
+      const el = await target.boundingBox();
+      const bar = await dock(page).boundingBox();
+      return el !== null && bar !== null && el.y >= 0 && el.y + el.height <= bar.y;
     })
     .toBe(true);
 }
