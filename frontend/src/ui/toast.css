@@ -1,9 +1,14 @@
-/* Error toast: bottom of the screen, above the mobile dock, hides itself. */
+/*
+ * Error toast: bottom of the screen, hides itself. It stands above what is pinned there: the "Call / Book"
+ * bar of the site (--dock-h) or the bottom bar of the admin with its raised centre button (--bar-h, --bar-lift).
+ */
 .toast-zone {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(var(--dock-h, 0px) + 16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(
+    max(var(--dock-h, 0px), var(--bar-h, 0px) + var(--bar-lift, 0px), env(safe-area-inset-bottom, 0px)) + 16px
+  );
   display: flex;
   justify-content: center;
   padding: 0 16px;

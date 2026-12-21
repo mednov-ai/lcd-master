@@ -39,6 +39,7 @@ export function RequestContact({ request, onChanged, onContacted, withPicker = t
       <ContactButtons
         phone={request.phone}
         preferred={request.contactChannel}
+        lead={request.status === 'NEW'}
         message={message}
         send={send}
         onSent={(saved) => onContacted?.(saved as RequestView)}

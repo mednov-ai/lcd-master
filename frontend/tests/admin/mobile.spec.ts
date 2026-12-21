@@ -266,3 +266,15 @@ test('requests on a phone: the plus by the title, a card with the main step and 
   await page.getByRole('link', { name: a.requests.add }).click();
   await expect(page.getByRole('heading', { name: a.requests.newTitle })).toBeVisible();
 });
+
+test('an error toast stands above the bottom bar and its raised centre button', async ({ page, baseURL }) => {
+  const seller = await employee(baseURL!, ['SELLER']);
+  await page.route(/\/api\/v1\/admin\/requests\?/, (route) => route.abort());
+  await openAs(page, seller, 'admin/requests');
+  const toast = page.locator('.toast');
+  await expect(toast).toBeVisible();
+  const box = await toast.boundingBox();
+  const panel = await bar(page).boundingBox();
+  const centre = await bar(page).locator('.adm-bar__center .adm-bar__icon').boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(Math.min(panel!.y, centre!.y));
+});

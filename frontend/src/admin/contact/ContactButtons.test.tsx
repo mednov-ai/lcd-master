@@ -4,6 +4,24 @@ import { t } from '../../i18n';
 import { ToastProvider } from '../../ui/Toast';
 import { ContactButtons } from './ContactButtons';
 
+/** The buttons alone, to see which one is filled. */
+function showFilled(preferred: 'PHONE' | 'WHATSAPP' | 'TELEGRAM' | null, lead: boolean) {
+  render(
+    <ToastProvider>
+      <ContactButtons
+        phone="+79636564312"
+        preferred={preferred}
+        lead={lead}
+        message={() => 'Hello'}
+        send={() => Promise.resolve({})}
+        onSent={() => {}}
+      />
+    </ToastProvider>,
+  );
+  const all = [...screen.getAllByRole('link'), ...screen.getAllByRole('button')];
+  return all.filter((el) => !el.className.includes('btn--ghost')).map((el) => el.textContent);
+}
+
 function show(send = vi.fn((): Promise<unknown> => Promise.resolve({})), onSent = vi.fn()) {
   render(
     <ToastProvider>
@@ -42,6 +60,20 @@ describe('ContactButtons', () => {
     show();
     expect(screen.getByRole('button', { name: channel('TELEGRAM') }).className).not.toContain('btn--ghost');
     expect(screen.getByRole('button', { name: channel('WHATSAPP') }).className).toContain('btn--ghost');
+  });
+
+  it('a new request without a preferred way has the call filled, and only it', () => {
+    expect(showFilled(null, true)).toEqual([t('admin.contact.call')]);
+  });
+
+  it('a new request with a preferred way has that way filled, and only it', () => {
+    expect(showFilled('WHATSAPP', true)).toEqual([channel('WHATSAPP')]);
+  });
+
+  it('a taken request is as before: the preferred way or nothing', () => {
+    expect(showFilled(null, false)).toEqual([]);
+    cleanup();
+    expect(showFilled('TELEGRAM', false)).toEqual([channel('TELEGRAM')]);
   });
 
   it('a messenger reports the contact before the window, then copies the text in the tap of the link', async () => {

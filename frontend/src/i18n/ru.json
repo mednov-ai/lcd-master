@@ -749,6 +749,8 @@
       "created": "Заявка создана",
       "waiting": "Ждут ответа: {count} · {time}",
       "waitingNone": "Все заявки разобраны",
+      "waits": "ждёт {time}",
+      "waitsUnderMinute": "меньше минуты",
       "remindersTitle": "Пора напомнить",
       "remindersCount": "Пора напомнить: {count}",
       "remindersEmpty": "Напоминать некому",

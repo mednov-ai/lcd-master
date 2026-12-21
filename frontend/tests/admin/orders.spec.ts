@@ -136,8 +136,16 @@ test('a version conflict keeps what was typed and saves after a refresh', async 
   await expect(second.getByLabel(a.order.diagnosis)).toHaveValue('checked by the second tab');
   await expect(second.getByRole('button', { name: a.order.save }).first()).toBeDisabled();
 
+  // The toast of a conflict says what to do next: no timer hides it, the cross does.
+  await page.clock.install();
   await page.getByRole('button', { name: a.order.save }).first().click();
   await expect(page.getByText(a.order.stale)).toBeVisible();
+  const toast = page.locator('.toast');
+  await expect(toast).toHaveText(ru.error.stale);
+  await page.clock.fastForward(15_000);
+  await expect(toast).toBeVisible();
+  await toast.getByRole('button', { name: ru.common.close }).click();
+  await expect(toast).toHaveCount(0);
   await expect(page.getByLabel(a.order.diagnosis)).toHaveValue('battery is swollen');
   await page.getByRole('button', { name: a.order.refresh }).click();
   await expect(page.getByLabel(a.order.diagnosis)).toHaveValue('battery is swollen');

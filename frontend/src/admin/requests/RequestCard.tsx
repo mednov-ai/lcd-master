@@ -11,7 +11,8 @@ import { useNarrow } from '../shell/useNarrow';
 import { RequestChannel, RequestContact } from './RequestContact';
 import { RequestHistory } from './RequestHistory';
 import { isOpen, mainStep } from './requestSteps';
-import { isLate } from './requestTime';
+import { isLate, waitOf } from './requestTime';
+import type { WaitClock } from './WaitingWidget';
 import { VisitForm } from './VisitForm';
 
 type Open = 'visit' | 'cancel' | undefined;
@@ -97,7 +98,11 @@ function Actions({ request, part, onOpen, onChanged, extra }: ActionsProps) {
         </Link>
       )}
       {showMain && main === 'makeOrder' && (
-        <Button onClick={() => void navigate('/admin/orders/new', { state: { request } })}>
+        // At a new request the filled button is the contact (specs/client-contact), the order steps aside.
+        <Button
+          variant={status === 'NEW' ? 'ghost' : 'primary'}
+          onClick={() => void navigate('/admin/orders/new', { state: { request } })}
+        >
           {t('admin.requests.makeOrder')}
         </Button>
       )}
@@ -197,13 +202,21 @@ function Steps({ request, onChanged }: StepsProps) {
 }
 
 /** A request with its outcome, the steps after the call and the history (specs/repair-requests). */
-export function RequestCard({
-  request: initial,
-  onChanged,
-}: {
+/** "waits 7 min" at a new request nobody took, red after the norm; the day and time at any other. */
+function Since({ request, clock }: { request: RequestView; clock?: WaitClock }) {
+  if (request.status !== 'NEW' || !clock) return <>{formatDayTime(request.createdAt)}</>;
+  const wait = waitOf(request.createdAt, clock.now, clock.normMinutes);
+  return <span className={wait.late ? 'adm-wait adm-wait--late' : 'adm-wait'}>{wait.text}</span>;
+}
+
+interface CardProps {
   request: RequestView;
+  /** The clock of the list: with it a new request shows how long it waits. */
+  clock?: WaitClock;
   onChanged: () => void;
-}) {
+}
+
+export function RequestCard({ request: initial, clock, onChanged }: CardProps) {
   const narrow = useNarrow();
   // A contact answers with the changed request; it is shown here until the list loads again.
   const [request, setRequest] = useState(initial);
@@ -223,10 +236,12 @@ export function RequestCard({
           <span className="adm-chip adm-chip--dark">{t(`admin.requests.source.${request.source}`)}</span>
         )}
         {late && <span className="adm-chip adm-chip--red">{t('admin.requests.noShow')}</span>}
-        <span className="adm-chip">{t(`admin.requests.status.${request.status}`)}</span>
+        <span className={request.status === 'NEW' ? 'adm-chip adm-chip--dark' : 'adm-chip'}>
+          {t(`admin.requests.status.${request.status}`)}
+        </span>
       </span>
       <span className="adm-list__sub">
-        {formatPhone(request.phone)} · {formatDayTime(request.createdAt)}
+        {formatPhone(request.phone)} · <Since request={request} clock={clock} />
         {request.items.length > 0 && <> · {formatPrice(request.totalRub, request.totalFrom)}</>}
         {request.orderNumber && <> · {t('admin.requests.order', { number: request.orderNumber })}</>}
       </span>
