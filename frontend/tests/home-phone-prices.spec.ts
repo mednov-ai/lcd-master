@@ -102,7 +102,10 @@ test.describe('brands on a wide screen', () => {
     await apple.click();
     const first = page.locator('.models button').first();
     await expect(first).toBeInViewport({ ratio: 1 });
-    expect([await pageTop(field), await pageTop(apple)]).toEqual(before);
+    // Within a pixel: WebKit rounds a fractional scroll position the other way.
+    const after = [await pageTop(field), await pageTop(apple)];
+    expect(Math.abs(after[0] - before[0])).toBeLessThanOrEqual(1);
+    expect(Math.abs(after[1] - before[1])).toBeLessThanOrEqual(1);
     // The brand stays on the screen: the page scrolls no further than the list needs.
     await expect(apple).toBeInViewport({ ratio: 1 });
   });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { describeStop, focusPixels, tabStops } from './focus-helpers';
+import { describeStop, focusPixels, keyboardMode, tabStops } from './focus-helpers';
 import { site, stubSite } from './home-stubs';
 
 /**
@@ -10,7 +10,7 @@ const SEEN = 60;
 
 async function unseen(page: Page): Promise<string[]> {
   // Keyboard mode: from now on focus() draws what Tab would draw.
-  await page.keyboard.press('Shift');
+  await keyboardMode(page);
   const lost: string[] = [];
   for (const stop of await tabStops(page.locator('body'))) {
     const pixels = await focusPixels(page, stop);
@@ -37,7 +37,7 @@ test.describe('visible focus', () => {
     const panel = page.locator('.panel');
     await panel.getByRole('checkbox', { name: /^Battery,/ }).click();
     await panel.getByRole('button', { name: /Broken screen/ }).click();
-    await page.keyboard.press('Shift');
+    await keyboardMode(page);
     const lost: string[] = [];
     for (const stop of await tabStops(panel)) {
       const pixels = await focusPixels(page, stop);
@@ -52,7 +52,7 @@ test.describe('visible focus', () => {
     await page.getByRole('button', { name: new RegExp(site.contactMaster.open) }).click();
     const sheet = page.getByRole('dialog');
     await expect(sheet).toBeVisible();
-    await page.keyboard.press('Shift');
+    await keyboardMode(page);
     const lost: string[] = [];
     for (const stop of await tabStops(sheet)) {
       const pixels = await focusPixels(page, stop);

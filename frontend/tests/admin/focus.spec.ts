@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { describeStop, focusPixels, tabStops } from '../focus-helpers';
+import { describeStop, focusPixels, tabStops, keyboardMode } from '../focus-helpers';
 import { admin, openAs } from './helpers';
 
 /**
@@ -17,7 +17,7 @@ const PAGES = [
 
 async function unseen(page: Page): Promise<string[]> {
   // Keyboard mode: from now on focus() draws what Tab would draw.
-  await page.keyboard.press('Shift');
+  await keyboardMode(page);
   const lost: string[] = [];
   const bar = page.locator('.adm-bar');
   for (const stop of await tabStops(page.locator('body'))) {

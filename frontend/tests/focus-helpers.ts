@@ -1,5 +1,21 @@
 import type { Locator, Page } from '@playwright/test';
 
+/**
+ * The key that walks every control. Safari by default stops Tab only at fields and walks links and buttons
+ * with Option+Tab; WebKit of Playwright does the same.
+ */
+export function tabKey(browserName: string): string {
+  return browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+}
+
+/**
+ * Puts the page into keyboard mode by a real step of the keyboard: after it focus() draws what Tab would
+ * draw. A modifier key alone is not enough in WebKit once the mouse has been used.
+ */
+export async function keyboardMode(page: Page): Promise<void> {
+  await page.keyboard.press('Alt+Tab');
+}
+
 /** Room around an element where its focus frame may be drawn. */
 const MARGIN = 12;
 
