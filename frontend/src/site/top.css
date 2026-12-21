@@ -45,10 +45,15 @@ body:has(main.home) {
   --shade: 20, 28, 40;
   position: relative;
   display: flex;
-  align-items: flex-end;
-  min-height: min(calc(100svh - 68px), 860px);
   color: #fff;
   background: var(--steel-d);
+}
+
+/* As wide as its content and centred, like any flex item with auto margins. */
+.top__box {
+  position: relative;
+  /* A flex item: without this the nowrap row of models on a phone would widen the page. */
+  min-width: 0;
 }
 
 .top__photo {
@@ -67,11 +72,15 @@ body:has(main.home) {
     var(--steel-d);
 }
 
+/*
+ * The title, the search and the brands stand on the bottom edge of this block. The models of a brand
+ * open after it (.top__models), so the first screen grows down and nothing above the list moves.
+ */
 .top__in {
-  position: relative;
-  /* A flex item: without this the nowrap row of models on a phone would widen the page. */
-  min-width: 0;
-  padding: 96px 0 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: min(calc(100svh - 68px), 860px);
 }
 
 .top__eyebrow {
@@ -244,6 +253,21 @@ body:has(main.home) {
   border-color: var(--select);
 }
 
+/* The list of a brand's models, right under the brands. */
+.top__models:not(:empty) {
+  padding: 10px 0 40px;
+}
+
+.top__models .models {
+  max-width: 760px;
+  margin-top: 0;
+}
+
+/* Room for the sticky header above and for the "Call / Book" bar below when the page scrolls to the list. */
+.top__models .models button {
+  scroll-margin: 80px 0 calc(var(--dock-h, 0px) + 24px);
+}
+
 /* Floating reminder: hidden, it is transparent and takes no presses (inert in the markup). */
 .nudge {
   position: fixed;
@@ -330,8 +354,13 @@ body:has(main.home) {
 }
 
 @media (max-width: 640px) {
-  .top {
+  .top__in {
     min-height: 0;
+  }
+
+  .top__models:not(:empty) {
+    margin-top: -22px;
+    padding-bottom: 32px;
   }
 
   .top__photo {
@@ -385,5 +414,28 @@ body:has(main.home) {
 
   .nudge__q {
     display: none;
+  }
+}
+
+/* A short phone: a smaller title, the facts go under the brands, so "most repaired" stays above the bar. */
+@media (max-width: 640px) and (max-height: 700px) {
+  .top .top__in {
+    padding-top: 20px;
+    padding-bottom: 24px;
+  }
+
+  .top__title {
+    margin-top: 10px;
+    font-size: 34px;
+  }
+
+  .top__find {
+    margin-top: 18px;
+  }
+
+  .top__sub {
+    order: 1;
+    margin-top: 16px;
+    font-size: 15px;
   }
 }

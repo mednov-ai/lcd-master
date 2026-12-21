@@ -54,29 +54,46 @@
   overflow: hidden;
 }
 
-/* The panel is the one card of the page: it holds the choice. */
+/*
+ * The panel is the one card of the page: it holds the choice. Its children stand in the order of
+ * reading: the model, "What happened?", the prices, asking the master, the notes, the photo. On a wide
+ * screen the prices take the right column and the rest stack on the left; the last row takes the spare height.
+ */
 .panel {
   --cut: 18px;
+  --panel-pad: 40px;
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
-  gap: 24px 56px;
+  grid-template-rows: repeat(5, auto) 1fr;
+  column-gap: 56px;
   margin-bottom: 8px;
-  padding: 40px;
+  padding: var(--panel-pad);
   background: var(--w);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.panel__main {
-  grid-column: 2;
-  grid-row: 1 / span 2;
+.panel > * {
+  grid-column: 1;
+  min-width: 0;
 }
 
-/* A real photo of such a repair: under the model on a wide screen, after the prices on a narrow one. */
+.panel > * + * {
+  margin-top: 16px;
+}
+
+.panel > .panel__main {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  margin-top: 0;
+}
+
+/* A real photo of such a repair: under the notes on a wide screen, after everything on a narrow one. */
 .panel__photo {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: end;
   margin: 0;
+}
+
+.panel > .panel__photo {
+  margin-top: 24px;
 }
 
 .panel__photo img {
@@ -95,6 +112,7 @@
 .panel--state {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
   justify-items: center;
   gap: 12px;
   min-height: 240px;
@@ -102,7 +120,11 @@
   color: var(--muted);
 }
 
-.panel__side,
+.panel--state > * + * {
+  margin-top: 0;
+}
+
+.panel__top,
 .panel__main {
   display: flex;
   flex-direction: column;
@@ -148,7 +170,6 @@
 .panel__notes {
   display: grid;
   gap: 6px;
-  margin-top: auto;
 }
 
 .panel__note,
@@ -414,15 +435,34 @@
 
 @media (max-width: 900px) {
   .panel {
+    --panel-pad: 22px;
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    padding: 28px 22px;
+    grid-template-rows: none;
+    padding: 28px var(--panel-pad);
   }
 
-  .panel__main,
-  .panel__photo {
-    grid-column: auto;
+  .panel > .panel__main {
+    grid-column: 1;
     grid-row: auto;
+    margin-top: 16px;
+  }
+
+  /* "What happened?" is one line that scrolls sideways to the edges of the card: the prices come sooner. */
+  .symptoms__list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--panel-pad));
+    padding-inline: var(--panel-pad);
+  }
+
+  .symptoms__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .symptoms__list button {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 
@@ -443,8 +483,9 @@
   }
 
   .panel {
+    --panel-pad: 18px;
     margin-inline: -4px;
-    padding: 24px 18px;
+    padding: 24px var(--panel-pad);
   }
 
   .panel__model {

@@ -1,4 +1,4 @@
-import type { Ref, RefObject } from 'react';
+import { useState, type Ref, type RefObject } from 'react';
 import type { components } from '../api/schema';
 import { t } from '../i18n';
 import type { SearchCatalog, SearchModel } from '../search/search';
@@ -55,38 +55,44 @@ const EMPTY_CATALOG: SearchCatalog = { models: [], brands: [] };
 export function HomeTop({ catalog, reviews, selected, onPick, onReset, inputRef, findRef }: HomeTopProps) {
   const models = catalog?.models ?? [];
   const brands = catalog?.brands ?? [];
+  // The models of a brand open here, after the block that stands on the bottom edge of the screen.
+  const [modelsSlot, setModelsSlot] = useState<HTMLDivElement | null>(null);
   return (
     <section className="top">
       <div className="top__photo" aria-hidden="true" />
-      <div className="wrap top__in">
-        <p className="top__eyebrow">{t('site.top.eyebrow')}</p>
-        <h1 className="top__title">
-          {t('site.top.titleA')}
-          <br />
-          {t('site.top.titleB')}
-        </h1>
-        <Facts reviews={reviews} />
-        <div className="top__find" ref={findRef}>
-          <p className="top__hint">
-            <span className="top__dot" aria-hidden="true" />
-            {t('site.top.hint')}
-          </p>
-          <SearchBox
-            catalog={catalog ?? EMPTY_CATALOG}
-            selectedName={selected?.name}
-            onPick={onPick}
-            onReset={onReset}
-            inputRef={inputRef}
-          />
-          <QuickPick
-            models={models}
-            brands={brands}
-            favorites={catalog?.favorites ?? []}
-            selectedSlug={selected?.slug}
-            onPick={onPick}
-            waiting={catalog === undefined}
-          />
+      <div className="wrap top__box">
+        <div className="top__in">
+          <p className="top__eyebrow">{t('site.top.eyebrow')}</p>
+          <h1 className="top__title">
+            {t('site.top.titleA')}
+            <br />
+            {t('site.top.titleB')}
+          </h1>
+          <Facts reviews={reviews} />
+          <div className="top__find" ref={findRef}>
+            <p className="top__hint">
+              <span className="top__dot" aria-hidden="true" />
+              {t('site.top.hint')}
+            </p>
+            <SearchBox
+              catalog={catalog ?? EMPTY_CATALOG}
+              selectedName={selected?.name}
+              onPick={onPick}
+              onReset={onReset}
+              inputRef={inputRef}
+            />
+            <QuickPick
+              models={models}
+              brands={brands}
+              favorites={catalog?.favorites ?? []}
+              selectedSlug={selected?.slug}
+              onPick={onPick}
+              waiting={catalog === undefined}
+              modelsSlot={modelsSlot}
+            />
+          </div>
         </div>
+        <div className="top__models" ref={setModelsSlot} />
       </div>
     </section>
   );
