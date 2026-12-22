@@ -103,12 +103,9 @@ export function GridTable({ shown, drafts, canEdit, titled, onEdit }: Props) {
   const headRef = useSideSync(scrollRef);
   const names = cols.map((col) => group.services[col].name);
   return (
-    <div className="adm-grid">
+    <div className="adm-grid" style={{ '--grid-cols': cols.length } as CSSProperties}>
       {titled && <h3 className="adm-h3">{title}</h3>}
-      <div
-        className={more ? 'adm-grid__frame has-more' : 'adm-grid__frame'}
-        style={{ '--grid-cols': cols.length } as CSSProperties}
-      >
+      <div className={more ? 'adm-grid__frame has-more' : 'adm-grid__frame'}>
         <div className="adm-grid__head" ref={headRef} aria-hidden="true">
           <table className="adm-grid__table">
             <Columns count={cols.length} />
