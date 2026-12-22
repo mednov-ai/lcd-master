@@ -20,8 +20,14 @@ const TABS = [
   { to: `${PRICES_ROOT}/sheet`, label: 'admin.prices.tabs.sheet', adminOnly: true },
 ] as const;
 
+interface FrameProps {
+  /** The page holds a table that may leave the page column on a wide screen. */
+  wide?: boolean;
+  children: ReactNode;
+}
+
 /** Title and tabs of the prices section. */
-export function PricesFrame({ children }: { children: ReactNode }) {
+export function PricesFrame({ wide = false, children }: FrameProps) {
   const canEdit = useCanEdit();
   // The .xlsx sheet is for a computer (specs/admin-mobile): a phone has no tab for it.
   const narrow = useNarrow();
@@ -29,7 +35,7 @@ export function PricesFrame({ children }: { children: ReactNode }) {
     (tab) => (canEdit || !('adminOnly' in tab)) && !(narrow && tab.to.endsWith('/sheet')),
   );
   return (
-    <section className="adm-page">
+    <section className={wide ? 'adm-page adm-page--wide' : 'adm-page'}>
       <h1 className="disp adm-title">{t('admin.prices.title')}</h1>
       <nav className="adm-tabs" aria-label={t('admin.prices.title')}>
         {tabs.map((tab) => (
