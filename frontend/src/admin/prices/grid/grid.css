@@ -1,31 +1,20 @@
 /* Brand price grid (specs/catalog-admin): a spreadsheet of models and services, prices typed in the cells. */
-/* It repeats the three tracks of the wide page (admin.css): only the grids leave the page column. */
-.adm-page--wide > .adm-grid-form {
+.adm-grid-form {
   display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  gap: var(--gap-3) 0;
+  gap: var(--gap-3);
   min-width: 0;
 }
 
-.adm-grid-form > * {
-  grid-column: 2;
+.adm-grid-form > .adm-grid__filters {
+  max-width: var(--page-w);
 }
 
 /*
- * As wide as its columns need, up to the window. A grid of a few services keeps the page column:
- * stretched over a wide screen, a price would stand too far from the name of its model.
+ * Exactly as wide as its columns (and the border), up to the window: columns of every device type have one
+ * width, so the prices of all grids of a brand stand under each other, and a few services do not stretch.
  */
 .adm-grid-form > .adm-grid {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100%, max(var(--page-w), var(--grid-model-w) + var(--grid-cols, 0) * var(--grid-price-max)));
-}
-
-/* The bar covers the rows of a wide grid on both sides; what is in it stays in the page column. */
-.adm-grid-form > .adm-savebar {
-  grid-column: 1 / -1;
-  padding-inline: max(0px, (100% - var(--page-w)) / 2);
+  width: min(100%, var(--grid-model-w) + var(--grid-cols, 0) * var(--grid-price-w) + 2px);
 }
 
 .adm-grid {
@@ -67,7 +56,6 @@
 .adm-grid {
   --grid-model-w: 180px;
   --grid-price-w: 120px;
-  --grid-price-max: 160px;
 }
 
 .adm-grid__col-model {
