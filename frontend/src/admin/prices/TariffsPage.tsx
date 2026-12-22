@@ -218,7 +218,7 @@ export function TariffsPage() {
   // Versions change on every save: a new key starts the form from what the server holds now.
   const formKey = sheet ? sheet.rows.map((row) => row.version ?? '-').join('.') : '';
   return (
-    <section className="adm-page">
+    <section className="adm-page adm-page--wide">
       <Link className="adm-back" to={PRICES_ROOT}>
         {t('admin.prices.back')}
       </Link>

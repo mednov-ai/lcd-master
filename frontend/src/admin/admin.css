@@ -127,26 +127,20 @@
 }
 
 /*
- * A page whose table may leave the page column (the brand price grid, specs/catalog-admin): the column is the
- * middle track, everything stands in it unless it asks for all three. Tracks, not 100vw: 100vw counts the
- * scroll bar of Windows in, and the page would scroll sideways.
+ * The prices section (specs/catalog-admin): the page is as wide as the window and everything in it starts
+ * at one left edge, the edge of the admin header. Lines, brands and the price grids use the whole width,
+ * the rest keeps the width of the page column. No 100vw: it counts the scroll bar of Windows in.
  */
 .adm-main:has(> .adm-page--wide) {
   max-width: none;
 }
 
-.adm-main:has(> .adm-page--wide) > .adm-offer {
-  max-width: var(--page-w);
-  margin-inline: auto;
-}
-
-.adm-page--wide {
-  grid-template-columns: minmax(0, 1fr) minmax(0, var(--page-w)) minmax(0, 1fr);
-  column-gap: 0;
-}
-
 .adm-page--wide > * {
-  grid-column: 2;
+  max-width: var(--page-w);
+}
+
+.adm-page--wide > :is(.adm-tabs, .adm-views, .adm-brands, .adm-note, .adm-grid-form) {
+  max-width: none;
 }
 
 .adm-title {

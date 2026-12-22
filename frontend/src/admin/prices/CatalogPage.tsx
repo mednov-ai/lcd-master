@@ -119,7 +119,7 @@ export function CatalogPage() {
     );
   }
   return (
-    <PricesFrame wide={view === 'grid'}>
+    <PricesFrame>
       {brands.showLoader && <LcdLoader />}
       <BrandBar brands={list} chosen={chosen} view={view} />
       <ViewTabs brandId={chosen?.id} view={view} />

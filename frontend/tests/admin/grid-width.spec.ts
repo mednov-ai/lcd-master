@@ -3,11 +3,13 @@ import ru from '../../src/i18n/ru.json' with { type: 'json' };
 import { employee, openAs } from './helpers';
 
 /**
- * Width of the brand price grid (specs/catalog-admin): on a wide screen it leaves the page column.
+ * Width of the prices section (specs/catalog-admin): the grid takes a wide window, everything has one left edge.
  * The seeded Apple is only read: it has phones with many services and watches with a few.
  */
 const p = ru.admin.prices;
-const COLUMN = 1068;
+const MODEL_W = 180;
+const PRICE_W = 120;
+const BORDER = 2;
 const EDGE = 16;
 
 test.skip(({ viewport }) => (viewport?.width ?? 0) < 800, 'the grid is for a computer only');
@@ -32,7 +34,7 @@ async function openApple(page: Page, baseURL: string) {
   await expect(gridOf(page, 'PHONE')).toBeVisible();
 }
 
-test('a grid with many services takes the whole window, the rest of the page stays in its column', async ({
+test('a grid with many services takes the whole window, everything starts at one left edge', async ({
   page,
   baseURL,
 }) => {
@@ -41,14 +43,22 @@ test('a grid with many services takes the whole window, the rest of the page sta
   const phones = await edges(gridOf(page, 'PHONE'));
   expect(Math.abs(phones.left - EDGE)).toBeLessThanOrEqual(1);
   expect(Math.abs(phones.right - (width - EDGE))).toBeLessThanOrEqual(1);
-  // A few services do not stretch over the window.
-  const search = page.getByRole('search');
   const title = page.getByRole('heading', { level: 1 });
-  for (const part of [search, title, gridOf(page, 'WATCH')]) {
-    const box = await edges(part);
-    expect(Math.abs(box.left - (width - COLUMN) / 2)).toBeLessThanOrEqual(1);
-    expect(Math.abs(box.width - COLUMN)).toBeLessThanOrEqual(1);
+  const save = page.getByRole('button', { name: p.saveAll });
+  const brands = page.getByRole('navigation', { name: p.brands });
+  for (const part of [title, brands, page.getByRole('search'), gridOf(page, 'WATCH'), save]) {
+    expect(Math.abs((await edges(part)).left - EDGE)).toBeLessThanOrEqual(1);
   }
+  // A few services do not stretch: their prices stand under the prices of the phones.
+  const watches = gridOf(page, 'WATCH');
+  const count = await watches.locator('tbody tr').first().locator('td').count();
+  expect(Math.abs((await edges(watches)).width - (MODEL_W + count * PRICE_W + BORDER))).toBeLessThanOrEqual(
+    1,
+  );
+  const over = await edges(gridOf(page, 'PHONE').locator('tbody tr').first().locator('td').nth(1));
+  const under = await edges(watches.locator('tbody tr').first().locator('td').nth(1));
+  expect(Math.abs(over.left - under.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(over.width - under.width)).toBeLessThanOrEqual(1);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   // The title does not jump between the tabs of the section.
   const before = await edges(title);
@@ -57,17 +67,14 @@ test('a grid with many services takes the whole window, the rest of the page sta
   expect(Math.abs((await edges(title)).left - before.left)).toBeLessThanOrEqual(1);
 });
 
-test('one service brings the grid back to the page column, the reset widens it again', async ({
-  page,
-  baseURL,
-}) => {
+test('one service leaves a grid of one column, the reset widens it again', async ({ page, baseURL }) => {
   await openApple(page, baseURL!);
   const phones = gridOf(page, 'PHONE');
   const select = page.getByLabel(p.grid.filter.service, { exact: true });
   await select.selectOption({ index: 1 });
-  const filters = await edges(page.getByRole('search'));
-  await expect.poll(async () => Math.abs((await edges(phones)).width - filters.width)).toBeLessThanOrEqual(1);
-  expect(Math.abs((await edges(phones)).left - filters.left)).toBeLessThanOrEqual(1);
+  const one = MODEL_W + PRICE_W + BORDER;
+  await expect.poll(async () => Math.abs((await edges(phones)).width - one)).toBeLessThanOrEqual(1);
+  expect(Math.abs((await edges(phones)).left - EDGE)).toBeLessThanOrEqual(1);
   await page.getByRole('button', { name: p.grid.filter.reset }).click();
   const full = (await pageWidth(page)) - 2 * EDGE;
   await expect.poll(async () => Math.abs((await edges(phones)).width - full)).toBeLessThanOrEqual(1);
@@ -85,9 +92,6 @@ test('the save bar covers the grid under it over the whole width', async ({ page
     );
     expect(onBar, `save bar at x=${x}`).toBe(true);
   }
-  // The button itself stays in the page column.
-  const search = await edges(page.getByRole('search'));
-  expect(Math.abs(button.x - search.left)).toBeLessThanOrEqual(1);
 });
 
 test('the names stay over their columns, and a narrower window keeps the input', async ({
