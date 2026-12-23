@@ -1,0 +1,21 @@
+{
+  "required": ["Рустам", "Гаянэ", "Мехрибан", "Манижа", "Шерзод", "Айгуль", "Семён"],
+  "oneLetter": "р",
+  "prefix": "руст",
+  "prefixUpper": "РУСТ",
+  "found": "Рустам",
+  "withoutYo": "семе",
+  "yo": "Семён",
+  "wide": "ал",
+  "commonFirst": "Александр",
+  "surname": "Саркисян Тиг",
+  "surnameName": "Тигран",
+  "surnameFull": "Саркисян Тигран",
+  "afterName": "Александр Ив",
+  "afterNameSpace": "Александр ",
+  "unknown": "Ааабв",
+  "keyboard": "гая",
+  "keyboardName": "Гаянэ",
+  "requestPrefix": "мехр",
+  "requestName": "Мехрибан"
+}

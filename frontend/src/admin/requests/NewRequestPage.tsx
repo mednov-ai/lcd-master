@@ -5,12 +5,13 @@ import { useQuery, useSubmit } from '../../api/hooks';
 import type { components } from '../../api/schema';
 import { t } from '../../i18n';
 import { Button } from '../../ui/Button';
-import { Field, TextArea } from '../../ui/Field';
+import { TextArea } from '../../ui/Field';
 import { fullPhone, nationalOf } from '../../ui/phone';
 import { PhoneField } from '../../ui/PhoneField';
 import { useToast } from '../../ui/Toast';
 import { ChannelPicker } from '../contact/ChannelPicker';
 import type { Channel } from '../../contact/links';
+import { NameField } from '../names/NameField';
 import { ModelPicker, type Device } from '../orders/ModelPicker';
 import { loadCatalog } from '../orders/model';
 
@@ -100,10 +101,10 @@ export function NewRequestPage() {
             error={errors.phone}
             required
           />
-          <Field
+          <NameField
             label={t('admin.order.name')}
             value={form.name}
-            onChange={(e) => set('name')(e.target.value)}
+            onChange={set('name')}
             error={errors.name}
           />
         </div>

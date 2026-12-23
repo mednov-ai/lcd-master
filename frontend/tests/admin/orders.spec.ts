@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import ru from '../../src/i18n/ru.json' with { type: 'json' };
+import names from '../../src/admin/names/names.fixture.json' with { type: 'json' };
 import { employee, openAs, type Account } from './helpers';
 
 const a = ru.admin;
@@ -68,6 +69,30 @@ test('the customer phone is typed in the mask and a returning customer shows up 
   await page.keyboard.type('8916x5551234');
   await expect(phone).toHaveValue('(916) 555-12-34');
   await expect(page.getByText(a.order.returning.split(':')[0])).toBeVisible();
+});
+
+test('the customer name is completed from the list and saved in the order', async ({
+  page,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'one path is enough');
+  const seller = await employee(baseURL!, ['SELLER']);
+  await openAs(page, seller, 'admin/orders/new');
+  await page.getByLabel(a.order.phone).fill(`916${String(Date.now()).slice(-7)}`);
+  const name = page.getByRole('combobox', { name: a.order.name });
+  await name.pressSequentially(names.prefix);
+  await page.getByRole('option', { name: names.found, exact: true }).click();
+  await expect(name).toHaveValue(names.found);
+  await expect(name).toBeFocused();
+  await page.getByRole('combobox', { name: a.order.device }).fill('Test phone');
+  await page.getByLabel(a.order.problem).fill('screen is broken');
+  const saved = page.waitForResponse(
+    (answer) => answer.url().endsWith('/api/v1/admin/orders') && answer.request().method() === 'POST',
+  );
+  await page.getByRole('button', { name: a.order.create }).click();
+  const order = (await (await saved).json()) as { customer: { name: string } };
+  expect(order.customer.name).toBe(names.found);
+  await expect(page.getByText(names.found).first()).toBeVisible();
 });
 
 test('an order goes from Accepted to Issued with a seller and a master', async ({
