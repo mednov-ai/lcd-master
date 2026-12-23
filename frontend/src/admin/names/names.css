@@ -1,0 +1,35 @@
+/* The list lies over the form: the fields below stay where they are while a name is typed. */
+.name-field {
+  position: relative;
+}
+
+.name-field__list {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--control-line);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.name-field__option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+
+.name-field__option:hover,
+.name-field__option[aria-selected='true'] {
+  background: var(--soft);
+}
+
+/* The row picked with the arrows is marked by more than a slight change of the ground. */
+.name-field__option[aria-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--focus-base);
+}

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import ru from '../../src/i18n/ru.json' with { type: 'json' };
+import names from '../../src/admin/names/names.fixture.json' with { type: 'json' };
 import { admin, call, employee, openAs } from './helpers';
 
 /** Contact with the customer, manual requests, reminders, response speed, templates (request-contact-sla). */
@@ -72,7 +73,8 @@ test('a request for a caller is in work at once, with the model typed as it is',
   await expect(page.getByRole('heading', { name: a.requests.newTitle })).toBeVisible();
   await page.getByLabel(a.requests.from).selectOption('CALL');
   await page.getByLabel(a.order.phone).fill(`916${digits}`);
-  await page.getByLabel(a.order.name).fill('Olga');
+  await page.getByRole('combobox', { name: a.order.name }).pressSequentially(names.requestPrefix);
+  await page.getByRole('option', { name: names.requestName, exact: true }).click();
   await page.getByRole('combobox', { name: a.order.device }).fill('poco x6 neo');
   await page.getByLabel(a.contact.preferred).selectOption('TELEGRAM');
   await page.getByLabel(a.requests.problem).fill('does not charge');
@@ -85,6 +87,7 @@ test('a request for a caller is in work at once, with the model typed as it is',
     .first();
   await expect(row.locator('.adm-chip').getByText(a.requests.source.CALL, { exact: true })).toBeVisible();
   await expect(row.getByText('poco x6 neo')).toBeVisible();
+  await expect(row.getByText(names.requestName)).toBeVisible();
   await expect(row.getByRole('button', { name: a.contact.channels.TELEGRAM })).not.toHaveClass(/btn--ghost/);
 });
 

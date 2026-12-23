@@ -6,6 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 import ru from '../../src/i18n/ru.json' with { type: 'json' };
+import names from '../../src/admin/names/names.fixture.json' with { type: 'json' };
 import { call, employee, openAs, signIn, unique, type Account } from './helpers';
 
 /** The admin on a phone (specs/admin-mobile): bottom bar by roles, orders, the order, prices by model. */
@@ -277,4 +278,32 @@ test('an error toast stands above the bottom bar and its raised centre button', 
   const panel = await bar(page).boundingBox();
   const centre = await bar(page).locator('.adm-bar__center .adm-bar__icon').boundingBox();
   expect(box!.y + box!.height).toBeLessThanOrEqual(Math.min(panel!.y, centre!.y));
+});
+
+test('name suggestions on a phone: 44 px rows over the form, nothing moves, the bar does not cover them', async ({
+  page,
+  baseURL,
+}) => {
+  const seller = await employee(baseURL!, ['SELLER']);
+  await openAs(page, seller, 'admin/orders/new');
+  const device = page.getByRole('combobox', { name: a.order.device });
+  const name = page.getByRole('combobox', { name: a.order.name });
+  await name.focus();
+  const before = (await device.boundingBox())!;
+  await name.pressSequentially(names.wide);
+  const options = page.getByRole('listbox', { name: a.order.name }).getByRole('option');
+  await expect(options).toHaveCount(6);
+  expect((await device.boundingBox())!.y).toBe(before.y);
+  for (const option of await options.all()) {
+    expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // The topmost element at the middle of the row is the row itself: neither the bar nor the totals cover it.
+    const onTop = await option.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    });
+    expect(onTop).toBe(true);
+  }
+  await options.last().tap();
+  await expect(options).toHaveCount(0);
+  await expect(name).not.toHaveValue(names.wide);
 });

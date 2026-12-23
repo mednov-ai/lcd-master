@@ -4,9 +4,9 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { t } from '../../i18n';
 import { formatDay } from '../../track/format';
-import { Field } from '../../ui/Field';
 import { fullPhone, isNationalComplete, nationalOf } from '../../ui/phone';
 import { PhoneField } from '../../ui/PhoneField';
+import { NameField } from '../names/NameField';
 import { orderPath, statusKey } from './model';
 
 type CustomerLookup = components['schemas']['CustomerLookup'];
@@ -79,12 +79,7 @@ export function CustomerBlock({ phone, name, onPhone, onName, errors }: Props) {
           error={errors.phone}
           required
         />
-        <Field
-          label={t('admin.order.name')}
-          value={name}
-          onChange={(e) => onName(e.target.value)}
-          error={errors.name}
-        />
+        <NameField label={t('admin.order.name')} value={name} onChange={onName} error={errors.name} />
       </div>
       {found?.customer && past.length > 0 && (
         <div className="adm-note">
